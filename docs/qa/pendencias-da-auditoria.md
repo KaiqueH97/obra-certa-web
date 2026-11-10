@@ -1,4 +1,4 @@
-# Pendências confirmadas — atualização de 04/11/2026
+# Pendências confirmadas — atualização de 10/11/2026
 
 Revisão direcionada do código atual, após paginação de obras e equipe. Não é
 uma nova certificação de segurança nem uma revisão das configurações remotas.
@@ -183,3 +183,14 @@ compartilha o validador, preservando preço nulo permitido pelo schema. Roteiro:
 
 Permanecem pendentes a criação pela calculadora, as gravações do caixa e a geração
 de tipos do schema real.
+
+## Validação das confirmações do caixa
+
+Criação de lançamento agora confere obra, tipo, valor, descrição, profissional e
+data retornados antes de limpar o formulário e anunciar sucesso. A projeção de
+gravação inclui projeto_id e usa um tipo separado da listagem. Exclusão exige
+o ID selecionado. Resultado incompatível exige recarga sem repetir o envio.
+Roteiro: [validação das gravações do caixa](./validacao-gravacoes-caixa.md).
+
+Permanecem pendentes a criação de materiais pela calculadora, os tipos gerados do
+schema e as validações manuais de acessibilidade já documentadas.

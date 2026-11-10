@@ -12,7 +12,7 @@ import { useMaterialsPage } from "@/app/hooks/useMaterialsPage";
 import { isMaterialForProject, MATERIALS_PAGE_SIZE, type Material } from "@/lib/materials-page";
 import { MaterialQuote } from "@/app/components/MaterialQuote";
 import { useCashPage } from "@/app/hooks/useCashPage";
-import { CASH_PAGE_SIZE, type CashTransaction } from "@/lib/cash-page";
+import { CASH_PAGE_SIZE, matchesCashInsert, type CashInsert, type SavedCashTransaction } from "@/lib/cash-page";
 import { ProjectTasks } from "@/app/components/ProjectTasks";
 import { WorkerPicker, type WorkerOption } from "@/app/components/WorkerPicker";
 import { DeleteConfirmation } from "@/app/components/DeleteConfirmation";
@@ -236,13 +236,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
     const valor = parseMoney(novaTransacao.valor, { allowZero: false });
     if (!valor.ok) return toast.error(notice(`Lançamento: ${valor.error}`));
 
-  const payload: {
-      projeto_id: string;
-      tipo: string;
-      valor: number;
-      descricao: string;
-      funcionario_id?: number;
-    } = { 
+    const payload: CashInsert = {
       projeto_id: projetoId as string, 
       tipo: novaTransacao.tipo, 
       valor: valor.value,
@@ -257,7 +251,8 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
       loading: "Registrando no caixa...",
       success: "Lançamento registrado!",
       request: () => supabase.from("financeiro_obra").insert([payload])
-        .select("id, tipo, valor, data, descricao, funcionario_id").single<CashTransaction>(),
+        .select("id, projeto_id, tipo, valor, data, descricao, funcionario_id").single<SavedCashTransaction>(),
+      validate: transaction => matchesCashInsert(transaction, payload),
       onConfirmed: () => {
         atualizarCaixa(0);
         setNovaTransacao({ tipo: "RECEBIMENTO_CLIENTE", valor: "", descricao: "" });
@@ -279,6 +274,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
       success: "Lançamento removido.",
       request: () => supabase.from("financeiro_obra").delete()
         .eq("id", id).eq("projeto_id", projetoId).select("id").single<{ id: number }>(),
+      validate: transaction => transaction.id === id,
       onConfirmed: () => {
         atualizarCaixa(caixaPagina);
         setTransacaoExcluindo(null);

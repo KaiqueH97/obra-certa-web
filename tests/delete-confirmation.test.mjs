@@ -407,7 +407,7 @@ test('detalhes: lançamento em inglês preserva descrição e BRL ao trocar dura
   assertLabels(['Tipo de lançamento', 'Descrição', 'Valor em reais'])
   assert.equal(document.querySelector('[aria-label="Descrição"]').value, 'Sinal da obra')
   assert.ok(document.querySelector('[aria-label="Descrição"]').disabled)
-  await act(() => resolve({ data: { id: 44, ...ui.requests[0].payload[0] }, error: null }))
+  await act(() => resolve({ data: { id: 44, ...ui.requests[0].payload[0], projeto_id: 42, data: '2026-10-24', funcionario_id: null }, error: null }))
   assert.equal(ui.requests.length, 1)
   assert.equal(ui.notices.findLast(n => n[0] === 'success')[1], 'Lançamento registrado!')
   assert.equal(document.querySelector('[aria-label="Descrição"]').value, '')
@@ -481,7 +481,7 @@ test('caixa: seleção preenche diária, exige profissional e preserva valor edi
   assert.equal(ui.requests[0].payload[0].funcionario_id, 81)
   assert.equal(ui.requests[0].payload[0].valor, 250.75)
   assert.ok(document.querySelector('#profissional-caixa').disabled)
-  await act(() => resolve({ data: { id: 101, ...ui.requests[0].payload[0], data: '2026-10-24' }, error: null }))
+  await act(() => resolve({ data: { id: 101, ...ui.requests[0].payload[0], projeto_id: 42, data: '2026-10-24' }, error: null }))
   assert.equal(document.querySelector('#profissional-caixa'), null)
   assert.match(document.body.textContent, /Ana Teste/)
   assert.equal(document.querySelector('[aria-label="Description"]').value, '')
@@ -554,7 +554,7 @@ test('caixa paginado: criação na última página retorna ao início sem perder
   await act(() => base['@/lib/locale-store'].setLocale('en'))
   assert.equal(ui.cashReads.length, reads)
   assert.equal(document.querySelector('[aria-label="Description"]').value, 'Nova entrada')
-  ui.setResponse({ data: { id: 22, tipo: 'RECEBIMENTO_CLIENTE', valor: 20.5, descricao: 'Nova entrada' }, error: null })
+  ui.setResponse({ data: { id: 22, projeto_id: 42, data: '2026-10-24', funcionario_id: null, tipo: 'RECEBIMENTO_CLIENTE', valor: 20.5, descricao: 'Nova entrada' }, error: null })
   await act(() => document.querySelector('[aria-label="Description"]').closest('form')
     .dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
   assert.equal(ui.cashReads.at(-1).p_pagina, 0)
@@ -793,3 +793,46 @@ for (const [operation, responses] of [
     })
   }
 }
+
+for (const patch of [{ projeto_id: 99 }, { valor: 999 }, { tipo: 'PAGAMENTO_FUNCIONARIO' }, { funcionario_id: 81 }, { data: undefined }]) {
+  test(`caixa: retorno incompatível ${JSON.stringify(patch)} preserva rascunho e bloqueia repetição`, async t => {
+    const ui = await mount(t, cases[2])
+    const description = document.querySelector('[aria-label="Descrição"]')
+    const amount = document.querySelector('[aria-label="Valor em reais"]')
+    await act(() => {
+      for (const [input, value] of [[description, 'Entrada teste'], [amount, '20,50']]) {
+        Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, value)
+        input.dispatchEvent(new window.Event('input', { bubbles: true }))
+      }
+    })
+    ui.setResponse({ data: { id: 99, projeto_id: 42, tipo: 'RECEBIMENTO_CLIENTE', valor: 20.5,
+      descricao: 'Entrada teste', funcionario_id: null, data: '2026-11-10', ...patch }, error: null })
+    const reads = ui.cashReads.length
+    const submit = () => act(() => description.form.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
+    await submit()
+    assert.equal(description.value, 'Entrada teste')
+    assert.equal(amount.value, '20,50')
+    assert.equal(ui.cashReads.length, reads)
+    assert.equal(document.querySelector('fieldset').disabled, true)
+    assert.match(document.querySelector('[role="alert"]').textContent, /Ela pode ter sido concluída/)
+    assert.ok(!ui.notices.some(n => n[0] === 'success'))
+    await submit()
+    assert.equal(ui.requests.length, 1)
+    await act(() => base['@/lib/locale-store'].setLocale('en'))
+    assert.match(document.querySelector('[role="alert"]').textContent, /It may have completed/)
+  })
+}
+
+test('caixa: excluir com outro ID retornado não anuncia sucesso nem relê totais', async t => {
+  const ui = await mount(t, cases[2])
+  const reads = ui.cashReads.length
+  ui.setResponse({ data: { id: 8 }, error: null })
+  await ui.open()
+  await act(() => ui.confirm().click())
+  assert.ok(ui.group())
+  assert.equal(document.querySelector('fieldset').disabled, true)
+  assert.equal(ui.cashReads.length, reads)
+  assert.ok(!ui.notices.some(n => n[0] === 'success'))
+  await act(() => ui.confirm().click())
+  assert.equal(ui.requests.length, 1)
+})

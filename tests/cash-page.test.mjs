@@ -104,3 +104,21 @@ test('trocar obra e sair cancelam pedidos pendentes', async t => {
   await ui.unmount()
   assert.equal(current.signal.aborted, true)
 })
+
+test('confirmação do caixa exige projeção completa e dados correspondentes ao envio', () => {
+  const sent = { projeto_id: '42', tipo: 'RECEBIMENTO_CLIENTE', valor: 10, descricao: 'Entrada' }
+  const saved = { id: 1, ...sent, projeto_id: 42, data: '2024-02-29', funcionario_id: null }
+  assert.equal(cash.matchesCashInsert(saved, sent), true)
+  for (const patch of [{ id: -1 }, { projeto_id: 99 }, { projeto_id: '42' },
+    { tipo: 'PAGAMENTO_FUNCIONARIO' }, { valor: 11 }, { valor: '10' }, { valor: Infinity },
+    { descricao: null }, { descricao: 'Outra' }, { funcionario_id: 81 }, { funcionario_id: undefined },
+    { data: '2026-02-29' }, { data: '2026-13-01' }, { data: undefined }]) {
+    assert.equal(cash.matchesCashInsert({ ...saved, ...patch }, sent), false)
+  }
+  assert.equal(cash.matchesCashInsert({ id: 1 }, sent), false)
+  const payment = { ...sent, tipo: 'PAGAMENTO_FUNCIONARIO', funcionario_id: 81 }
+  const paid = { ...saved, tipo: payment.tipo, funcionario_id: 81 }
+  assert.equal(cash.matchesCashInsert(paid, payment), true)
+  assert.equal(cash.matchesCashInsert({ ...paid, funcionario_id: 82 }, payment), false)
+  assert.equal(cash.matchesCashInsert({ ...paid, funcionario_id: null }, payment), false)
+})

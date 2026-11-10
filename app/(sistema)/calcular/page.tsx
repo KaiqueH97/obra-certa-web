@@ -1,5 +1,7 @@
 "use client";
 
+import { isMaterialForProject, type Material } from "@/lib/materials-page";
+
 import { usePrivateLocale } from "@/app/hooks/usePrivateLocale";
 import { formatNumber } from "@/lib/i18n";
 import { formatBRL } from "@/lib/private-i18n";
@@ -107,14 +109,18 @@ export default function Calculadora() {
     const infoPecas = resultado.totalPecas ? ` (~${resultado.totalPecas} peças)` : "";
     const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}`;
 
+    const payload = {
+      projeto_id: projetoSelecionado.id, nome: resultado.materialNome,
+      quantidade: quantidadeSalva, preco_total: resultado.precoTotalEstimado || 0,
+    };
     await run({
       key: "material-calculado",
       loading: "Salvando material na obra...",
       success: "Material e preço salvos no projeto!",
-      request: () => supabase.from("materiais_projeto").insert([{
-        projeto_id: projetoSelecionado.id, nome: resultado.materialNome,
-        quantidade: quantidadeSalva, preco_total: resultado.precoTotalEstimado || 0,
-      }]).select("id").single<{ id: number }>(),
+      request: () => supabase.from("materiais_projeto").insert([payload])
+        .select("id, nome, quantidade, projeto_id, preco_total").single<Material>(),
+      validate: saved => isMaterialForProject(saved, String(payload.projeto_id)) &&
+        saved.nome === payload.nome && saved.quantidade === payload.quantidade && saved.preco_total === payload.preco_total,
       onConfirmed: () => {
         setResultado(null);
         setSuperficie("");

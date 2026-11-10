@@ -10,6 +10,7 @@ import { createI18nDependencies } from './helpers/i18n.mjs'
 const { act, createElement: h } = React
 const base = { react: React, 'react/jsx-runtime': jsx, ...createI18nDependencies() }
 const loads = loadTs(new URL('../lib/load-data.ts', import.meta.url))
+const materials = loadTs(new URL('../lib/materials-page.ts', import.meta.url), { './load-data': loads })
 const pagination = loadTs(new URL('../lib/pagination.ts', import.meta.url), { './load-data': loads })
 const loadHook = loadTs(new URL('../app/hooks/useDataLoad.ts', import.meta.url), { ...base, '@/lib/load-data': loads })
 const feedback = loadTs(new URL('../app/components/LoadFeedback.tsx', import.meta.url), base)
@@ -18,14 +19,14 @@ const calculation = loadTs(new URL('../lib/material-calculation.ts', import.meta
 const mutations = loadTs(new URL('../lib/confirmed-mutation.ts', import.meta.url))
 const guard = loadTs(new URL('../app/components/MutationGuard.tsx', import.meta.url), { ...base, '@/lib/confirmed-mutation': { ...mutations, createMutationRunner: (notices, onPending, onUnconfirmed) => mutations.createMutationRunner(notices, onPending, onUnconfirmed, timeoutMs) } })
 
-async function mount(t, landing = false, saveResponse = { data: { id: 1 }, error: null }, timeoutMs = 20000) {
+async function mount(t, landing = false, saveResponse = undefined, timeoutMs = 20000) {
   const dom = new JSDOM('<div id="root"></div>', { url: 'https://app.example/calcular' })
   globalThis.window = dom.window
   base['@/lib/locale-store'].setLocale('pt-BR')
   globalThis.document = dom.window.document
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   const { createRoot } = await import('react-dom/client')
-  const notices = []
+  const notices = [], successes = []
   const writes = [], reads = []
   const supabase = { from: table => ({
     select() {
@@ -39,20 +40,25 @@ async function mount(t, landing = false, saveResponse = { data: { id: 1 }, error
     },
     insert: rows => {
       writes.push({ table, rows })
-      return { select: () => ({ single: async () => saveResponse }) }
+      return { select: columns => {
+        writes.at(-1).columns = columns
+        return { single: async () => saveResponse === undefined
+          ? { data: { id: 1, ...rows[0] }, error: null }
+          : typeof saveResponse === 'function' ? saveResponse(rows[0]) : saveResponse }
+      } }
     },
   }) }
   const picker = loadTs(new URL('../app/components/ProjectPicker.tsx', import.meta.url), {
     ...base, '@/lib/supabase': { supabase }, '@/lib/pagination': pagination, '@/lib/load-data': loads,
     '@/app/hooks/useDataLoad': loadHook, '@/app/components/LoadFeedback': feedback,
   })
-  const toast = { error: text => notices.push(text), success() {}, dismiss() {}, loading: () => 'saving' }
+  const toast = { error: text => notices.push(text), success: text => successes.push(text), dismiss() {}, loading: () => 'saving' }
   const actions = loadTs(new URL('../app/hooks/useConfirmedMutation.ts', import.meta.url), { ...base, 'react-hot-toast': { default: toast }, '@/lib/confirmed-mutation': { ...mutations, createMutationRunner: (notices, onPending, onUnconfirmed) => mutations.createMutationRunner(notices, onPending, onUnconfirmed, timeoutMs) } })
   const { default: Page } = loadTs(new URL(landing ? '../app/page.tsx' : '../app/(sistema)/calcular/page.tsx', import.meta.url), {
     ...createI18nDependencies(),
     ...base, 'lucide-react': icons, 'react-hot-toast': { default: toast },
     'next/link': { default: props => h('a', props) },
-    '@/lib/material-calculation': calculation,
+    '@/lib/material-calculation': calculation, '@/lib/materials-page': materials,
     '@/app/components/ProjectPicker': picker,
     '@/app/hooks/useConfirmedMutation': actions, '@/app/components/MutationGuard': guard,
     '@/lib/supabase': { supabase },
@@ -79,7 +85,7 @@ async function mount(t, landing = false, saveResponse = { data: { id: 1 }, error
     await fill('superficie', 'piso'); await fill('material', 'Porcelanato')
     await fill('altura-1', '3'); await fill('largura-1', '4')
   }
-  return { notices, writes, reads, fill, submit, prepare }
+  return { notices, successes, writes, reads, fill, submit, prepare }
 }
 
 test('calculadora bloqueia texto parcial e dimensões inválidas antes de oferecer salvar', async t => {
@@ -194,4 +200,46 @@ test('validações da calculadora em inglês mantêm identificação da área e 
   assert.match(ui.notices.at(-1).props.children, /Price per m²: Use a value/)
   assert.equal(ui.notices.at(-1).props.lang, 'en')
   assert.equal(ui.writes.length, 0)
+})
+
+for (const patch of [{ nome: null }, { projeto_id: 99 }, { quantidade: 'Outra quantidade' },
+  { preco_total: null }, { preco_total: 1 }, { preco_total: '0' }, { id: -1 }]) {
+  test(`calculadora: retorno incompatível ${JSON.stringify(patch)} preserva estimativa e bloqueia reenvio`, async t => {
+    const ui = await mount(t, false, payload => ({ data: { id: 1, ...payload, ...patch }, error: null }))
+    await ui.prepare(); await ui.submit(); await ui.fill('projeto-calculo', '42')
+    const save = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Salvar Material na Obra'))
+    const successes = ui.successes.length
+    await act(() => { save.click(); save.click() })
+    assert.equal(ui.writes.length, 1)
+    assert.equal(ui.writes[0].columns, 'id, nome, quantidade, projeto_id, preco_total')
+    assert.equal(document.getElementById('projeto-calculo').value, '42')
+    assert.equal(document.getElementById('altura-1').value, '3')
+    assert.equal(document.getElementById('material').value, 'Porcelanato')
+    assert.equal(save.matches(':disabled'), true)
+    assert.equal(ui.successes.length, successes)
+    assert.match(document.querySelector('[role="alert"]').textContent, /Ela pode ter sido concluída/)
+    await act(() => base['@/lib/locale-store'].setLocale('en'))
+    assert.match(document.querySelector('[role="alert"]').textContent, /It may have completed/)
+    await act(() => save.click())
+    assert.equal(ui.writes.length, 1)
+  })
+}
+
+test('calculadora: retorno apenas com ID não limpa cálculo', async t => {
+  const ui = await mount(t, false, { data: { id: 1 }, error: null })
+  await ui.prepare(); await ui.submit(); await ui.fill('projeto-calculo', '42')
+  await act(() => [...document.querySelectorAll('button')].find(b => b.textContent.includes('Salvar Material na Obra')).click())
+  assert.ok(document.getElementById('projeto-calculo'))
+  assert.equal(ui.writes[0].rows[0].preco_total, 0)
+  assert.ok(document.querySelector('[role="alert"]'))
+})
+
+test('calculadora: confirmação completa com custo zero limpa cálculo uma única vez', async t => {
+  const ui = await mount(t)
+  await ui.prepare(); await ui.submit(); await ui.fill('projeto-calculo', '42')
+  await act(() => [...document.querySelectorAll('button')].find(b => b.textContent.includes('Salvar Material na Obra')).click())
+  assert.equal(ui.writes.length, 1)
+  assert.equal(ui.writes[0].rows[0].preco_total, 0)
+  assert.equal(document.getElementById('projeto-calculo'), null)
+  assert.equal(ui.successes.filter(s => s === 'Material e preço salvos no projeto!').length, 1)
 })

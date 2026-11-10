@@ -194,3 +194,14 @@ Roteiro: [validação das gravações do caixa](./validacao-gravacoes-caixa.md).
 
 Permanecem pendentes a criação de materiais pela calculadora, os tipos gerados do
 schema e as validações manuais de acessibilidade já documentadas.
+
+## Validação da criação de materiais pela calculadora
+
+O salvamento solicita e valida a projeção completa, conferindo obra, nome,
+quantidade e preço enviados antes de limpar a estimativa. Custo zero continua
+aceito. Resposta inconsistente preserva o cálculo e exige recarga antes de novo
+envio. Roteiro: [validação do material calculado](./validacao-material-calculado.md).
+
+Os fluxos de gravação revisados nas etapas acima possuem validações específicas.
+Isso não substitui RLS nem encerra a auditoria: tipos gerados do schema real e
+verificações manuais de acessibilidade e do ambiente integrado seguem pendentes.

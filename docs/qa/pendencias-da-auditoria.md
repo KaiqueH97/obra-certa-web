@@ -1,4 +1,4 @@
-# Pendências confirmadas — atualização de 10/11/2026
+# Pendências confirmadas — atualização de 14/11/2026
 
 Revisão direcionada do código atual, após paginação de obras e equipe. Não é
 uma nova certificação de segurança nem uma revisão das configurações remotas.
@@ -7,7 +7,7 @@ uma nova certificação de segurança nem uma revisão das configurações remot
 | --- | --- | --- |
 | Validação manual | Tradução das telas, avisos e PWA implementada. | Executar o [roteiro de idiomas](./idiomas.md) no celular, com leitor de tela e no PWA instalado. |
 | Média | Detalhes de obra: campos e botões receberam nomes acessíveis na tradução; ainda há estilos de texto claro que exigem verificação visual. | Revisar associação de labels, nomes de botões, foco e contraste medido em estados normal/desabilitado, nas duas línguas. |
-| Baixa | Tipos escritos manualmente divergem do schema em campos opcionais, por exemplo `preco_total`/`concluida` nos detalhes. | Gerar tipos do schema real e validar os dados de entrada nas fronteiras, sem tratar resposta inválida como sucesso. |
+| Baixa | Tipos ainda são escritos manualmente; os fluxos revisados abaixo já validam respostas em execução. | Gerar tipos do schema real e revisar divergências com o banco, preservando as validações em execução. |
 
 RLS, autenticação e gravações têm correções e testes anteriores. Esta revisão não
 confirma novas brechas nessas camadas; futuras alterações devem preservar as
@@ -205,3 +205,14 @@ envio. Roteiro: [validação do material calculado](./validacao-material-calcula
 Os fluxos de gravação revisados nas etapas acima possuem validações específicas.
 Isso não substitui RLS nem encerra a auditoria: tipos gerados do schema real e
 verificações manuais de acessibilidade e do ambiente integrado seguem pendentes.
+
+## Verificação completa de qualidade
+
+`npm run check` executa lint, todos os testes JavaScript da raiz de `tests/` e
+build, interrompendo na primeira etapa que falhar. A recuperação de senha passa
+a fazer parte da execução geral e ganha comando específico. O lint falha também
+em avisos, ignorando apenas os artefatos conhecidos do PWA; o código-fonte do
+worker permanece analisado. Roteiro: [verificação completa](./verificacao-completa.md).
+
+Os testes PostgreSQL e os roteiros manuais permanecem separados. Automatizar a
+execução em CI é uma etapa futura; este comando é local.

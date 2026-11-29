@@ -29,8 +29,33 @@ Os testes JavaScript simulam APIs. Testes PostgreSQL/Python (`test:rls`,
 pois exigem seu ambiente de banco de testes. Os roteiros de teclado, leitor de
 tela, mobile/PWA e integração real com Supabase continuam necessários.
 
-`check` é uma verificação local; ele não configura GitHub Actions nem bloqueia
-commits ou pushes automaticamente.
+`check` também é executado pelo workflow `.github/workflows/qualidade.yml` em
+pushes, pull requests e acionamento manual. Commits e pushes locais continuam
+permitidos; exigir o resultado para merge depende das regras da branch no GitHub.
+
+## Verificação automática no GitHub
+
+O workflow usa a versão de Node definida em `.nvmrc`, instala pelo lockfile com
+`npm ci` e executa `npm run check`. Quem usa nvm pode executar `nvm install` e
+`nvm use` na raiz para usar a mesma versão localmente.
+
+O job usa valores fictícios de Supabase, sem secrets, e não publica o build.
+O endereço `https://supabase.invalid` não aponta para um projeto real. Os testes
+continuam usando APIs simuladas. Esse build é exclusivo para verificação; builds
+de produção precisam das variáveis reais do ambiente de hospedagem.
+
+Após o push, abra a aba Actions e confira o workflow **Qualidade**, job
+**Lint, testes e build**. Um novo push para a mesma referência e evento cancela
+a execução anterior. O limite do job é de 20 minutos.
+
+Para impedir merge com falha, configure esse check como obrigatório nas regras
+da branch após a primeira execução. Essa configuração remota não é feita pelo
+arquivo do workflow. Testes de banco e verificações manuais continuam separados.
+
+As actions estão fixadas por SHA, com a versão indicada em comentário. Ao
+atualizá-las, confira as releases oficiais de
+[checkout](https://github.com/actions/checkout/releases) e
+[setup-node](https://github.com/actions/setup-node/releases) e revise o novo SHA.
 
 ## Arquivos gerados pelo PWA
 

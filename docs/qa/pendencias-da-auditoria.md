@@ -1,4 +1,4 @@
-# Pendências confirmadas — atualização de 14/11/2026
+# Pendências confirmadas — atualização de 29/11/2026
 
 Revisão direcionada do código atual, após paginação de obras e equipe. Não é
 uma nova certificação de segurança nem uma revisão das configurações remotas.
@@ -214,5 +214,13 @@ a fazer parte da execução geral e ganha comando específico. O lint falha tamb
 em avisos, ignorando apenas os artefatos conhecidos do PWA; o código-fonte do
 worker permanece analisado. Roteiro: [verificação completa](./verificacao-completa.md).
 
-Os testes PostgreSQL e os roteiros manuais permanecem separados. Automatizar a
-execução em CI é uma etapa futura; este comando é local.
+Os testes PostgreSQL e os roteiros manuais permanecem separados. A execução em
+CI foi adicionada na etapa abaixo.
+
+## Verificação automática no GitHub
+
+O workflow Qualidade executa `npm ci` e `npm run check` em pushes e pull requests,
+usando Node definido em `.nvmrc` e valores fictícios de Supabase. Possui permissão
+de leitura do repositório, limite de tempo e cancelamento de execuções antigas.
+Não publica o build. Configurar o check como obrigatório para merge depende das
+regras remotas da branch. Veja o [roteiro de verificação](./verificacao-completa.md).

@@ -34,8 +34,9 @@ async function fixture(t, saved, blockedStorage = false) {
   const deps = { ...base, 'next/link': { default: props => h('a', props) }, 'react-hot-toast': { default: toast },
     '@/app/hooks/useLocale': hook, '@/app/components/LanguageSwitcher': switcher, '@/app/components/AuthActionsProvider': provider }
   const { default: Login } = loadTs(new URL('../app/login/page.tsx', import.meta.url), deps)
+  let pathname = "/home"
   const { default: Shell } = loadTs(new URL('../app/(sistema)/layout.tsx', import.meta.url), {
-    ...deps, 'next/navigation': { usePathname: () => '/home' }, 'lucide-react': icons,
+    ...deps, 'next/navigation': { usePathname: () => pathname }, 'lucide-react': icons,
     '@/app/components/PrivateSessionBoundary': { PrivateSessionBoundary: ({ children }) => children },
   })
   const { createRoot, hydrateRoot } = await import('react-dom/client')
@@ -52,6 +53,7 @@ async function fixture(t, saved, blockedStorage = false) {
   })
   return {
     store, hook, switcher, notices, logins, Shell, Login, mount,
+    navigate: async path => { pathname = path; await act(() => root.render(content(Shell))) },
     setSignIn: callback => { signIn = callback },
     select: locale => act(() => {
       const select = document.querySelector('select')
@@ -167,4 +169,39 @@ test('mensagem não catalogada preserva texto e idioma original', () => {
   const result = i18n.translateAuthMessage('en', 'Mensagem ainda não traduzida')
   assert.equal(result.text, 'Mensagem ainda não traduzida')
   assert.equal(result.lang, 'pt-BR')
+})
+
+
+test('atalho traduzido transfere foco ao conteúdo sem incluir os menus no main', async t => {
+  const ui = await fixture(t)
+  await ui.mount(ui.Shell)
+  const skip = document.querySelector('a')
+  const main = document.querySelector('main')
+  assert.equal(skip.textContent, 'Pular para o conteúdo')
+  assert.equal(skip.getAttribute('href'), `#${main.id}`)
+  assert.equal(main.querySelector('nav'), null)
+  await act(() => skip.click())
+  assert.equal(document.activeElement, main)
+  await ui.select('en')
+  assert.equal(skip.textContent, 'Skip to content')
+  assert.equal(skip.lang, 'en')
+  await act(() => skip.click())
+  assert.equal(document.activeElement, main)
+})
+
+test('menus anunciam seção atual em rotas exatas e filhas sem confundir prefixos', async t => {
+  const ui = await fixture(t)
+  await ui.mount(ui.Shell)
+  for (const [path, active] of [
+    ['/home', '/home'], ['/projetos/42', '/projetos'], ['/equipe', '/equipe'],
+    ['/calcular', '/calcular'], ['/perfil', '/perfil'], ['/projetos-arquivados', null],
+  ]) {
+    await ui.navigate(path)
+    const links = [...document.querySelectorAll('a[aria-current]')]
+    assert.equal(links.length, active ? 2 : 0)
+    for (const link of links) {
+      assert.equal(link.getAttribute('href'), active)
+      assert.equal(link.getAttribute('aria-current'), 'page')
+    }
+  }
 })

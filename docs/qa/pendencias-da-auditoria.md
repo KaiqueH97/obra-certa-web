@@ -236,3 +236,18 @@ alterações no Supabase remoto. O job falha quando uma suíte falha.
 reprodução local dos testes de banco e a conferência dos dois jobs após o push
 estão no [roteiro de verificação](./verificacao-completa.md). Tipos gerados do
 schema real e verificações manuais de acessibilidade e integração seguem pendentes.
+
+
+## Navegação por teclado e identificação da seção atual
+
+O layout autenticado oferece um link “Pular para o conteúdo” / “Skip to content”
+como primeiro controle, visível ao receber foco. Sua ativação move o foco para
+`main`, que agora contém apenas o conteúdo da página, deixando os menus fora
+desse marco semântico. Os links desktop e mobile usam `aria-current="page"`
+para identificar a seção selecionada, incluindo detalhes de uma obra. A
+comparação da rota respeita o limite do segmento, sem confundir prefixos.
+
+Testes automatizados cobrem foco, tradução e atualização da seção ativa. O
+[roteiro de navegação acessível](./navegacao-acessivel.md) complementa com teclado,
+leitor de tela e layout responsivo. A revisão de contraste e os demais roteiros
+manuais permanecem pendentes.

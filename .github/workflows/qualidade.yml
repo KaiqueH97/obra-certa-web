@@ -37,3 +37,29 @@ jobs:
         run: npm ci
       - name: Verificar qualidade
         run: npm run check
+
+  database:
+    name: PostgreSQL - RLS e totais
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PG_BINDIR: /usr/lib/postgresql/16/bin
+    steps:
+      - name: Obter código
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Instalar PostgreSQL e Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends postgresql-16 python3
+      # Cada suíte cria e remove seu próprio banco, via socket Unix sem TCP.
+      # Executar como usuário do runner: initdb não aceita root.
+      - name: Verificar isolamento por usuário
+        run: python3 tests/database/test_rls.py
+      - name: Verificar resumo do dashboard
+        run: python3 tests/database/test_dashboard.py
+      - name: Verificar paginação e totais do caixa
+        run: python3 tests/database/test_cash.py
+      - name: Verificar materiais e cotação
+        run: python3 tests/database/test_materials.py

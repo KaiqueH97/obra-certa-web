@@ -1,4 +1,4 @@
-# Pendências confirmadas — atualização de 29/11/2026
+# Pendências confirmadas — atualização de 30/11/2026
 
 Revisão direcionada do código atual, após paginação de obras e equipe. Não é
 uma nova certificação de segurança nem uma revisão das configurações remotas.
@@ -224,3 +224,15 @@ usando Node definido em `.nvmrc` e valores fictícios de Supabase. Possui permis
 de leitura do repositório, limite de tempo e cancelamento de execuções antigas.
 Não publica o build. Configurar o check como obrigatório para merge depende das
 regras remotas da branch. Veja o [roteiro de verificação](./verificacao-completa.md).
+
+## Testes de banco no GitHub
+
+O workflow agora também executa as quatro suítes PostgreSQL (RLS, dashboard,
+caixa e materiais), em job independente com PostgreSQL 16. Cada suíte utiliza
+um banco descartável via socket Unix; não são necessárias credenciais nem
+alterações no Supabase remoto. O job falha quando uma suíte falha.
+
+`npm run check` mantém seu alcance de lint, testes JavaScript e build. A
+reprodução local dos testes de banco e a conferência dos dois jobs após o push
+estão no [roteiro de verificação](./verificacao-completa.md). Tipos gerados do
+schema real e verificações manuais de acessibilidade e integração seguem pendentes.

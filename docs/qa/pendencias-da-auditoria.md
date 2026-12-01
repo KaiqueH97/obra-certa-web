@@ -284,3 +284,14 @@ Veja o [escopo e roteiro de contraste](./contraste-de-trabalho.md). As mediçõe
 anteriores de cores substituídas são históricas. Ainda faltam validação de CSS
 computado e uso em celular sob iluminação externa; não há declaração de
 conformidade AAA completa. As telas públicas não foram incluídas nesta etapa.
+
+
+## Contraste das telas de acesso
+
+Login, cadastro, recuperação e redefinição de senha passam a compartilhar a
+paleta de alto contraste. Campos recebem fundo, placeholder e borda explícitos;
+links são sublinhados e os botões preservam legibilidade durante o envio.
+O [roteiro de contraste](./contraste-de-trabalho.md) foi atualizado com estados
+de erro, confirmação, modo escuro do sistema e autofill. A página de apresentação,
+offline/404 e notificações toast continuam fora desta revisão, além dos testes
+manuais já registrados.

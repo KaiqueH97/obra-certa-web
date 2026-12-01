@@ -9,9 +9,10 @@ paleta padrão do Tailwind.
 
 Aplicada a dashboard, calculadora, projetos, detalhes da obra, equipe, perfil,
 menus e componentes compartilhados de seleção, carregamento, confirmação e
-cotação. Login, cadastro, recuperação, página pública e avisos do navegador
-não fazem parte desta revisão. Componentes compartilhados podem aparecer também
-nessas telas, mas isso não significa que as telas públicas foram auditadas.
+cotação. A etapa seguinte estende a paleta a login, cadastro, solicitação de
+recuperação e redefinição de senha. A página pública de apresentação, as telas
+de offline/404, notificações toast e avisos do navegador ainda exigem revisão
+própria; esta cobertura não implica certificação dessas superfícies.
 
 | Uso | Utilitários | Contraste aproximado |
 | --- | --- | --- |
@@ -66,3 +67,29 @@ Tamanho das fontes, áreas de toque, contraste de bordas, leitores de tela e
 as telas fora do escopo continuam exigindo avaliação própria.
 
 Referência: [WCAG 1.4.6 — contraste aprimorado](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html).
+
+
+## Extensão às telas de acesso
+
+Login, cadastro, recuperação e redefinição de senha usam a mesma paleta, incluindo
+mensagens inline de erro, confirmação e carregamento. Campos têm fundo explícito,
+placeholder escuro e borda contrastante. O tamanho dos campos é de pelo menos
+1rem (o login mantém 1.125rem). As telas fixam esquema claro, mesmo quando o
+sistema está em modo escuro. Links de navegação ficam sublinhados, sem depender
+apenas da cor, e botões de envio possuem contorno de foco explícito.
+
+Roteiro complementar, com conta de teste:
+
+1. Abrir `/login`, `/cadastro`, `/recuperar` e um link válido de redefinição em
+   português e inglês. Conferir também link expirado, erros e confirmações.
+2. Com o sistema em modo escuro, conferir campos preenchidos e vazios,
+   placeholders e preenchimento automático do navegador.
+3. Navegar com Tab/Shift+Tab, conferindo foco e sublinhado dos links; ativar
+   os controles pelo teclado.
+4. Durante o envio, conferir que botões continuam legíveis e bloqueados.
+5. Conferir em largura de 320 px e com zoom de 200%, incluindo o seletor de idioma.
+6. Repetir a leitura em celular real sob iluminação externa.
+
+Validação automatizada: suíte de contraste, testes de autenticação, cadastro,
+recuperação/redefinição e idiomas, mais lint e TypeScript. O DOM simulado não
+valida layout, autofill ou contraste computado no navegador.

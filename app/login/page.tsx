@@ -34,17 +34,17 @@ export default function Home() {
   };
 
   return (
-    <main lang={locale} className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
-      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg border border-gray-200 animate-fade-in">
-        <div className="mb-6 flex justify-end text-zinc-900"><LanguageSwitcher /></div>
-        <h1 className="text-4xl font-black text-center text-orange-600 mb-8">Obra Certa</h1>
+    <main lang={locale} className="work-theme text-work-ink flex min-h-screen items-center justify-center bg-work-soft p-4">
+      <div className="w-full max-w-md bg-work-surface p-8 rounded-2xl shadow-lg border border-gray-200 animate-fade-in">
+        <div className="mb-6 flex justify-end text-work-ink"><LanguageSwitcher /></div>
+        <h1 className="text-4xl font-black text-center text-work-accent mb-8">Obra Certa</h1>
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
-            <label htmlFor="login-email" className="block text-gray-800 text-lg font-bold mb-2">{t("email")}</label>
+            <label htmlFor="login-email" className="block text-work-ink text-lg font-bold mb-2">{t("email")}</label>
             <input
               id="login-email" type="email" autoComplete="email"
-              className="w-full p-4 border border-gray-300 rounded-lg text-lg text-black focus:ring-2 focus:ring-orange-600 outline-none disabled:bg-gray-100 disabled:text-gray-400 transition"
+              className="w-full p-4 border border-work-muted rounded-lg text-lg text-work-ink bg-work-surface placeholder-work-muted focus:ring-2 focus:ring-work-accent outline-none disabled:bg-work-soft disabled:text-work-muted transition"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t("emailPlaceholder")}
@@ -54,10 +54,10 @@ export default function Home() {
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-gray-800 text-lg font-bold mb-2">{t("password")}</label>
+            <label htmlFor="login-password" className="block text-work-ink text-lg font-bold mb-2">{t("password")}</label>
             <input
               id="login-password" type="password" autoComplete="current-password"
-              className="w-full p-4 border border-gray-300 rounded-lg text-lg text-black focus:ring-2 focus:ring-orange-600 outline-none disabled:bg-gray-100 disabled:text-gray-400 transition"
+              className="w-full p-4 border border-work-muted rounded-lg text-lg text-work-ink bg-work-surface placeholder-work-muted focus:ring-2 focus:ring-work-accent outline-none disabled:bg-work-soft disabled:text-work-muted transition"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
               placeholder={t("passwordPlaceholder")}
@@ -70,19 +70,19 @@ export default function Home() {
             <button
               type="submit"
               disabled={carregando}
-              className="w-full bg-orange-600 text-white font-bold p-4 rounded-lg text-xl hover:bg-orange-700 transition disabled:opacity-50"
+              className="w-full bg-work-accent text-work-surface font-bold p-4 rounded-lg text-xl hover:bg-work-ink transition disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink"
             >
               {carregando ? t("connecting") : t("login")}
             </button>
           </div>
 
           <div className="mt-6 flex flex-col gap-3 text-center border-t border-gray-100 pt-6">
-            <Link href="/recuperar" className="text-gray-500 font-medium hover:text-orange-600 transition">
+            <Link href="/recuperar" className="text-work-muted underline underline-offset-4 font-medium hover:text-work-accent transition">
               {t("forgotPassword")}
             </Link>
-            <p className="text-gray-600">
+            <p className="text-work-muted">
               {t("noAccount")}{" "}
-              <Link href="/cadastro" className="text-orange-600 font-bold hover:underline">
+              <Link href="/cadastro" className="text-work-accent font-bold underline underline-offset-4">
                 {t("signup")}
               </Link>
             </p>

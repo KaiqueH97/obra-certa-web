@@ -51,41 +51,41 @@ export default function RedefinirSenha() {
     await reset.submit(novaSenha, confirmarSenha);
   };
 
-  return <main lang={locale} className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
-    <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg border border-gray-200">
-      <div className="mb-6 flex justify-end text-zinc-900"><LanguageSwitcher /></div>
-      <h1 className="text-3xl font-bold text-gray-900 mb-6 text-center">{t("newPassword")}</h1>
+  return <main lang={locale} className="work-theme text-work-ink min-h-screen bg-work-soft flex items-center justify-center p-6">
+    <div className="w-full max-w-md bg-work-surface p-8 rounded-2xl shadow-lg border border-gray-200">
+      <div className="mb-6 flex justify-end text-work-ink"><LanguageSwitcher /></div>
+      <h1 className="text-3xl font-bold text-work-ink mb-6 text-center">{t("newPassword")}</h1>
 
-      {state.status === "checking" ? <p role="status" className="text-zinc-700">{t("checkingAccess")}</p> : terminal ? (
+      {state.status === "checking" ? <p role="status" className="text-work-muted">{t("checkingAccess")}</p> : terminal ? (
         <div ref={feedback} tabIndex={-1} role={state.status === "success" ? "status" : "alert"}
-          className="rounded-xl border border-zinc-300 bg-zinc-50 p-4 text-zinc-900">
+          className="rounded-xl border border-zinc-300 bg-work-soft p-4 text-work-ink">
           {state.status === "success" ? t("passwordChanged") : <span lang={errorMessage.lang}>{errorMessage.text}</span>}
         </div>
       ) : (
         <form onSubmit={handleRedefinir} aria-busy={saving} className="flex flex-col gap-4">
-          <p className="text-zinc-700 wrap-break-word">{t("setPasswordFor")} <strong>{state.email}</strong>.</p>
-          <p id="senha-requisitos" className="text-sm text-zinc-700">{t("passwordRequirements")}</p>
-          {state.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800"><span lang={errorMessage.lang}>{errorMessage.text}</span></p>}
-          {saving && <p role="status" className="text-zinc-700">{t("savingPassword")}</p>}
-          <label htmlFor="nova-senha" className="font-bold text-zinc-800">{t("newPassword")}</label>
+          <p className="text-work-muted wrap-break-word">{t("setPasswordFor")} <strong>{state.email}</strong>.</p>
+          <p id="senha-requisitos" className="text-sm text-work-muted">{t("passwordRequirements")}</p>
+          {state.error && <p role="alert" className="rounded-lg bg-work-negative-soft p-3 text-work-negative"><span lang={errorMessage.lang}>{errorMessage.text}</span></p>}
+          {saving && <p role="status" className="text-work-muted">{t("savingPassword")}</p>}
+          <label htmlFor="nova-senha" className="font-bold text-work-ink">{t("newPassword")}</label>
           <input id="nova-senha" type="password" autoComplete="new-password" minLength={6} aria-describedby="senha-requisitos"
-            className="w-full p-4 border border-zinc-300 rounded-lg text-black focus:ring-2 focus:ring-orange-600 outline-none disabled:bg-zinc-100"
+            className="w-full p-4 border border-work-muted rounded-lg text-work-ink bg-work-surface placeholder-work-muted text-base focus:ring-2 focus:ring-work-accent outline-none disabled:bg-work-soft"
             value={novaSenha} onChange={event => setNovaSenha(event.target.value)} required disabled={saving} />
-          <label htmlFor="confirmar-senha" className="font-bold text-zinc-800">{t("confirmPassword")}</label>
+          <label htmlFor="confirmar-senha" className="font-bold text-work-ink">{t("confirmPassword")}</label>
           <input id="confirmar-senha" type="password" autoComplete="new-password" minLength={6}
-            className="w-full p-4 border border-zinc-300 rounded-lg text-black focus:ring-2 focus:ring-orange-600 outline-none disabled:bg-zinc-100"
+            className="w-full p-4 border border-work-muted rounded-lg text-work-ink bg-work-surface placeholder-work-muted text-base focus:ring-2 focus:ring-work-accent outline-none disabled:bg-work-soft"
             value={confirmarSenha} onChange={event => setConfirmarSenha(event.target.value)} required disabled={saving} />
           <button type="submit" disabled={saving}
-            className="bg-orange-700 text-white font-bold p-4 rounded-lg hover:bg-orange-800 transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">
+            className="bg-work-accent text-work-surface font-bold p-4 rounded-lg hover:bg-work-ink transition disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">
             {saving ? t("saving") : t("updatePassword")}
           </button>
         </form>
       )}
 
       <div className="mt-6 border-t border-gray-100 pt-6 flex flex-col gap-4 text-center">
-        {state.status === "success" && <a href="/home" className="text-orange-700 font-bold underline">{t("continueDashboard")}</a>}
-        {state.status !== "success" && <Link href="/recuperar" className="text-orange-700 font-bold underline">{t("requestNewLink")}</Link>}
-        <Link href="/login" className="text-zinc-700 font-bold underline">{t("backToLoginLower")}</Link>
+        {state.status === "success" && <a href="/home" className="text-work-accent font-bold underline">{t("continueDashboard")}</a>}
+        {state.status !== "success" && <Link href="/recuperar" className="text-work-accent font-bold underline">{t("requestNewLink")}</Link>}
+        <Link href="/login" className="text-work-muted font-bold underline">{t("backToLoginLower")}</Link>
       </div>
     </div>
   </main>;

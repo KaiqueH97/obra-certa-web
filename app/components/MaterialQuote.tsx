@@ -32,16 +32,16 @@ export function MaterialQuote({ projectId, worker, project, phone, disabled }: {
   const text = rows ? materialQuote(locale, { worker, project, phone, materials: rows }) : "";
   return <div lang={locale} className="w-full space-y-3 lg:max-w-md">
     <button type="button" onClick={() => void prepare()} disabled={disabled || state.status === "loading"}
-      className="min-h-11 rounded-xl bg-emerald-800 px-4 py-3 font-bold text-white disabled:opacity-50">
+      className="min-h-11 rounded-xl bg-work-positive px-4 py-3 font-bold text-work-surface disabled:cursor-not-allowed">
       {p("Preparar cotação completa")}
     </button>
     {state.status === "loading" && <p role="status">{p("Carregando cotação...")}</p>}
-    {state.error && <p role="alert" className="text-red-800">{message(state.error).text}</p>}
+    {state.error && <p role="alert" className="text-work-negative">{message(state.error).text}</p>}
     {rows && !disabled && <>
-      <p role="status" className="text-sm text-zinc-700">{p("{total} materiais na cotação.", { total: rows.length })}</p>
+      <p role="status" className="text-sm text-work-muted">{p("{total} materiais na cotação.", { total: rows.length })}</p>
       <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"
-        className="inline-block rounded-lg bg-emerald-800 px-4 py-3 font-bold text-white">{p("Abrir cotação no WhatsApp")}</a>
-      <label className="block text-sm font-bold text-zinc-900">
+        className="inline-block rounded-lg bg-work-positive px-4 py-3 font-bold text-work-surface">{p("Abrir cotação no WhatsApp")}</a>
+      <label className="block text-sm font-bold text-work-ink">
         {p("Texto completo da cotação")}
         <textarea readOnly value={text} className="mt-2 h-28 w-full rounded-lg border border-zinc-400 p-2 font-normal" />
       </label>

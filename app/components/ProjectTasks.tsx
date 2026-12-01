@@ -101,10 +101,10 @@ export function ProjectTasks({ projetoId }: { projetoId: string }) {
 
   return <section lang={locale} aria-label={p("Checklist da Obra")}>
     <MutationGuard blocked={requiresReload}>
-      <div className="flex max-h-175 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
-        <div className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-50 p-4">
-          <CheckSquare size={20} className="text-blue-700" />
-          <h2 ref={heading} tabIndex={-1} className="font-bold text-zinc-900">
+      <div className="flex max-h-175 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-work-surface shadow-sm">
+        <div className="flex items-center gap-2 border-b border-zinc-200 bg-work-canvas p-4">
+          <CheckSquare size={20} className="text-work-info" />
+          <h2 ref={heading} tabIndex={-1} className="font-bold text-work-ink">
             {p("Checklist da Obra")} — {p("Página {page} de {total}", { page: page + 1, total: lastPage(total) + 1 })}
           </h2>
         </div>
@@ -112,18 +112,18 @@ export function ProjectTasks({ projetoId }: { projetoId: string }) {
           <input type="text" value={draft} disabled={blocked}
             aria-label={p("O que precisa ser feito?")} placeholder={p("O que precisa ser feito?")}
             onChange={event => setDraft(event.target.value)}
-            className="min-w-0 flex-1 rounded-xl border border-zinc-400 p-3 text-zinc-900 placeholder-zinc-600 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-50" />
+            className="min-w-0 flex-1 rounded-xl border border-zinc-400 p-3 text-work-ink placeholder-work-muted focus-visible:outline-2 focus-visible:outline-work-info disabled:cursor-not-allowed" />
           <button type="submit" disabled={blocked || !draft.trim()} aria-label={p("Adicionar tarefa")}
-            className="min-h-11 rounded-xl bg-zinc-900 px-4 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50">
+            className="min-h-11 rounded-xl bg-work-ink px-4 text-work-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-info disabled:cursor-not-allowed">
             <Plus size={20} />
           </button>
         </form>
         {!ready ? <LoadFeedback error={error} retry={retry} /> : <div className="flex-1 overflow-y-auto p-4">
-          {tasks.length === 0 ? <p className="py-6 text-center text-zinc-700">{p("Sua lista está vazia.")}</p> :
+          {tasks.length === 0 ? <p className="py-6 text-center text-work-muted">{p("Sua lista está vazia.")}</p> :
             <ul className="space-y-2">{tasks.map(task => <li key={task.id}>
               <button type="button" disabled={blocked} aria-pressed={task.concluida === true}
                 onClick={() => void toggle(task)}
-                className={`flex min-h-11 w-full items-center gap-3 rounded-xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-50 ${task.concluida ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-zinc-300 bg-white text-zinc-900"}`}>
+                className={`flex min-h-11 w-full items-center gap-3 rounded-xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-work-info disabled:cursor-not-allowed ${task.concluida ? "border-emerald-300 bg-work-positive-soft text-work-positive" : "border-zinc-300 bg-work-surface text-work-ink"}`}>
                 <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-zinc-500">
                   {task.concluida && <Check size={14} strokeWidth={3} />}
                 </span>
@@ -131,16 +131,16 @@ export function ProjectTasks({ projetoId }: { projetoId: string }) {
               </button>
             </li>)}</ul>}
         </div>}
-        <p role="status" className="px-4 text-sm text-zinc-700">
+        <p role="status" className="px-4 text-sm text-work-muted">
           {ready && p("{from}–{to} de {total} tarefas", {
             from: total ? page * PAGE_SIZE + 1 : 0, to: page * PAGE_SIZE + tasks.length, total,
           })}
         </p>
         <nav aria-label={p("Paginação das tarefas")} className="flex justify-between gap-2 p-4">
           <button type="button" disabled={blocked || page === 0} onClick={() => refresh(page - 1)}
-            className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Anterior")}</button>
+            className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Anterior")}</button>
           <button type="button" disabled={blocked || page >= lastPage(total)} onClick={() => refresh(page + 1)}
-            className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Próxima")}</button>
+            className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Próxima")}</button>
         </nav>
       </div>
     </MutationGuard>

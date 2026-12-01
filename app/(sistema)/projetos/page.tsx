@@ -156,7 +156,7 @@ export default function Projetos() {
   };
 
   if (!ready) return <section lang={locale}>
-    <h1 className="text-2xl font-extrabold text-zinc-900">{p("Meus Projetos")}</h1>
+    <h1 className="text-2xl font-extrabold text-work-ink">{p("Meus Projetos")}</h1>
     <LoadFeedback error={error} retry={retry} />
   </section>;
 
@@ -165,10 +165,10 @@ export default function Projetos() {
     <div lang={locale} className="space-y-6 animate-in fade-in duration-500">
       
       {/* HEADER E FORMULÁRIO DE CRIAÇÃO */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-white p-6 rounded-2xl border border-zinc-100 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-work-surface p-6 rounded-2xl border border-zinc-100 shadow-sm">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-zinc-900 tracking-tight">{p("Meus Projetos")}</h1>
-          <p className="text-sm md:text-base text-zinc-500 mt-1">{p("Gerencie e crie novas obras no sistema.")}</p>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-work-ink tracking-tight">{p("Meus Projetos")}</h1>
+          <p className="text-sm md:text-base text-work-muted mt-1">{p("Gerencie e crie novas obras no sistema.")}</p>
         </div>
         
         <form onSubmit={criarProjeto} className="flex w-full md:w-auto gap-2">
@@ -176,7 +176,7 @@ export default function Projetos() {
           <input
             id="nova-obra"
             type="text"
-            className="flex-1 md:w-72 p-3 border border-zinc-300 rounded-xl text-zinc-900 outline-none focus:ring-2 focus:ring-orange-500 placeholder-zinc-400 transition-all disabled:opacity-50"
+            className="flex-1 md:w-72 p-3 border border-zinc-300 rounded-xl text-work-ink outline-none focus:ring-2 focus:ring-work-accent placeholder-work-muted transition-all disabled:cursor-not-allowed"
             placeholder={p("Ex: Reforma da Cozinha...")}
             value={novoProjeto}
             onChange={(e) => setNovoProjeto(e.target.value)}
@@ -186,7 +186,7 @@ export default function Projetos() {
             type="submit"
             aria-label={p("Criar obra")}
             disabled={carregando || temFormularioAberto || !novoProjeto.trim()}
-            className="bg-zinc-900 text-white px-5 py-3 rounded-xl hover:bg-zinc-800 transition-colors shadow-sm font-bold disabled:opacity-50 flex items-center justify-center gap-2"
+            className="bg-work-ink text-work-surface px-5 py-3 rounded-xl hover:bg-work-ink transition-colors shadow-sm font-bold disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <Plus size={20} />
             <span className="hidden sm:inline">{p("Criar")}</span>
@@ -195,13 +195,13 @@ export default function Projetos() {
       </div>
 
       {/* ÁREA DE DADOS RESPONSIVA */}
-      <div className="bg-white rounded-2xl border border-zinc-100 shadow-sm overflow-hidden">
-        <h2 ref={listHeading} tabIndex={-1} className="p-4 font-bold text-zinc-900">
+      <div className="bg-work-surface rounded-2xl border border-zinc-100 shadow-sm overflow-hidden">
+        <h2 ref={listHeading} tabIndex={-1} className="p-4 font-bold text-work-ink">
           {p("Obras cadastradas — página {page} de {pages}", { page: pagina + 1, pages: ultimaPagina + 1 })}
         </h2>
         
         {/* CABEÇALHO DA TABELA (Exclusivo Desktop) */}
-        <div className="hidden md:grid grid-cols-12 gap-4 p-4 bg-zinc-50 border-b border-zinc-100 text-xs uppercase font-semibold text-zinc-500">
+        <div className="hidden md:grid grid-cols-12 gap-4 p-4 bg-work-canvas border-b border-zinc-100 text-xs uppercase font-semibold text-work-muted">
           <div className="col-span-7">{p("Detalhes da Obra")}</div>
           <div className="col-span-3">{p("Criação")}</div>
           <div className="col-span-2 text-right">{p("Ações")}</div>
@@ -214,17 +214,17 @@ export default function Projetos() {
           </div>
         ) : projetos.length === 0 ? (
           <div className="p-12 text-center flex flex-col items-center justify-center">
-            <div className="w-16 h-16 bg-zinc-100 text-zinc-400 rounded-full flex items-center justify-center mb-4">
+            <div className="w-16 h-16 bg-work-soft text-work-muted rounded-full flex items-center justify-center mb-4">
               <Building2 size={32} />
             </div>
-            <p className="text-zinc-500 text-lg">{p("Nenhuma obra cadastrada ainda.")}</p>
-            <p className="text-zinc-400 text-sm mt-1">{p("Use o campo acima para criar seu primeiro projeto.")}</p>
+            <p className="text-work-muted text-lg">{p("Nenhuma obra cadastrada ainda.")}</p>
+            <p className="text-work-muted text-sm mt-1">{p("Use o campo acima para criar seu primeiro projeto.")}</p>
           </div>
         ) : (
           /* LISTA DE PROJETOS VINDOS DO SUPABASE */
           <div className="divide-y divide-zinc-100">
             {projetos.map((projeto) => (
-              <div key={projeto.id} className={`flex flex-col md:grid md:grid-cols-12 gap-4 p-4 md:items-center transition-colors ${projetoConfirmarExclusao === projeto.id ? "bg-red-50/50" : "hover:bg-zinc-50"}`}>
+              <div key={projeto.id} className={`flex flex-col md:grid md:grid-cols-12 gap-4 p-4 md:items-center transition-colors ${projetoConfirmarExclusao === projeto.id ? "bg-work-negative-soft" : "hover:bg-work-canvas"}`}>
                 
                 {/* LÓGICA DE INTERFACE: MODO EDIÇÃO, MODO EXCLUSÃO OU VISUALIZAÇÃO PADRÃO */}
                 {projetoEditando === projeto.id ? (
@@ -236,10 +236,10 @@ export default function Projetos() {
                         event.preventDefault(); event.stopPropagation(); cancelarFormulario();
                       }
                     }}>
-                    <label htmlFor={`titulo-obra-${projeto.id}`} className="text-sm font-bold text-zinc-900">{p("Nome da Obra")}</label>
+                    <label htmlFor={`titulo-obra-${projeto.id}`} className="text-sm font-bold text-work-ink">{p("Nome da Obra")}</label>
                     <input
                       id={`titulo-obra-${projeto.id}`} type="text"
-                      className="flex-1 p-3 border border-orange-300 rounded-xl text-zinc-900 outline-none focus:ring-2 focus:ring-orange-600 bg-orange-50 disabled:opacity-50"
+                      className="flex-1 p-3 border border-orange-300 rounded-xl text-work-ink outline-none focus:ring-2 focus:ring-work-accent bg-work-accent-soft disabled:cursor-not-allowed"
                       aria-label={p("Nome da Obra")}
                       value={tituloEditado}
                       onChange={(e) => setTituloEditado(e.target.value)}
@@ -247,10 +247,10 @@ export default function Projetos() {
                       autoFocus
                     />
                     <div className="flex gap-2">
-                      <button type="button" onClick={cancelarFormulario} disabled={carregando} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-zinc-100 text-zinc-600 font-bold rounded-xl hover:bg-zinc-200 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">
+                      <button type="button" onClick={cancelarFormulario} disabled={carregando} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-work-soft text-work-muted font-bold rounded-xl hover:bg-work-soft transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">
                         <X size={18} /> {p("Cancelar")}
                       </button>
-                      <button type="submit" disabled={carregando} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-emerald-800 text-white font-bold rounded-xl hover:bg-emerald-700 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">
+                      <button type="submit" disabled={carregando} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-work-positive text-work-surface font-bold rounded-xl hover:bg-work-ink transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">
                         <Save size={18} /> {p("Salvar")}
                       </button>
                     </div>
@@ -263,16 +263,16 @@ export default function Projetos() {
                       if (event.key === "Escape" && !carregando && !requiresReload) {
                         event.preventDefault(); event.stopPropagation(); cancelarFormulario();
                       }
-                    }} className="col-span-12 space-y-3 rounded-xl border border-red-300 bg-red-50 p-4">
-                    <p id={`excluir-obra-${projeto.id}`} className="font-bold text-zinc-900">{p("Excluir {name}?", { name: projeto.titulo })}</p>
-                    <p id={`impacto-obra-${projeto.id}`} className="text-sm text-zinc-700">
+                    }} className="col-span-12 space-y-3 rounded-xl border border-red-300 bg-work-negative-soft p-4">
+                    <p id={`excluir-obra-${projeto.id}`} className="font-bold text-work-ink">{p("Excluir {name}?", { name: projeto.titulo })}</p>
+                    <p id={`impacto-obra-${projeto.id}`} className="text-sm text-work-muted">
                       {p('Todos os dados de "{name}" serão perdidos. Confirmar exclusão?', { name: projeto.titulo })}
                     </p>
                     <div className="flex w-full sm:w-auto gap-2">
-                      <button ref={cancelarExclusaoButton} type="button" onClick={cancelarFormulario} disabled={carregando} className="flex-1 sm:flex-none min-h-11 px-4 py-2 bg-zinc-200 text-zinc-800 font-bold rounded-xl hover:bg-zinc-300 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">
+                      <button ref={cancelarExclusaoButton} type="button" onClick={cancelarFormulario} disabled={carregando} className="flex-1 sm:flex-none min-h-11 px-4 py-2 bg-work-soft text-work-ink font-bold rounded-xl hover:bg-work-soft transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">
                         {p("Cancelar")}
                       </button>
-                      <button type="button" onClick={() => confirmarExclusaoProjeto(projeto.id)} disabled={carregando} className="flex-1 sm:flex-none min-h-11 px-4 py-2 bg-red-700 text-white font-bold rounded-xl hover:bg-red-800 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">
+                      <button type="button" onClick={() => confirmarExclusaoProjeto(projeto.id)} disabled={carregando} className="flex-1 sm:flex-none min-h-11 px-4 py-2 bg-work-negative text-work-surface font-bold rounded-xl hover:bg-work-ink transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">
                         {p("Sim, Excluir")}
                       </button>
                     </div>
@@ -282,17 +282,17 @@ export default function Projetos() {
                   <>
                     {/* Coluna 1: Informações Principais */}
                     <div className="md:col-span-7 flex items-start gap-3">
-                      <div className="mt-1 p-2 bg-orange-100 text-orange-600 rounded-lg shrink-0">
+                      <div className="mt-1 p-2 bg-work-accent-soft text-work-accent rounded-lg shrink-0">
                         <Building2 size={20} />
                       </div>
                       <div>
-                        <h3 className="font-bold text-zinc-900 text-lg md:text-base wrap-break-word line-clamp-2">{projeto.titulo}</h3>
+                        <h3 className="font-bold text-work-ink text-lg md:text-base wrap-break-word line-clamp-2">{projeto.titulo}</h3>
                       </div>
                     </div>
 
                     {/* Coluna 2: Data de Criação real do BD */}
-                    <div className="flex md:col-span-3 items-center gap-2 text-sm text-zinc-600">
-                      <Calendar size={16} className="text-zinc-400" />
+                    <div className="flex md:col-span-3 items-center gap-2 text-sm text-work-muted">
+                      <Calendar size={16} className="text-work-muted" />
                       <span className="md:hidden">{p("Criação")}:</span>
                       <time dateTime={projeto.criado_em}>{formatarData(projeto.criado_em)}</time>
                     </div>
@@ -304,14 +304,14 @@ export default function Projetos() {
                       <div className="flex flex-wrap items-center justify-end gap-2 w-full">
                         <button 
                           disabled={carregando || temFormularioAberto} onClick={() => iniciarEdicao(projeto)}
-                          className="min-h-11 min-w-11 p-2 text-zinc-700 hover:text-blue-800 rounded-lg hover:bg-blue-50 transition-colors focus-visible:outline-2 focus-visible:outline-blue-800"
+                          className="min-h-11 min-w-11 p-2 text-work-muted hover:text-work-info rounded-lg hover:bg-work-info-soft transition-colors focus-visible:outline-2 focus-visible:outline-work-info"
                           ref={node => { botoesEditar.current[projeto.id] = node; }} type="button" aria-label={p("Editar {name}", { name: projeto.titulo })} title={p("Editar")}
                         >
                           <Edit2 size={18} />
                         </button>
                         <button 
                           disabled={carregando || temFormularioAberto} onClick={() => setProjetoConfirmarExclusao(projeto.id)}
-                          className="min-h-11 min-w-11 p-2 text-zinc-700 hover:text-red-800 rounded-lg hover:bg-red-50 transition-colors focus-visible:outline-2 focus-visible:outline-red-800"
+                          className="min-h-11 min-w-11 p-2 text-work-muted hover:text-work-negative rounded-lg hover:bg-work-negative-soft transition-colors focus-visible:outline-2 focus-visible:outline-work-negative"
                           ref={node => { botoesExcluir.current[projeto.id] = node; }} type="button" aria-label={p("Excluir {name}", { name: projeto.titulo })} title={p("Excluir")}
                         >
                           <Trash2 size={18} />
@@ -319,7 +319,7 @@ export default function Projetos() {
                         
                         <Link 
                           href={`/projetos/${projeto.id}`}
-                          className="flex flex-1 md:flex-none items-center justify-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-800 bg-orange-50 hover:bg-orange-100 px-3 py-2 rounded-lg transition-colors ml-auto"
+                          className="flex flex-1 md:flex-none items-center justify-center gap-1 text-sm font-semibold text-work-accent hover:text-work-accent bg-work-accent-soft hover:bg-work-accent-soft px-3 py-2 rounded-lg transition-colors ml-auto"
                         >
                           {p("Abrir")} <ArrowRight size={16} />
                         </Link>
@@ -332,17 +332,17 @@ export default function Projetos() {
           </div>
         )}
       </div>
-      <nav aria-label={p("Paginação das obras")} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white p-4">
-        <p className="text-sm text-zinc-700" role="status">
+      <nav aria-label={p("Paginação das obras")} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-work-surface p-4">
+        <p className="text-sm text-work-muted" role="status">
           {total === 0 ? p("0 obras") : p("{from}–{to} de {total} obras", { from: pagina * PROJECT_PAGE_SIZE + 1, to: pagina * PROJECT_PAGE_SIZE + projetos.length, total })}
         </p>
         <div className="flex gap-2">
           <button type="button" disabled={carregando || pagina === 0 || temFormularioAberto}
             onClick={() => { focusAfterLoad.current = true; setPagina(pagina - 1); }}
-            className="rounded-lg bg-zinc-900 px-4 py-3 font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">{p("Anterior")}</button>
+            className="rounded-lg bg-work-ink px-4 py-3 font-bold text-work-surface disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">{p("Anterior")}</button>
           <button type="button" disabled={carregando || pagina >= ultimaPagina || temFormularioAberto}
             onClick={() => { focusAfterLoad.current = true; setPagina(pagina + 1); }}
-            className="rounded-lg bg-zinc-900 px-4 py-3 font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">{p("Próxima")}</button>
+            className="rounded-lg bg-work-ink px-4 py-3 font-bold text-work-surface disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">{p("Próxima")}</button>
         </div>
       </nav>
     </div>

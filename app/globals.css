@@ -6,6 +6,20 @@
 }
 
 @theme inline {
+  /* Paleta de trabalho: pares claros/escuros verificados em tests/work-contrast.test.mjs. */
+  --color-work-ink: #18181b;
+  --color-work-muted: #3f3f46;
+  --color-work-surface: #ffffff;
+  --color-work-canvas: #fafafa;
+  --color-work-soft: #f4f4f5;
+  --color-work-accent: #7c2d12;
+  --color-work-accent-soft: #fff7ed;
+  --color-work-positive: #064e3b;
+  --color-work-positive-soft: #ecfdf5;
+  --color-work-negative: #7f1d1d;
+  --color-work-negative-soft: #fef2f2;
+  --color-work-info: #1e3a8a;
+  --color-work-info-soft: #eff6ff;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -23,4 +37,9 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* As telas de trabalho usam superfícies claras, inclusive com SO em modo escuro. */
+.work-theme {
+  color-scheme: light;
 }

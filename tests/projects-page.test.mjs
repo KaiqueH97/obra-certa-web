@@ -187,7 +187,7 @@ test('edição bloqueia paginação e usa resposta confirmada sem buscar toda a 
   assert.equal(document.querySelector('button[title="Excluir"]').disabled, true)
   await ui.create()
   assert.equal(ui.writes.length, 0)
-  await ui.fill('input[autofocus], input.bg-orange-50', 'Título novo')
+  await ui.fill('input[id^="titulo-obra-"]', 'Título novo')
   await ui.click('Salvar')
   assert.equal(ui.reads.length, 1)
   assert.match(document.body.textContent, /Título novo/)

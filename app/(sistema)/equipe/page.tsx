@@ -181,7 +181,7 @@ export default function EquipePage() {
   };
 
   if (!ready) return <section lang={locale}>
-    <h1 className="text-2xl font-extrabold text-zinc-900">{p("Minha Equipe")}</h1>
+    <h1 className="text-2xl font-extrabold text-work-ink">{p("Minha Equipe")}</h1>
     <LoadFeedback error={error} retry={retry} />
   </section>;
 
@@ -190,14 +190,14 @@ export default function EquipePage() {
     <div lang={locale} className="space-y-6 animate-in fade-in duration-500">
       
       {/* HEADER */}
-      <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-work-surface p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link aria-label={p("Voltar ao início")} href="/home" className="p-2 bg-zinc-200 text-zinc-700 rounded-xl hover:bg-zinc-300 hover:text-zinc-900 transition-colors">
+          <Link aria-label={p("Voltar ao início")} href="/home" className="p-2 bg-work-soft text-work-muted rounded-xl hover:bg-work-soft hover:text-work-ink transition-colors">
             <ArrowLeft size={24} />
           </Link>
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-zinc-900 tracking-tight">{p("Minha Equipe")}</h1>
-            <p className="text-sm md:text-base text-zinc-600 mt-1 font-medium">{p("Gerencie os profissionais e o valor das diárias.")}</p>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-work-ink tracking-tight">{p("Minha Equipe")}</h1>
+            <p className="text-sm md:text-base text-work-muted mt-1 font-medium">{p("Gerencie os profissionais e o valor das diárias.")}</p>
           </div>
         </div>
       </div>
@@ -207,18 +207,18 @@ export default function EquipePage() {
         
         {/* COLUNA ESQUERDA: FORMULÁRIO */}
         <div className="lg:col-span-4">
-          <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm sticky top-6">
-            <div className="flex items-center gap-2 mb-6 text-orange-600">
+          <div className="bg-work-surface p-6 rounded-2xl border border-zinc-200 shadow-sm sticky top-6">
+            <div className="flex items-center gap-2 mb-6 text-work-accent">
               <Users size={24} />
-              <h2 className="text-xl font-extrabold text-zinc-900">{p("Novo Profissional")}</h2>
+              <h2 className="text-xl font-extrabold text-work-ink">{p("Novo Profissional")}</h2>
             </div>
 
             <form onSubmit={criarFuncionario} className="flex flex-col gap-4">
               <div>
-                <label htmlFor="novo-nome" className="block text-zinc-800 text-sm font-bold mb-1">{p("Nome")}</label>
+                <label htmlFor="novo-nome" className="block text-work-ink text-sm font-bold mb-1">{p("Nome")}</label>
                 <input
                   type="text"
-                  className="w-full p-3 border border-zinc-300 rounded-xl text-zinc-900 font-medium placeholder-zinc-500 focus:ring-2 focus:ring-orange-600 outline-none transition-all bg-zinc-50 focus:bg-white"
+                  className="w-full p-3 border border-zinc-300 rounded-xl text-work-ink font-medium placeholder-work-muted focus:ring-2 focus:ring-work-accent outline-none transition-all bg-work-canvas focus:bg-work-surface"
                   id="novo-nome" placeholder={p("Ex: Carlos Silva")}
                   value={novoNome}
                   onChange={(e) => setNovoNome(e.target.value)}
@@ -228,10 +228,10 @@ export default function EquipePage() {
               </div>
 
               <div>
-                <label htmlFor="novo-cargo" className="block text-zinc-800 text-sm font-bold mb-1">{p("Cargo / Especialidade")}</label>
+                <label htmlFor="novo-cargo" className="block text-work-ink text-sm font-bold mb-1">{p("Cargo / Especialidade")}</label>
                 <input
                   type="text"
-                  className="w-full p-3 border border-zinc-300 rounded-xl text-zinc-900 font-medium placeholder-zinc-500 focus:ring-2 focus:ring-orange-600 outline-none transition-all bg-zinc-50 focus:bg-white"
+                  className="w-full p-3 border border-zinc-300 rounded-xl text-work-ink font-medium placeholder-work-muted focus:ring-2 focus:ring-work-accent outline-none transition-all bg-work-canvas focus:bg-work-surface"
                   id="novo-cargo" placeholder={p("Ex: Pedreiro, Pintor...")}
                   value={novoCargo}
                   onChange={(e) => setNovoCargo(e.target.value)}
@@ -240,13 +240,13 @@ export default function EquipePage() {
               </div>
 
               <div>
-                <label htmlFor="nova-diaria" className="block text-zinc-800 text-sm font-bold mb-1">{p("Valor da Diária (R$)")}</label>
-                <div className="flex items-center text-zinc-900 bg-zinc-50 border border-zinc-300 rounded-xl px-3 focus-within:ring-2 focus-within:ring-orange-600 focus-within:bg-white transition-all">
-                  <span className="text-zinc-700 font-bold mr-2">R$</span>
+                <label htmlFor="nova-diaria" className="block text-work-ink text-sm font-bold mb-1">{p("Valor da Diária (R$)")}</label>
+                <div className="flex items-center text-work-ink bg-work-canvas border border-zinc-300 rounded-xl px-3 focus-within:ring-2 focus-within:ring-work-accent focus-within:bg-work-surface transition-all">
+                  <span className="text-work-muted font-bold mr-2">R$</span>
                   <input
                     type="text"
                     inputMode="decimal"
-                    className="w-full py-3 bg-transparent outline-none font-bold placeholder-zinc-500"
+                    className="w-full py-3 bg-transparent outline-none font-bold placeholder-work-muted"
                     id="nova-diaria" placeholder={p("150,00")}
                     value={novaDiaria}
                     onChange={(e) => setNovaDiaria(e.target.value)}
@@ -258,7 +258,7 @@ export default function EquipePage() {
               <button
                 type="submit"
                 disabled={carregando || salvando || temFormularioAberto || !novoNome.trim()}
-                className="w-full flex items-center justify-center gap-2 bg-zinc-900 text-white font-bold p-4 rounded-xl mt-2 hover:bg-zinc-800 disabled:opacity-50 transition shadow-md"
+                className="w-full flex items-center justify-center gap-2 bg-work-ink text-work-surface font-bold p-4 rounded-xl mt-2 hover:bg-work-ink disabled:cursor-not-allowed transition shadow-md"
               >
                 <Plus size={20} />
                 {salvando ? p("Aguarde...") : p("Cadastrar na Equipe")}
@@ -269,10 +269,10 @@ export default function EquipePage() {
 
         {/* COLUNA DIREITA: LISTA DE PROFISSIONAIS */}
         <div className="lg:col-span-8">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden min-h-100">
-            <div className="p-4 border-b border-zinc-200 bg-zinc-100 flex items-center gap-2">
-              <HardHat size={20} className="text-zinc-700" />
-              <h2 ref={listHeading} tabIndex={-1} className="font-extrabold text-zinc-900">
+          <div className="bg-work-surface rounded-2xl border border-zinc-200 shadow-sm overflow-hidden min-h-100">
+            <div className="p-4 border-b border-zinc-200 bg-work-soft flex items-center gap-2">
+              <HardHat size={20} className="text-work-muted" />
+              <h2 ref={listHeading} tabIndex={-1} className="font-extrabold text-work-ink">
                 {p("Profissionais cadastrados ({total}) — página {page} de {pages}", { total, page: pagina + 1, pages: ultimaPagina + 1 })}
               </h2>
             </div>
@@ -281,67 +281,67 @@ export default function EquipePage() {
               <div className="p-12 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div></div>
             ) : funcionarios.length === 0 ? (
               <div className="p-12 text-center flex flex-col items-center">
-                <Users size={48} className="text-zinc-400 mb-4" />
-                <p className="text-zinc-700 font-bold text-lg">{p("Nenhum profissional na sua equipe.")}</p>
-                <p className="text-zinc-600 mt-1 font-medium">{p("Use o formulário ao lado para começar.")}</p>
+                <Users size={48} className="text-work-muted mb-4" />
+                <p className="text-work-muted font-bold text-lg">{p("Nenhum profissional na sua equipe.")}</p>
+                <p className="text-work-muted mt-1 font-medium">{p("Use o formulário ao lado para começar.")}</p>
               </div>
             ) : (
               <div className="divide-y divide-zinc-200">
                 {funcionarios.map((func) => (
-                  <div key={func.id} className="p-4 flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4 hover:bg-zinc-50 transition-colors">
+                  <div key={func.id} className="p-4 flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4 hover:bg-work-canvas transition-colors">
                     
                     {editandoId === func.id ? (
                       /* MODO EDIÇÃO */
-                      <div className="w-full flex flex-col md:flex-row md:flex-wrap md:items-end gap-3 bg-orange-50 p-3 rounded-xl border border-orange-300 animate-in fade-in shadow-sm">
+                      <div className="w-full flex flex-col md:flex-row md:flex-wrap md:items-end gap-3 bg-work-accent-soft p-3 rounded-xl border border-orange-300 animate-in fade-in shadow-sm">
                         <div className="min-w-0 flex-1 md:min-w-40">
-                          <label htmlFor={`editar-nome-${func.id}`} className="block text-sm font-bold text-zinc-900 mb-1">{p("Nome do profissional")}</label>
-                          <input id={`editar-nome-${func.id}`} className="min-h-11 w-full min-w-0 p-2 border border-orange-400 rounded-lg outline-none focus:ring-2 focus:ring-orange-800 text-zinc-900 font-medium placeholder-zinc-600 bg-white" disabled={salvando} aria-label={p("Nome do profissional")} value={editNome} onChange={(e) => setEditNome(e.target.value)} placeholder={p("Nome")} />
+                          <label htmlFor={`editar-nome-${func.id}`} className="block text-sm font-bold text-work-ink mb-1">{p("Nome do profissional")}</label>
+                          <input id={`editar-nome-${func.id}`} className="min-h-11 w-full min-w-0 p-2 border border-orange-400 rounded-lg outline-none focus:ring-2 focus:ring-work-accent text-work-ink font-medium placeholder-work-muted bg-work-surface" disabled={salvando} aria-label={p("Nome do profissional")} value={editNome} onChange={(e) => setEditNome(e.target.value)} placeholder={p("Nome")} />
                         </div>
                         <div className="min-w-0 flex-1 md:min-w-40">
-                          <label htmlFor={`editar-cargo-${func.id}`} className="block text-sm font-bold text-zinc-900 mb-1">{p("Cargo do profissional")}</label>
-                          <input id={`editar-cargo-${func.id}`} className="min-h-11 w-full min-w-0 p-2 border border-orange-400 rounded-lg outline-none focus:ring-2 focus:ring-orange-800 text-zinc-900 font-medium placeholder-zinc-600 bg-white" disabled={salvando} aria-label={p("Cargo do profissional")} value={editCargo} onChange={(e) => setEditCargo(e.target.value)} placeholder={p("Cargo")} />
+                          <label htmlFor={`editar-cargo-${func.id}`} className="block text-sm font-bold text-work-ink mb-1">{p("Cargo do profissional")}</label>
+                          <input id={`editar-cargo-${func.id}`} className="min-h-11 w-full min-w-0 p-2 border border-orange-400 rounded-lg outline-none focus:ring-2 focus:ring-work-accent text-work-ink font-medium placeholder-work-muted bg-work-surface" disabled={salvando} aria-label={p("Cargo do profissional")} value={editCargo} onChange={(e) => setEditCargo(e.target.value)} placeholder={p("Cargo")} />
                         </div>
                         <div className="min-w-0 w-full md:w-44">
-                          <label htmlFor={`editar-diaria-${func.id}`} className="block text-sm font-bold text-zinc-900 mb-1">{p("Diária do profissional")}</label>
-                          <div className="flex items-center bg-white border border-orange-400 rounded-lg px-2 focus-within:ring-2 focus-within:ring-orange-800">
-                            <span className="text-zinc-600 font-bold text-sm">R$</span>
-                            <input id={`editar-diaria-${func.id}`} type="text" inputMode="decimal" className="min-h-11 min-w-0 w-full p-2 outline-none text-right font-bold text-zinc-900 placeholder-zinc-600" disabled={salvando} aria-label={p("Diária do profissional")} value={editDiaria} onChange={(e) => setEditDiaria(e.target.value)} placeholder={p("0,00")} />
+                          <label htmlFor={`editar-diaria-${func.id}`} className="block text-sm font-bold text-work-ink mb-1">{p("Diária do profissional")}</label>
+                          <div className="flex items-center bg-work-surface border border-orange-400 rounded-lg px-2 focus-within:ring-2 focus-within:ring-work-accent">
+                            <span className="text-work-muted font-bold text-sm">R$</span>
+                            <input id={`editar-diaria-${func.id}`} type="text" inputMode="decimal" className="min-h-11 min-w-0 w-full p-2 outline-none text-right font-bold text-work-ink placeholder-work-muted" disabled={salvando} aria-label={p("Diária do profissional")} value={editDiaria} onChange={(e) => setEditDiaria(e.target.value)} placeholder={p("0,00")} />
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <button aria-label={p("Cancelar edição")} disabled={salvando} onClick={() => setEditandoId(null)} className="flex-1 md:flex-none p-3 bg-zinc-300 text-zinc-800 font-bold rounded-lg hover:bg-zinc-400 transition flex items-center justify-center"><X size={18}/></button>
-                          <button aria-label={p("Salvar profissional")} disabled={salvando} onClick={() => salvarEdicao(func.id)} className="flex-1 md:flex-none p-3 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 transition flex items-center justify-center shadow-sm"><Save size={18}/></button>
+                          <button aria-label={p("Cancelar edição")} disabled={salvando} onClick={() => setEditandoId(null)} className="flex-1 md:flex-none p-3 bg-work-soft text-work-ink font-bold rounded-lg hover:bg-work-soft transition flex items-center justify-center"><X size={18}/></button>
+                          <button aria-label={p("Salvar profissional")} disabled={salvando} onClick={() => salvarEdicao(func.id)} className="flex-1 md:flex-none p-3 bg-work-positive text-work-surface font-bold rounded-lg hover:bg-work-ink transition flex items-center justify-center shadow-sm"><Save size={18}/></button>
                         </div>
                       </div>
                     ) : (
                       /* MODO VISUALIZAÇÃO */
                       <>
                         <div className="flex items-start gap-3">
-                          <div className="mt-1 p-2.5 bg-zinc-200 text-zinc-700 rounded-lg hidden md:block border border-zinc-300">
+                          <div className="mt-1 p-2.5 bg-work-soft text-work-muted rounded-lg hidden md:block border border-zinc-300">
                             <HardHat size={20} />
                           </div>
                           <div>
-                            <h4 className="font-extrabold text-zinc-900 text-lg">{func.nome}</h4>
-                            <p className="text-sm font-bold text-zinc-600">{func.cargo}</p>
+                            <h4 className="font-extrabold text-work-ink text-lg">{func.nome}</h4>
+                            <p className="text-sm font-bold text-work-muted">{func.cargo}</p>
                           </div>
                         </div>
 
                         <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-0 border-zinc-200 pt-3 md:pt-0 mt-2 md:mt-0">
                           <div className="flex flex-col md:items-end">
-                            <span className="text-xs font-black text-zinc-500 uppercase tracking-wider">{p("Diária")}</span>
-                            <span className="font-black text-emerald-700 text-lg flex items-center gap-1">
+                            <span className="text-xs font-black text-work-muted uppercase tracking-wider">{p("Diária")}</span>
+                            <span className="font-black text-work-positive text-lg flex items-center gap-1">
                               <DollarSign size={16} /> 
                               {func.valor_diaria === null ? p("Não informada") : formatBRL(locale, func.valor_diaria)}
                             </span>
                           </div>
 
                           <div className="flex items-center gap-2">
-                            <button aria-label={p("Editar {name}", { name: func.nome })} disabled={salvando || temFormularioAberto} onClick={() => iniciarEdicao(func)} className="p-2.5 text-zinc-500 hover:text-blue-700 rounded-lg hover:bg-blue-100 transition-colors border border-transparent hover:border-blue-200"><Edit2 size={18} /></button>
+                            <button aria-label={p("Editar {name}", { name: func.nome })} disabled={salvando || temFormularioAberto} onClick={() => iniciarEdicao(func)} className="p-2.5 text-work-muted hover:text-work-info rounded-lg hover:bg-work-info-soft transition-colors border border-transparent hover:border-blue-200"><Edit2 size={18} /></button>
                             <button type="button" aria-label={p("Excluir {name}", { name: func.nome })} aria-expanded={excluindoId === func.id} disabled={salvando || temFormularioAberto} onClick={event => {
                               exclusaoTrigger.current = event.currentTarget;
                               setEditandoId(null);
                               setExcluindoId(func.id);
-                            }} className="min-h-11 min-w-11 p-2.5 text-zinc-700 hover:text-red-700 rounded-lg hover:bg-red-100 transition-colors border border-transparent hover:border-red-200 focus-visible:outline-2 focus-visible:outline-red-800"><Trash2 size={18} /></button>
+                            }} className="min-h-11 min-w-11 p-2.5 text-work-muted hover:text-work-negative rounded-lg hover:bg-work-negative-soft transition-colors border border-transparent hover:border-red-200 focus-visible:outline-2 focus-visible:outline-work-negative"><Trash2 size={18} /></button>
                           </div>
                         </div>
                       </>
@@ -359,17 +359,17 @@ export default function EquipePage() {
               </div>
             )}
           </div>
-          <nav aria-label={p("Paginação da equipe")} className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white p-4">
-            <p className="text-sm text-zinc-700" role="status">
+          <nav aria-label={p("Paginação da equipe")} className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-work-surface p-4">
+            <p className="text-sm text-work-muted" role="status">
               {total === 0 ? p("0 profissionais") : p("{from}–{to} de {total} profissionais", { from: pagina * PAGE_SIZE + 1, to: pagina * PAGE_SIZE + funcionarios.length, total })}
             </p>
             <div className="flex gap-2">
               <button type="button" disabled={salvando || pagina === 0 || temFormularioAberto}
                 onClick={() => { focusAfterLoad.current = true; setPagina(pagina - 1); }}
-                className="min-h-11 rounded-lg bg-zinc-900 px-4 py-3 font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">{p("Anterior")}</button>
+                className="min-h-11 rounded-lg bg-work-ink px-4 py-3 font-bold text-work-surface disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">{p("Anterior")}</button>
               <button type="button" disabled={salvando || pagina >= ultimaPagina || temFormularioAberto}
                 onClick={() => { focusAfterLoad.current = true; setPagina(pagina + 1); }}
-                className="min-h-11 rounded-lg bg-zinc-900 px-4 py-3 font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">{p("Próxima")}</button>
+                className="min-h-11 rounded-lg bg-work-ink px-4 py-3 font-bold text-work-surface disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">{p("Próxima")}</button>
             </div>
           </nav>
         </div>

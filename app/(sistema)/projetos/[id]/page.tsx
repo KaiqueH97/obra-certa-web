@@ -284,8 +284,8 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
     });
   };
   if (!ready) return <section lang={locale}>
-    <h1 className="text-2xl font-extrabold text-zinc-900">{p("Detalhes da Obra")}</h1>
-    <Link href="/projetos" className="inline-block p-3 font-bold text-orange-800 underline">{p("Voltar para projetos")}</Link>
+    <h1 className="text-2xl font-extrabold text-work-ink">{p("Detalhes da Obra")}</h1>
+    <Link href="/projetos" className="inline-block p-3 font-bold text-work-accent underline">{p("Voltar para projetos")}</Link>
     <LoadFeedback error={error} retry={retry} />
   </section>;
 
@@ -294,14 +294,14 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
     <div lang={locale} className="space-y-6 animate-in fade-in duration-500 pb-20">
       
       {/* HEADER PRINCIPAL */}
-      <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-work-surface p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link aria-label={p("Voltar para projetos")} href="/projetos" className="p-2 bg-zinc-100 text-zinc-700 rounded-xl hover:bg-zinc-200 hover:text-zinc-900 transition-colors">
+          <Link aria-label={p("Voltar para projetos")} href="/projetos" className="p-2 bg-work-soft text-work-muted rounded-xl hover:bg-work-soft hover:text-work-ink transition-colors">
             <ArrowLeft size={24} />
           </Link>
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-zinc-900 tracking-tight">{tituloObra}</h1>
-            <p className="text-sm md:text-base text-zinc-600 mt-1">{p("Gestão de materiais, tarefas e caixa.")}</p>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-work-ink tracking-tight">{tituloObra}</h1>
+            <p className="text-sm md:text-base text-work-muted mt-1">{p("Gestão de materiais, tarefas e caixa.")}</p>
           </div>
         </div>
 
@@ -314,34 +314,34 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
       {/* MINI-DASHBOARD FINANCEIRO */}
       {!carregando && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-4 rounded-xl border border-zinc-200 shadow-sm">
-            <p className="text-xs font-bold text-zinc-600 uppercase flex items-center gap-1"><TrendingUp size={14} className="text-emerald-600"/> {p("Entradas")}</p>
-            <p className="text-lg md:text-2xl font-black text-zinc-900 mt-1">{caixa.ready ? formatBRL(locale, totalRecebido) : p("Indisponível")}</p>
+          <div className="bg-work-surface p-4 rounded-xl border border-zinc-200 shadow-sm">
+            <p className="text-xs font-bold text-work-muted uppercase flex items-center gap-1"><TrendingUp size={14} className="text-work-positive"/> {p("Entradas")}</p>
+            <p className="text-lg md:text-2xl font-black text-work-ink mt-1">{caixa.ready ? formatBRL(locale, totalRecebido) : p("Indisponível")}</p>
           </div>
-          <div className="bg-white p-4 rounded-xl border border-zinc-200 shadow-sm">
-            <p className="text-xs font-bold text-zinc-600 uppercase flex items-center gap-1"><ShoppingCart size={14} className="text-orange-600"/> {p("Materiais")}</p>
-            <p className="text-lg md:text-2xl font-black text-zinc-900 mt-1">{listaMateriais.ready ? formatBRL(locale, custoMateriais) : p("Indisponível")}</p>
+          <div className="bg-work-surface p-4 rounded-xl border border-zinc-200 shadow-sm">
+            <p className="text-xs font-bold text-work-muted uppercase flex items-center gap-1"><ShoppingCart size={14} className="text-work-accent"/> {p("Materiais")}</p>
+            <p className="text-lg md:text-2xl font-black text-work-ink mt-1">{listaMateriais.ready ? formatBRL(locale, custoMateriais) : p("Indisponível")}</p>
           </div>
-          <div className="bg-white p-4 rounded-xl border border-zinc-200 shadow-sm">
-            <p className="text-xs font-bold text-zinc-600 uppercase flex items-center gap-1"><Users size={14} className="text-blue-600"/> {p("Equipe")}</p>
-            <p className="text-lg md:text-2xl font-black text-zinc-900 mt-1">{caixa.ready ? formatBRL(locale, totalMaoDeObra) : p("Indisponível")}</p>
+          <div className="bg-work-surface p-4 rounded-xl border border-zinc-200 shadow-sm">
+            <p className="text-xs font-bold text-work-muted uppercase flex items-center gap-1"><Users size={14} className="text-work-info"/> {p("Equipe")}</p>
+            <p className="text-lg md:text-2xl font-black text-work-ink mt-1">{caixa.ready ? formatBRL(locale, totalMaoDeObra) : p("Indisponível")}</p>
           </div>
-          <div className={`p-4 rounded-xl border shadow-sm ${!caixa.ready || !listaMateriais.ready ? 'bg-zinc-100 border-zinc-300 text-zinc-900' : lucroAtual >= 0 ? 'bg-emerald-900 border-emerald-950 text-white' : 'bg-red-900 border-red-950 text-white'}`}>
-            <p className="text-xs font-bold opacity-90 uppercase flex items-center gap-1"><Wallet size={14}/> {p("Lucro Atual")}</p>
+          <div className={`p-4 rounded-xl border shadow-sm ${!caixa.ready || !listaMateriais.ready ? 'bg-work-soft border-zinc-300 text-work-ink' : lucroAtual >= 0 ? 'bg-work-positive border-emerald-950 text-work-surface' : 'bg-work-negative border-red-950 text-work-surface'}`}>
+            <p className="text-xs font-bold  uppercase flex items-center gap-1"><Wallet size={14}/> {p("Lucro Atual")}</p>
             <p className="text-lg md:text-2xl font-black mt-1">{caixa.ready && listaMateriais.ready ? formatBRL(locale, lucroAtual) : p("Indisponível")}</p>
           </div>
         </div>
       )}
 
       {/* Seleção de seção no mobile; no desktop as três colunas ficam visíveis. */}
-      <nav aria-label={p("Seções da obra")} className="lg:hidden flex bg-zinc-200 p-1 rounded-xl shadow-inner gap-1">
-        <button type="button" aria-pressed={abaAtiva === "materiais"} aria-controls={`materiais-obra-${projetoId}`} onClick={() => setAbaAtiva("materiais")} className={`min-h-11 flex-1 py-3 flex flex-col sm:flex-row items-center justify-center gap-1 rounded-lg font-bold text-xs sm:text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${abaAtiva === "materiais" ? "bg-white text-orange-800 shadow-sm" : "text-zinc-700"}`}>
+      <nav aria-label={p("Seções da obra")} className="lg:hidden flex bg-work-soft p-1 rounded-xl shadow-inner gap-1">
+        <button type="button" aria-pressed={abaAtiva === "materiais"} aria-controls={`materiais-obra-${projetoId}`} onClick={() => setAbaAtiva("materiais")} className={`min-h-11 flex-1 py-3 flex flex-col sm:flex-row items-center justify-center gap-1 rounded-lg font-bold text-xs sm:text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink ${abaAtiva === "materiais" ? "bg-work-surface text-work-accent shadow-sm" : "text-work-muted"}`}>
           <ShoppingCart aria-hidden="true" size={18} /> {p("Orçamento")}
         </button>
-        <button type="button" aria-pressed={abaAtiva === "caixa"} aria-controls={`caixa-obra-${projetoId}`} onClick={() => setAbaAtiva("caixa")} className={`min-h-11 flex-1 py-3 flex flex-col sm:flex-row items-center justify-center gap-1 rounded-lg font-bold text-xs sm:text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${abaAtiva === "caixa" ? "bg-white text-emerald-800 shadow-sm" : "text-zinc-700"}`}>
+        <button type="button" aria-pressed={abaAtiva === "caixa"} aria-controls={`caixa-obra-${projetoId}`} onClick={() => setAbaAtiva("caixa")} className={`min-h-11 flex-1 py-3 flex flex-col sm:flex-row items-center justify-center gap-1 rounded-lg font-bold text-xs sm:text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink ${abaAtiva === "caixa" ? "bg-work-surface text-work-positive shadow-sm" : "text-work-muted"}`}>
           <Wallet aria-hidden="true" size={18} /> {p("Caixa")}
         </button>
-        <button type="button" aria-pressed={abaAtiva === "tarefas"} aria-controls={`tarefas-obra-${projetoId}`} onClick={() => setAbaAtiva("tarefas")} className={`min-h-11 flex-1 py-3 flex flex-col sm:flex-row items-center justify-center gap-1 rounded-lg font-bold text-xs sm:text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${abaAtiva === "tarefas" ? "bg-white text-blue-800 shadow-sm" : "text-zinc-700"}`}>
+        <button type="button" aria-pressed={abaAtiva === "tarefas"} aria-controls={`tarefas-obra-${projetoId}`} onClick={() => setAbaAtiva("tarefas")} className={`min-h-11 flex-1 py-3 flex flex-col sm:flex-row items-center justify-center gap-1 rounded-lg font-bold text-xs sm:text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink ${abaAtiva === "tarefas" ? "bg-work-surface text-work-info shadow-sm" : "text-work-muted"}`}>
           <CheckSquare aria-hidden="true" size={18} /> {p("Tarefas")}
         </button>
       </nav>
@@ -356,21 +356,21 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
           
           {/* COLUNA 1: MATERIAIS */}
           <div id={`materiais-obra-${projetoId}`} role="region" aria-label={p("Orçamento")} className={`${abaAtiva === "materiais" ? "block" : "hidden"} lg:block space-y-6`}>
-            <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-175">
-              <div className="p-4 border-b border-zinc-200 bg-zinc-50 flex justify-between items-center">
-                <h2 ref={materiaisHeading} tabIndex={-1} className="font-bold text-zinc-900">{p("Lista de Materiais")}</h2>
+            <div className="bg-work-surface rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-175">
+              <div className="p-4 border-b border-zinc-200 bg-work-canvas flex justify-between items-center">
+                <h2 ref={materiaisHeading} tabIndex={-1} className="font-bold text-work-ink">{p("Lista de Materiais")}</h2>
               </div>
               
               <div className="overflow-y-auto flex-1">
                 {!listaMateriais.ready ? <LoadFeedback error={listaMateriais.error} retry={listaMateriais.retry} /> : materiais.length === 0 ? (
                   <div className="p-10 text-center flex flex-col items-center">
-                    <ShoppingCart size={40} className="text-zinc-400 mb-3" />
-                    <p className="text-zinc-600 font-medium">{p("Nenhum material adicionado.")}</p>
+                    <ShoppingCart size={40} className="text-work-muted mb-3" />
+                    <p className="text-work-muted font-medium">{p("Nenhum material adicionado.")}</p>
                   </div>
                 ) : (
                   <ul className="divide-y divide-zinc-100">
                     {materiais.map((item) => (
-                      <li key={item.id} className="p-4 flex flex-col gap-3 hover:bg-zinc-50 transition-colors">
+                      <li key={item.id} className="p-4 flex flex-col gap-3 hover:bg-work-canvas transition-colors">
                         {materialEditando === item.id ? (
                           <EdicaoMaterial
                             titulo={p("Editar {name}", { name: item.nome })}
@@ -384,23 +384,23 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                           <>
                             <div className="flex justify-between items-start">
                               <div>
-                                <p className="font-bold text-zinc-900 text-lg">{item.nome}</p>
-                                <span className="inline-block bg-orange-100 text-orange-800 py-1 px-3 rounded-full font-bold text-xs mt-1">{item.quantidade}</span>
+                                <p className="font-bold text-work-ink text-lg">{item.nome}</p>
+                                <span className="inline-block bg-work-accent-soft text-work-accent py-1 px-3 rounded-full font-bold text-xs mt-1">{item.quantidade}</span>
                               </div>
                               <div className="flex gap-1">
-                                <button type="button" ref={node => { botoesEditar.current[item.id] = node; }} aria-label={p("Editar {name}", { name: item.nome })} disabled={materialBloqueado(item.id)} onClick={() => iniciarEdicaoMaterial(item)} className="min-h-11 min-w-11 p-2 text-zinc-700 hover:text-blue-800 rounded-lg hover:bg-blue-50 transition-colors focus-visible:outline-2 focus-visible:outline-blue-800"><Edit2 size={18} /></button>
+                                <button type="button" ref={node => { botoesEditar.current[item.id] = node; }} aria-label={p("Editar {name}", { name: item.nome })} disabled={materialBloqueado(item.id)} onClick={() => iniciarEdicaoMaterial(item)} className="min-h-11 min-w-11 p-2 text-work-muted hover:text-work-info rounded-lg hover:bg-work-info-soft transition-colors focus-visible:outline-2 focus-visible:outline-work-info"><Edit2 size={18} /></button>
                                 <button type="button" aria-label={p("Excluir {name}", { name: item.nome })} aria-expanded={materialExcluindo === item.id} disabled={materialBloqueado(item.id)} onClick={event => {
                                   exclusaoTrigger.current = event.currentTarget;
                                   setMaterialEditando(null);
                                   setMaterialExcluindo(item.id);
-                                }} className="min-h-11 min-w-11 p-2 text-zinc-700 hover:text-red-700 rounded-lg hover:bg-red-50 transition-colors focus-visible:outline-2 focus-visible:outline-red-800"><Trash2 size={18} /></button>
+                                }} className="min-h-11 min-w-11 p-2 text-work-muted hover:text-work-negative rounded-lg hover:bg-work-negative-soft transition-colors focus-visible:outline-2 focus-visible:outline-work-negative"><Trash2 size={18} /></button>
                               </div>
                             </div>
-                            <div className="flex justify-between items-center bg-zinc-50 p-3 rounded-xl border border-zinc-200 mt-1">
-                              <label htmlFor={`preco-${projetoId}-${item.id}`} className="text-xs font-bold text-zinc-700 uppercase tracking-wide">{p("Custo Registrado")}</label>
-                              <div className="flex items-center text-emerald-800 font-bold bg-white px-3 py-1.5 rounded-lg border border-zinc-300 shadow-sm focus-within:ring-2 focus-within:ring-emerald-600 transition-all">
-                                <span className="text-zinc-500 mr-1 text-sm">R$</span>
-                                <input id={`preco-${projetoId}-${item.id}`} type="text" inputMode="decimal" disabled={materialBloqueado(item.id)} aria-label={`${p("Custo Registrado")}: ${item.nome}`} value={precosEditados[item.id] ?? (item.preco_total ? item.preco_total.toString().replace(".", ",") : "")} onChange={(e) => setPrecosEditados(prev => ({ ...prev, [item.id]: e.target.value }))} placeholder={p("0,00")} onBlur={(e) => atualizarPreco(item.id, e.target.value)} className="min-h-11 w-24 text-right outline-none bg-transparent placeholder-zinc-600" />
+                            <div className="flex justify-between items-center bg-work-canvas p-3 rounded-xl border border-zinc-200 mt-1">
+                              <label htmlFor={`preco-${projetoId}-${item.id}`} className="text-xs font-bold text-work-muted uppercase tracking-wide">{p("Custo Registrado")}</label>
+                              <div className="flex items-center text-work-positive font-bold bg-work-surface px-3 py-1.5 rounded-lg border border-zinc-300 shadow-sm focus-within:ring-2 focus-within:ring-work-positive transition-all">
+                                <span className="text-work-muted mr-1 text-sm">R$</span>
+                                <input id={`preco-${projetoId}-${item.id}`} type="text" inputMode="decimal" disabled={materialBloqueado(item.id)} aria-label={`${p("Custo Registrado")}: ${item.nome}`} value={precosEditados[item.id] ?? (item.preco_total ? item.preco_total.toString().replace(".", ",") : "")} onChange={(e) => setPrecosEditados(prev => ({ ...prev, [item.id]: e.target.value }))} placeholder={p("0,00")} onBlur={(e) => atualizarPreco(item.id, e.target.value)} className="min-h-11 w-24 text-right outline-none bg-transparent placeholder-work-muted" />
                               </div>
                             </div>
                           </>
@@ -419,7 +419,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                 )}
               </div>
               
-              <p role="status" className="px-4 text-sm text-zinc-700">
+              <p role="status" className="px-4 text-sm text-work-muted">
                 {listaMateriais.ready && p("{from}–{to} de {total} materiais", {
                   from: materiaisTotal ? materiaisPagina * MATERIALS_PAGE_SIZE + 1 : 0,
                   to: materiaisPagina * MATERIALS_PAGE_SIZE + materiais.length, total: materiaisTotal,
@@ -428,13 +428,13 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
               <nav aria-label={p("Paginação dos materiais")} className="flex justify-between gap-2 p-4">
                 <button type="button" disabled={bloquearNavegacaoMateriais || materiaisPagina === 0}
                   onClick={() => atualizarMateriais(materiaisPagina - 1)}
-                  className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Anterior")}</button>
+                  className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Anterior")}</button>
                 <button type="button" disabled={bloquearNavegacaoMateriais || (materiaisPagina + 1) * MATERIALS_PAGE_SIZE >= materiaisTotal}
                   onClick={() => atualizarMateriais(materiaisPagina + 1)}
-                  className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Próxima")}</button>
+                  className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Próxima")}</button>
               </nav>
-              <div className="p-4 bg-zinc-50 border-t border-zinc-200">
-                <Link href="/calcular" className="flex items-center justify-center gap-2 w-full bg-orange-100 text-orange-800 font-bold p-4 rounded-xl hover:bg-orange-200 transition-colors">
+              <div className="p-4 bg-work-canvas border-t border-zinc-200">
+                <Link href="/calcular" className="flex items-center justify-center gap-2 w-full bg-work-accent-soft text-work-accent font-bold p-4 rounded-xl hover:bg-work-accent-soft transition-colors">
                   <Calculator size={20} /> {p("Nova Medição")}
                 </Link>
               </div>
@@ -445,16 +445,16 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
 
           {/* COLUNA 2: FINANCEIRO E CAIXA */}
           <div id={`caixa-obra-${projetoId}`} role="region" aria-label={p("Caixa")} className={`${abaAtiva === "caixa" ? "block" : "hidden"} lg:block space-y-6`}>
-            <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-175">
-              <div className="p-4 border-b border-zinc-200 bg-zinc-50 flex items-center gap-2">
-                <Wallet size={20} className="text-emerald-700" />
-                <h2 ref={caixaHeading} tabIndex={-1} className="font-bold text-zinc-900">{p("Caixa da Obra")}</h2>
+            <div className="bg-work-surface rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-175">
+              <div className="p-4 border-b border-zinc-200 bg-work-canvas flex items-center gap-2">
+                <Wallet size={20} className="text-work-positive" />
+                <h2 ref={caixaHeading} tabIndex={-1} className="font-bold text-work-ink">{p("Caixa da Obra")}</h2>
               </div>
               
-              <div className="p-4 border-b border-zinc-200 bg-white">
+              <div className="p-4 border-b border-zinc-200 bg-work-surface">
                 <form onSubmit={registrarTransacao} className="flex flex-col gap-3">
-                  <label htmlFor={`tipo-caixa-${projetoId}`} className="text-sm font-bold text-zinc-900">{p("Tipo de lançamento")}</label>
-                  <select id={`tipo-caixa-${projetoId}`} className="min-h-11 p-3 border border-zinc-300 rounded-xl text-sm font-bold outline-none bg-zinc-50 text-zinc-900 focus:ring-2 focus:ring-emerald-700" disabled={bloquearCaixa} aria-label={p("Tipo de lançamento")} value={novaTransacao.tipo} onChange={(e) => { setFuncionarioSelecionado(null); setNovaTransacao({ ...novaTransacao, tipo: e.target.value }); }}>
+                  <label htmlFor={`tipo-caixa-${projetoId}`} className="text-sm font-bold text-work-ink">{p("Tipo de lançamento")}</label>
+                  <select id={`tipo-caixa-${projetoId}`} className="min-h-11 p-3 border border-zinc-300 rounded-xl text-sm font-bold outline-none bg-work-canvas text-work-ink focus:ring-2 focus:ring-work-positive" disabled={bloquearCaixa} aria-label={p("Tipo de lançamento")} value={novaTransacao.tipo} onChange={(e) => { setFuncionarioSelecionado(null); setNovaTransacao({ ...novaTransacao, tipo: e.target.value }); }}>
                     <option value="RECEBIMENTO_CLIENTE">{p("Entrada: Dinheiro do Cliente")}</option>
                     <option value="PAGAMENTO_FUNCIONARIO">{p("Saída: Pagamento da Equipe")}</option>
                   </select>
@@ -466,10 +466,10 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
 
                   <div className="flex flex-col sm:flex-row gap-3">
                     <div className="min-w-0 flex-1 space-y-2">
-                      <label htmlFor={`descricao-caixa-${projetoId}`} className="block text-sm font-bold text-zinc-900">{p("Descrição")}</label>
+                      <label htmlFor={`descricao-caixa-${projetoId}`} className="block text-sm font-bold text-work-ink">{p("Descrição")}</label>
                       <input
                         id={`descricao-caixa-${projetoId}`} type="text"
-                        className="min-h-11 w-full p-3 border border-zinc-300 rounded-xl text-sm text-zinc-900 placeholder-zinc-600 outline-none focus:ring-2 focus:ring-emerald-700 transition-all"
+                        className="min-h-11 w-full p-3 border border-zinc-300 rounded-xl text-sm text-work-ink placeholder-work-muted outline-none focus:ring-2 focus:ring-work-positive transition-all"
                         placeholder={novaTransacao.tipo === "RECEBIMENTO_CLIENTE" ? p("Ex: Sinal / 1ª Parcela") : p("Ex: Adiantamento / 3 dias")}
                         disabled={bloquearCaixa} aria-label={p("Descrição")} value={novaTransacao.descricao}
                         onChange={(e) => setNovaTransacao({ ...novaTransacao, descricao: e.target.value })}
@@ -477,13 +477,13 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                       />
                     </div>
                     <div className="min-w-0 sm:w-44 space-y-2">
-                      <label htmlFor={`valor-caixa-${projetoId}`} className="block text-sm font-bold text-zinc-900">{p("Valor em reais")}</label>
-                      <div className="flex min-h-11 items-center bg-white border border-zinc-300 rounded-xl px-3 focus-within:ring-2 focus-within:ring-emerald-700 transition-all">
-                        <span aria-hidden="true" className="text-zinc-700 text-sm font-bold">R$</span>
+                      <label htmlFor={`valor-caixa-${projetoId}`} className="block text-sm font-bold text-work-ink">{p("Valor em reais")}</label>
+                      <div className="flex min-h-11 items-center bg-work-surface border border-zinc-300 rounded-xl px-3 focus-within:ring-2 focus-within:ring-work-positive transition-all">
+                        <span aria-hidden="true" className="text-work-muted text-sm font-bold">R$</span>
                         <input
                           id={`valor-caixa-${projetoId}`} type="text"
                           inputMode="decimal"
-                          className="min-w-0 w-full py-3 pl-2 outline-none text-right text-sm font-bold text-zinc-900 placeholder-zinc-600 bg-transparent"
+                          className="min-w-0 w-full py-3 pl-2 outline-none text-right text-sm font-bold text-work-ink placeholder-work-muted bg-transparent"
                           disabled={bloquearCaixa} aria-label={p("Valor em reais")} value={novaTransacao.valor}
                           onChange={(e) => setNovaTransacao({ ...novaTransacao, valor: e.target.value })}
                           placeholder={p("0,00")}
@@ -493,27 +493,27 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                     </div>
                   </div>
 
-                  <button type="submit" disabled={bloquearCaixa} className="min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 bg-emerald-700 text-white font-bold p-3 rounded-xl hover:bg-emerald-800 transition flex items-center justify-center gap-2 text-sm disabled:opacity-50 mt-1 shadow-sm">
+                  <button type="submit" disabled={bloquearCaixa} className="min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-positive bg-work-positive text-work-surface font-bold p-3 rounded-xl hover:bg-work-ink transition flex items-center justify-center gap-2 text-sm disabled:cursor-not-allowed mt-1 shadow-sm">
                     <Plus size={16}/> {p("Lançar no Caixa")}
                   </button>
                 </form>
               </div>
 
               <div className="overflow-y-auto flex-1 p-3">
-                {!caixa.ready ? <LoadFeedback error={caixa.error} retry={caixa.retry} /> : transacoes.length === 0 ? <p className="text-center text-zinc-600 font-medium py-6 text-sm">{p("Nenhuma movimentação.")}</p> : (
+                {!caixa.ready ? <LoadFeedback error={caixa.error} retry={caixa.retry} /> : transacoes.length === 0 ? <p className="text-center text-work-muted font-medium py-6 text-sm">{p("Nenhuma movimentação.")}</p> : (
                   <ul className="space-y-2">
                     {transacoes.map(t => (
-                      <li key={t.id} className="p-3 border border-zinc-200 rounded-xl bg-white shadow-sm hover:border-zinc-300 transition-colors">
+                      <li key={t.id} className="p-3 border border-zinc-200 rounded-xl bg-work-surface shadow-sm hover:border-zinc-300 transition-colors">
                         <div className="flex justify-between items-center gap-3">
                           <div>
                             <div className="flex items-center gap-2">
-                              {t.tipo === "RECEBIMENTO_CLIENTE" ? <TrendingUp size={16} className="text-emerald-700"/> : <TrendingDown size={16} className="text-red-700"/>}
-                              <span className="font-bold text-zinc-900 text-sm">{t.tipo === "RECEBIMENTO_CLIENTE" ? p("Recebimento") : t.funcionarios?.nome || p("Equipe")}</span>
+                              {t.tipo === "RECEBIMENTO_CLIENTE" ? <TrendingUp size={16} className="text-work-positive"/> : <TrendingDown size={16} className="text-work-negative"/>}
+                              <span className="font-bold text-work-ink text-sm">{t.tipo === "RECEBIMENTO_CLIENTE" ? p("Recebimento") : t.funcionarios?.nome || p("Equipe")}</span>
                             </div>
-                            <p className="text-xs font-medium text-zinc-600 mt-1 truncate max-w-37.5">{t.descricao ?? p("Sem descrição")}</p>
+                            <p className="text-xs font-medium text-work-muted mt-1 truncate max-w-37.5">{t.descricao ?? p("Sem descrição")}</p>
                           </div>
                           <div className="flex flex-col items-end gap-1">
-                            <span className={`font-black text-sm ${t.tipo === "RECEBIMENTO_CLIENTE" ? "text-emerald-700" : "text-red-700"}`}>
+                            <span className={`font-black text-sm ${t.tipo === "RECEBIMENTO_CLIENTE" ? "text-work-positive" : "text-work-negative"}`}>
                               {t.tipo === "RECEBIMENTO_CLIENTE" ? "+" : "-"} {formatBRL(locale, t.valor)}
                             </span>
                             <button type="button" aria-label={p("Excluir {name}", { name: t.descricao ?? p("Sem descrição") })}
@@ -523,7 +523,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                                 transacaoTrigger.current = event.currentTarget;
                                 setTransacaoExcluindo(t.id);
                               }}
-                              className="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-zinc-700 hover:bg-red-50 hover:text-red-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-red-800"><Trash2 size={16}/></button>
+                              className="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-work-muted hover:bg-work-negative-soft hover:text-work-negative disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-work-negative"><Trash2 size={16}/></button>
                           </div>
                         </div>
                         {transacaoExcluindo === t.id && <div className="mt-3">
@@ -543,7 +543,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                   </ul>
                 )}
               </div>
-              <p role="status" className="px-4 text-sm text-zinc-700">
+              <p role="status" className="px-4 text-sm text-work-muted">
                 {caixa.ready && p("{from}–{to} de {total} lançamentos", {
                   from: caixaTotal ? caixaPagina * CASH_PAGE_SIZE + 1 : 0,
                   to: caixaPagina * CASH_PAGE_SIZE + transacoes.length, total: caixaTotal,
@@ -552,10 +552,10 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
               <nav aria-label={p("Paginação do caixa")} className="flex justify-between gap-2 p-4">
                 <button type="button" disabled={bloquearCaixa || caixaPagina === 0}
                   onClick={() => atualizarCaixa(caixaPagina - 1)}
-                  className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Anterior")}</button>
+                  className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Anterior")}</button>
                 <button type="button" disabled={bloquearCaixa || (caixaPagina + 1) * CASH_PAGE_SIZE >= caixaTotal}
                   onClick={() => atualizarCaixa(caixaPagina + 1)}
-                  className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Próxima")}</button>
+                  className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Próxima")}</button>
               </nav>
             </div>
           </div>
@@ -585,7 +585,7 @@ function EdicaoMaterial({ titulo, nome, quantidade, disabled, onNome, onQuantida
   useEffect(() => { nomeInput.current?.focus(); }, []);
 
   return <form aria-labelledby={`${id}-titulo`} aria-busy={disabled}
-    className="space-y-3 rounded-xl border border-orange-300 bg-orange-50 p-3"
+    className="space-y-3 rounded-xl border border-orange-300 bg-work-accent-soft p-3"
     onSubmit={event => { event.preventDefault(); if (!disabled) onSave(); }}
     onKeyDown={event => {
       if (event.key === "Escape" && !disabled) {
@@ -594,22 +594,22 @@ function EdicaoMaterial({ titulo, nome, quantidade, disabled, onNome, onQuantida
         onCancel();
       }
     }}>
-    <p id={`${id}-titulo`} className="font-bold text-zinc-900">{titulo}</p>
-    <label htmlFor={`${id}-nome`} className="block text-sm font-bold text-zinc-900">{p("Nome")}</label>
+    <p id={`${id}-titulo`} className="font-bold text-work-ink">{titulo}</p>
+    <label htmlFor={`${id}-nome`} className="block text-sm font-bold text-work-ink">{p("Nome")}</label>
     <input ref={nomeInput} id={`${id}-nome`} aria-label={p("Nome")} value={nome}
       disabled={disabled} onChange={event => onNome(event.target.value)}
-      className="min-h-11 w-full rounded-lg border border-zinc-500 bg-white p-3 text-zinc-900 focus-visible:outline-2 focus-visible:outline-orange-800" />
-    <label htmlFor={`${id}-quantidade`} className="block text-sm font-bold text-zinc-900">{p("Quantidade")}</label>
+      className="min-h-11 w-full rounded-lg border border-zinc-500 bg-work-surface p-3 text-work-ink focus-visible:outline-2 focus-visible:outline-work-accent" />
+    <label htmlFor={`${id}-quantidade`} className="block text-sm font-bold text-work-ink">{p("Quantidade")}</label>
     <input id={`${id}-quantidade`} aria-label={p("Quantidade")} value={quantidade}
       disabled={disabled} onChange={event => onQuantidade(event.target.value)}
-      className="min-h-11 w-full rounded-lg border border-zinc-500 bg-white p-3 text-zinc-900 focus-visible:outline-2 focus-visible:outline-orange-800" />
+      className="min-h-11 w-full rounded-lg border border-zinc-500 bg-work-surface p-3 text-work-ink focus-visible:outline-2 focus-visible:outline-work-accent" />
     <div className="flex flex-wrap gap-2">
       <button type="button" aria-label={p("Cancelar edição")} disabled={disabled} onClick={onCancel}
-        className="flex min-h-11 items-center gap-2 rounded-lg bg-zinc-200 px-3 py-2 font-bold text-zinc-900 focus-visible:outline-2 focus-visible:outline-zinc-900">
+        className="flex min-h-11 items-center gap-2 rounded-lg bg-work-soft px-3 py-2 font-bold text-work-ink focus-visible:outline-2 focus-visible:outline-work-ink">
         <X size={18} aria-hidden="true" />{p("Cancelar edição")}
       </button>
       <button type="submit" aria-label={p("Salvar material")} disabled={disabled}
-        className="flex min-h-11 items-center gap-2 rounded-lg bg-emerald-800 px-3 py-2 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900">
+        className="flex min-h-11 items-center gap-2 rounded-lg bg-work-positive px-3 py-2 font-bold text-work-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-positive">
         <Save size={18} aria-hidden="true" />{p("Salvar material")}
       </button>
     </div>

@@ -58,7 +58,7 @@ export function WorkerPicker({ id, selected, onSelect, disabled = false }: Props
   const optionText = (worker: WorkerOption) => `${worker.nome} (${p("Diária")}: ${formatBRL(locale, worker.valor_diaria ?? 0)})`;
   return <fieldset disabled={disabled} lang={locale} className="mb-4 min-w-0 space-y-3">
     <div className="space-y-2">
-      <label htmlFor={`${id}-search`} className="block text-sm font-bold text-zinc-900">{p("Buscar profissional pelo nome")}</label>
+      <label htmlFor={`${id}-search`} className="block text-sm font-bold text-work-ink">{p("Buscar profissional pelo nome")}</label>
       <div className="flex gap-2">
         <input id={`${id}-search`} type="search" value={draft} maxLength={120} disabled={disabled}
           onChange={event => setDraft(event.target.value)}
@@ -69,13 +69,13 @@ export function WorkerPicker({ id, selected, onSelect, disabled = false }: Props
               searchWorkers();
             }
           }}
-          className="min-w-0 flex-1 rounded-lg border border-zinc-400 p-3 text-zinc-900 focus-visible:outline-2 focus-visible:outline-orange-600" />
-        <button type="button" onClick={searchWorkers} disabled={disabled} className="min-h-11 rounded-lg bg-zinc-900 px-4 py-3 font-bold text-white disabled:opacity-50">{p("Buscar")}</button>
+          className="min-w-0 flex-1 rounded-lg border border-zinc-400 p-3 text-work-ink focus-visible:outline-2 focus-visible:outline-work-accent" />
+        <button type="button" onClick={searchWorkers} disabled={disabled} className="min-h-11 rounded-lg bg-work-ink px-4 py-3 font-bold text-work-surface disabled:cursor-not-allowed">{p("Buscar")}</button>
       </div>
     </div>
-    {selected && <p className="break-words text-sm text-zinc-700">{p("Profissional selecionado: {name}", { name: selected.nome })}</p>}
+    {selected && <p className="break-words text-sm text-work-muted">{p("Profissional selecionado: {name}", { name: selected.nome })}</p>}
     {!ready && <LoadFeedback error={error} retry={retry} />}
-    <label htmlFor={id} className="block text-sm font-bold text-zinc-900">{p("Profissional")}</label>
+    <label htmlFor={id} className="block text-sm font-bold text-work-ink">{p("Profissional")}</label>
     <select required id={id} value={selected?.id ?? ""} disabled={disabled || !ready}
       aria-describedby={`${id}-status`}
       onChange={event => {
@@ -84,12 +84,12 @@ export function WorkerPicker({ id, selected, onSelect, disabled = false }: Props
         const worker = rows.find(row => row.id.toString() === value);
         if (worker) onSelect(worker);
       }}
-      className="w-full rounded-xl border border-zinc-300 bg-zinc-50 p-4 font-medium text-zinc-900 focus-visible:outline-2 focus-visible:outline-orange-600 disabled:opacity-50">
+      className="w-full rounded-xl border border-zinc-300 bg-work-canvas p-4 font-medium text-work-ink focus-visible:outline-2 focus-visible:outline-work-accent disabled:cursor-not-allowed">
       <option value="">{p("Selecione o profissional...")}</option>
       {selected && <option value={selected.id}>{optionText(selected)}</option>}
       {rows.filter(row => row.id !== selected?.id).map(row => <option key={row.id} value={row.id}>{optionText(row)}</option>)}
     </select>
-    <p id={`${id}-status`} role="status" className="text-sm text-zinc-700">
+    <p id={`${id}-status`} role="status" className="text-sm text-work-muted">
       {ready ? result.total === 0 ? p("Nenhum profissional encontrado nesta busca.")
         : p("{from}–{to} de {total} profissionais", { from: page * PAGE_SIZE + 1, to: page * PAGE_SIZE + rows.length, total: result.total })
         : ""}
@@ -97,10 +97,10 @@ export function WorkerPicker({ id, selected, onSelect, disabled = false }: Props
     <nav aria-label={p("Paginação da equipe")} className="flex flex-wrap justify-between gap-2">
       <button type="button" disabled={disabled || !ready || page === 0}
         onClick={() => setPage(value => value - 1)}
-        className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Anterior")}</button>
+        className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Anterior")}</button>
       <button type="button" disabled={disabled || !ready || page >= lastPage(result?.total ?? 0)}
         onClick={() => setPage(value => value + 1)}
-        className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Próxima")}</button>
+        className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Próxima")}</button>
     </nav>
   </fieldset>;
 }

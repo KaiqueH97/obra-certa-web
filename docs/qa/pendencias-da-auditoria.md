@@ -271,3 +271,16 @@ colunas e os campos têm altura mínima de 44 px. O
 [roteiro de validação da equipe](./validacao-equipe.md) inclui clique nos rótulos,
 preservação do rascunho ao trocar idioma e conferência em telas estreitas.
 A revisão dos demais formulários e as verificações visuais continuam pendentes.
+
+
+## Padronização de contraste das telas de trabalho
+
+As telas autenticadas e seus componentes de trabalho usam a paleta semântica
+`work-*`. Os 42 pares claro/escuro catalogados têm contraste mínimo de 7:1,
+verificado automaticamente. Textos auxiliares, placeholders, botões e seleção
+mobile foram migrados, incluindo os pares anteriormente abaixo da meta AAA.
+
+Veja o [escopo e roteiro de contraste](./contraste-de-trabalho.md). As medições
+anteriores de cores substituídas são históricas. Ainda faltam validação de CSS
+computado e uso em celular sob iluminação externa; não há declaração de
+conformidade AAA completa. As telas públicas não foram incluídas nesta etapa.

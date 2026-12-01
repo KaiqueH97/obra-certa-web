@@ -56,15 +56,15 @@ export function ProjectPicker({ id, selected, onSelect, disabled = false }: Prop
       setSearch(next);
       setPage(0);
     }} className="space-y-2">
-      <label htmlFor={`${id}-search`} className="block text-sm font-bold text-zinc-900">{p("Buscar obra pelo nome")}</label>
+      <label htmlFor={`${id}-search`} className="block text-sm font-bold text-work-ink">{p("Buscar obra pelo nome")}</label>
       <div className="flex gap-2">
         <input id={`${id}-search`} type="search" value={draft} maxLength={120} disabled={disabled}
           onChange={event => setDraft(event.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-zinc-400 p-3 text-zinc-900 focus-visible:outline-2 focus-visible:outline-orange-600" />
-        <button type="submit" disabled={disabled} className="min-h-11 rounded-lg bg-zinc-900 px-4 py-3 font-bold text-white disabled:opacity-50">{p("Buscar")}</button>
+          className="min-w-0 flex-1 rounded-lg border border-zinc-400 p-3 text-work-ink focus-visible:outline-2 focus-visible:outline-work-accent" />
+        <button type="submit" disabled={disabled} className="min-h-11 rounded-lg bg-work-ink px-4 py-3 font-bold text-work-surface disabled:cursor-not-allowed">{p("Buscar")}</button>
       </div>
     </form>
-    {selected && <p className="break-words text-sm text-zinc-700">{p("Obra selecionada: {name}", { name: selected.titulo })}</p>}
+    {selected && <p className="break-words text-sm text-work-muted">{p("Obra selecionada: {name}", { name: selected.titulo })}</p>}
     {!ready && <LoadFeedback error={error} retry={retry} />}
     <select id={id} value={selected?.id ?? ""} disabled={disabled || !ready}
       aria-describedby={`${id}-status`}
@@ -74,12 +74,12 @@ export function ProjectPicker({ id, selected, onSelect, disabled = false }: Prop
         const project = rows.find(row => row.id.toString() === value);
         if (project) onSelect(project);
       }}
-      className="w-full rounded-xl border border-zinc-300 bg-zinc-50 p-4 font-medium text-zinc-900 focus-visible:outline-2 focus-visible:outline-orange-600 disabled:opacity-50">
+      className="w-full rounded-xl border border-zinc-300 bg-work-canvas p-4 font-medium text-work-ink focus-visible:outline-2 focus-visible:outline-work-accent disabled:cursor-not-allowed">
       <option value="">{p("Selecione um projeto...")}</option>
       {selected && <option value={selected.id}>{selected.titulo}</option>}
       {rows.filter(row => row.id !== selected?.id).map(row => <option key={row.id} value={row.id}>{row.titulo}</option>)}
     </select>
-    <p id={`${id}-status`} role="status" className="text-sm text-zinc-700">
+    <p id={`${id}-status`} role="status" className="text-sm text-work-muted">
       {ready ? result.total === 0 ? p("Nenhuma obra encontrada nesta busca.")
         : p("{from}–{to} de {total} obras", { from: page * PAGE_SIZE + 1, to: page * PAGE_SIZE + rows.length, total: result.total })
         : ""}
@@ -87,10 +87,10 @@ export function ProjectPicker({ id, selected, onSelect, disabled = false }: Prop
     <nav aria-label={p("Paginação das obras")} className="flex flex-wrap justify-between gap-2">
       <button type="button" disabled={disabled || !ready || page === 0}
         onClick={() => setPage(value => value - 1)}
-        className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Anterior")}</button>
+        className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Anterior")}</button>
       <button type="button" disabled={disabled || !ready || page >= lastPage(result?.total ?? 0)}
         onClick={() => setPage(value => value + 1)}
-        className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-zinc-900 disabled:opacity-50">{p("Próxima")}</button>
+        className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Próxima")}</button>
     </nav>
   </fieldset>;
 }

@@ -40,6 +40,9 @@ continua necessário; esta etapa não encerra a auditoria de acessibilidade.
 
 ## Legibilidade do menu inferior — 01/12/2026
 
+Nota: as cores abaixo foram posteriormente substituídas pela
+[paleta de trabalho](./contraste-de-trabalho.md); a tabela registra a etapa anterior.
+
 O menu mobile usa rótulos de 12 px (antes 10 px), com espaço para quebra de linha.
 O item atual recebe fundo claro, texto escuro e sublinhado, além de `aria-current`.
 Os links dividem a largura disponível, têm altura mínima de 56 px e contorno

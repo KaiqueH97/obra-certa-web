@@ -261,3 +261,13 @@ verificações em telas estreitas e zoom estão no
 [roteiro de navegação acessível](./navegacao-acessivel.md).
 A medição cobre o menu inferior; contraste dos demais componentes, leitor de
 tela e uso em celular/PWA continuam exigindo validação manual.
+
+
+## Rótulos permanentes na edição da equipe
+
+Nome, cargo e diária do profissional agora têm rótulos visíveis e associados
+aos campos na edição, em português e inglês. A disposição permite quebra das
+colunas e os campos têm altura mínima de 44 px. O
+[roteiro de validação da equipe](./validacao-equipe.md) inclui clique nos rótulos,
+preservação do rascunho ao trocar idioma e conferência em telas estreitas.
+A revisão dos demais formulários e as verificações visuais continuam pendentes.

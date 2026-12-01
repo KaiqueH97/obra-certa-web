@@ -34,3 +34,26 @@ Também verifica recuperação da leitura por retry. APIs são simuladas.
 As suítes `test:deletions` e `test:mutations` verificam regressões nas confirmações
 e no ciclo de vida. Tipos gerados do schema e validação das gravações das demais
 entidades continuam pendentes.
+
+
+## Rótulos visíveis na edição — 01/12/2026
+
+Os campos de nome, cargo e diária agora possuem rótulos permanentes associados
+por `htmlFor`/`id`, usando o ID do profissional. As traduções existentes também
+aparecem visualmente em inglês. Os campos têm altura mínima de 44 px, e as
+colunas podem quebrar de linha quando faltar espaço. A diária continua em BRL.
+
+Validação manual complementar:
+
+1. Abra a edição de um profissional com todos os campos preenchidos. Confira
+   que nome, cargo e diária continuam identificados acima de seus valores.
+2. Clique em cada rótulo e confirme que o campo correspondente recebe foco.
+3. Troque para inglês durante a edição: os rótulos devem mudar para “Worker
+   name”, “Worker role” e “Worker daily rate”, preservando o rascunho.
+4. Confira a edição em 320 px, tablet e desktop, incluindo zoom de 200%, sem
+   campos sobrepostos ou controles inacessíveis. Percorra os campos com Tab.
+5. Cancele a edição e reabra; depois altere e salve um profissional. Confira
+   que as ações e o bloqueio durante o envio continuam funcionando.
+
+A suíte `npm run test:team` cobre os fluxos de edição e gravação existentes.
+Ela não substitui a conferência visual de largura, zoom e foco no navegador.

@@ -292,12 +292,21 @@ export default function EquipePage() {
                     
                     {editandoId === func.id ? (
                       /* MODO EDIÇÃO */
-                      <div className="w-full flex flex-col md:flex-row gap-3 bg-orange-50 p-3 rounded-xl border border-orange-300 animate-in fade-in shadow-sm">
-                        <input className="flex-1 p-2 border border-orange-400 rounded-lg outline-none focus:ring-2 focus:ring-orange-600 text-zinc-900 font-medium placeholder-zinc-500 bg-white" disabled={salvando} aria-label={p("Nome do profissional")} value={editNome} onChange={(e) => setEditNome(e.target.value)} placeholder={p("Nome")} />
-                        <input className="flex-1 p-2 border border-orange-400 rounded-lg outline-none focus:ring-2 focus:ring-orange-600 text-zinc-900 font-medium placeholder-zinc-500 bg-white" disabled={salvando} aria-label={p("Cargo do profissional")} value={editCargo} onChange={(e) => setEditCargo(e.target.value)} placeholder={p("Cargo")} />
-                        <div className="flex items-center bg-white border border-orange-400 rounded-lg px-2 focus-within:ring-2 focus-within:ring-orange-600 w-full md:w-32">
-                          <span className="text-zinc-600 font-bold text-sm">R$</span>
-                          <input type="text" inputMode="decimal" className="w-full p-2 outline-none text-right font-bold text-zinc-900 placeholder-zinc-500" disabled={salvando} aria-label={p("Diária do profissional")} value={editDiaria} onChange={(e) => setEditDiaria(e.target.value)} placeholder={p("0,00")} />
+                      <div className="w-full flex flex-col md:flex-row md:flex-wrap md:items-end gap-3 bg-orange-50 p-3 rounded-xl border border-orange-300 animate-in fade-in shadow-sm">
+                        <div className="min-w-0 flex-1 md:min-w-40">
+                          <label htmlFor={`editar-nome-${func.id}`} className="block text-sm font-bold text-zinc-900 mb-1">{p("Nome do profissional")}</label>
+                          <input id={`editar-nome-${func.id}`} className="min-h-11 w-full min-w-0 p-2 border border-orange-400 rounded-lg outline-none focus:ring-2 focus:ring-orange-800 text-zinc-900 font-medium placeholder-zinc-600 bg-white" disabled={salvando} aria-label={p("Nome do profissional")} value={editNome} onChange={(e) => setEditNome(e.target.value)} placeholder={p("Nome")} />
+                        </div>
+                        <div className="min-w-0 flex-1 md:min-w-40">
+                          <label htmlFor={`editar-cargo-${func.id}`} className="block text-sm font-bold text-zinc-900 mb-1">{p("Cargo do profissional")}</label>
+                          <input id={`editar-cargo-${func.id}`} className="min-h-11 w-full min-w-0 p-2 border border-orange-400 rounded-lg outline-none focus:ring-2 focus:ring-orange-800 text-zinc-900 font-medium placeholder-zinc-600 bg-white" disabled={salvando} aria-label={p("Cargo do profissional")} value={editCargo} onChange={(e) => setEditCargo(e.target.value)} placeholder={p("Cargo")} />
+                        </div>
+                        <div className="min-w-0 w-full md:w-44">
+                          <label htmlFor={`editar-diaria-${func.id}`} className="block text-sm font-bold text-zinc-900 mb-1">{p("Diária do profissional")}</label>
+                          <div className="flex items-center bg-white border border-orange-400 rounded-lg px-2 focus-within:ring-2 focus-within:ring-orange-800">
+                            <span className="text-zinc-600 font-bold text-sm">R$</span>
+                            <input id={`editar-diaria-${func.id}`} type="text" inputMode="decimal" className="min-h-11 min-w-0 w-full p-2 outline-none text-right font-bold text-zinc-900 placeholder-zinc-600" disabled={salvando} aria-label={p("Diária do profissional")} value={editDiaria} onChange={(e) => setEditDiaria(e.target.value)} placeholder={p("0,00")} />
+                          </div>
                         </div>
                         <div className="flex gap-2">
                           <button aria-label={p("Cancelar edição")} disabled={salvando} onClick={() => setEditandoId(null)} className="flex-1 md:flex-none p-3 bg-zinc-300 text-zinc-800 font-bold rounded-lg hover:bg-zinc-400 transition flex items-center justify-center"><X size={18}/></button>

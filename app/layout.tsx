@@ -5,6 +5,7 @@ import { NetworkMonitor } from "@/app/components/NetworkMonitor"; // Import do n
 import { AuthActionsProvider } from "@/app/components/AuthActionsProvider";
 import { DocumentLocale } from "@/app/components/DocumentLocale";
 import { DEFAULT_LOCALE, translate } from "@/lib/i18n";
+import { toastOptions } from "@/lib/toast-theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -43,7 +44,7 @@ export default function RootLayout({
         <NetworkMonitor />
         
         {/* Avisos antigos em texto simples permanecem pt-BR; traduções declaram seu próprio lang. */}
-        <div lang="pt-BR"><Toaster position="top-center" /></div>
+        <div lang="pt-BR"><Toaster position="top-center" toastOptions={toastOptions} /></div>
         
         <AuthActionsProvider>{children}</AuthActionsProvider>
       </body>

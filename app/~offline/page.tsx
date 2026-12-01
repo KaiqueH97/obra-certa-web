@@ -9,20 +9,20 @@ import { WifiOff } from "lucide-react";
 export default function OfflinePage() {
   const { locale, t } = useLocale();
   return (
-    <main lang={locale} className="flex min-h-screen flex-col items-center justify-center p-6 bg-zinc-50 text-center">
-      <div className="bg-white p-8 rounded-2xl shadow-sm border border-zinc-100 flex flex-col items-center max-w-md w-full">
-        <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-6">
+    <main lang={locale} className="work-theme text-work-ink flex min-h-screen flex-col items-center justify-center p-6 bg-work-canvas text-center">
+      <div className="bg-work-surface p-8 rounded-2xl shadow-sm border border-zinc-100 flex flex-col items-center max-w-md w-full">
+        <div className="w-16 h-16 bg-work-negative-soft text-work-negative rounded-full flex items-center justify-center mb-6">
           <WifiOff size={32} />
         </div>
-        <h1 className="text-2xl font-bold text-zinc-900 mb-2">
+        <h1 className="text-2xl font-bold text-work-ink mb-2">
           {t("offlineTitle")}
         </h1>
-        <p className="text-zinc-600 mb-8">
+        <p className="text-work-muted mb-8">
           {t("offlineDescription")}
         </p>
         <a
           href="/"
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+          className="w-full bg-work-info hover:bg-work-ink text-work-surface font-medium py-3 px-4 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink"
         >
           {t("retryConnection")}
         </a>

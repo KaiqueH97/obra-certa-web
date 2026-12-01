@@ -295,3 +295,16 @@ O [roteiro de contraste](./contraste-de-trabalho.md) foi atualizado com estados
 de erro, confirmação, modo escuro do sistema e autofill. A página de apresentação,
 offline/404 e notificações toast continuam fora desta revisão, além dos testes
 manuais já registrados.
+
+
+## Contraste da página pública, offline/404 e notificações
+
+A paleta compartilhada agora cobre essas superfícies. Notificações usam um tema
+global com texto escuro sobre branco e ícones contrastantes; o monitor de rede
+preserva duração, IDs e troca de idioma. A página pública também respeita movimento
+reduzido nas animações decorativas e possui foco explícito nos controles.
+
+O [roteiro de contraste](./contraste-de-trabalho.md) registra a verificação de
+produção das variáveis CSS e os testes manuais de PWA, zoom, idiomas e iluminação
+externa. As exclusões de escopo das etapas anteriores acima são históricas;
+validação visual, leitor de tela e uso real no canteiro continuam pendentes.

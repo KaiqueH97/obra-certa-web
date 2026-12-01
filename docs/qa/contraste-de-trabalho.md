@@ -10,9 +10,9 @@ paleta padrão do Tailwind.
 Aplicada a dashboard, calculadora, projetos, detalhes da obra, equipe, perfil,
 menus e componentes compartilhados de seleção, carregamento, confirmação e
 cotação. A etapa seguinte estende a paleta a login, cadastro, solicitação de
-recuperação e redefinição de senha. A página pública de apresentação, as telas
-de offline/404, notificações toast e avisos do navegador ainda exigem revisão
-própria; esta cobertura não implica certificação dessas superfícies.
+recuperação e redefinição de senha. A extensão seguinte cobre a página pública de apresentação, offline/404 e
+notificações toast. Avisos nativos do navegador e o preenchimento automático
+continuam dependentes do navegador; esta cobertura não é certificação AAA.
 
 | Uso | Utilitários | Contraste aproximado |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ npm run check
 ```
 
 São 42 combinações de seis cores escuras e sete superfícies claras, mais uma
-verificação da fórmula. O teste lê o CSS real, calcula luminância relativa sRGB
+verificação da fórmula e quatro verificações do tema real de notificações. O teste lê o CSS real, calcula luminância relativa sRGB
 e exige pelo menos 7:1 sem arredondar. A razão é a mesma ao inverter texto/fundo.
 A suíte entra automaticamente em `npm test` e no workflow do GitHub.
 
@@ -93,3 +93,39 @@ Roteiro complementar, com conta de teste:
 Validação automatizada: suíte de contraste, testes de autenticação, cadastro,
 recuperação/redefinição e idiomas, mais lint e TypeScript. O DOM simulado não
 valida layout, autofill ou contraste computado no navegador.
+
+
+## Página pública, offline/404 e notificações
+
+A página pública utiliza a paleta nos textos, simulador, links e botões. Seus
+campos têm borda e placeholder escuros; os links e botões têm foco explícito.
+A pulsação decorativa e o aumento do botão ao passar o mouse respeitam a
+preferência de movimento reduzido. Offline e 404 usam esquema claro e cores
+explícitas, incluindo o seletor de idioma, mesmo com o sistema em modo escuro.
+
+O tema global das notificações fica em `lib/toast-theme.ts`: texto escuro sobre
+branco, fonte de 1rem, quebra de palavras longas e ícones de estado contrastantes.
+A paleta CSS usa `@theme static` para emitir as variáveis referenciadas nos
+estilos das notificações, inclusive em produção. Não duplicar valores hexadecimais
+em chamadas de `toast`; o monitor de conexão e o simulador herdam o tema global.
+O aviso offline mantém duração infinita e o mesmo ID ao trocar idioma. A
+reconexão continua substituindo apenas esse aviso, sem remover os demais.
+
+Conferência manual complementar:
+
+1. Na página pública, conferir medidas válidas e inválidas do simulador em
+   português e inglês. Acionar salvar para conferir a notificação traduzida.
+2. Em 320 px e zoom de 200%, conferir simulador e notificações longas sem corte
+   horizontal. Percorrer os links e botões com Tab e Enter.
+3. Ativar movimento reduzido no sistema: a pulsação e o aumento do botão da
+   página pública não devem ocorrer.
+4. Abrir uma URL inexistente e conferir 404, seletor e link de retorno.
+5. Com o PWA previamente carregado, ficar offline e navegar para uma página
+   indisponível. Conferir o fallback, o aviso persistente e a troca de idioma.
+6. Reconectar: apenas o aviso de conexão deve ser substituído. Conferir também
+   notificações de erro, sucesso e carregamento em uma conta de teste.
+7. Repetir com tema escuro do sistema e no celular sob iluminação externa.
+
+A suíte de idiomas/PWA verifica identidade, duração e atualização dos avisos;
+a suíte de contraste mede texto e ícones a partir do tema configurado. Ainda é
+necessário medir estilos computados e verificar anúncios com leitor de tela.

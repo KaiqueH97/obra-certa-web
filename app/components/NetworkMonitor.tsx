@@ -14,7 +14,6 @@ export function NetworkMonitor() {
       const locale = getLocale();
       toast.error(<span lang={locale}>{translate(locale, "networkOffline")}</span>, {
         id: NOTICE_ID, duration: Infinity,
-        style: { background: "#b91c1c", color: "#fff" },
       });
     };
     const handleOffline = () => {
@@ -28,7 +27,6 @@ export function NetworkMonitor() {
       const locale = getLocale();
       toast.success(<span lang={locale}>{translate(locale, "networkOnline")}</span>, {
         id: NOTICE_ID, duration: 4000,
-        style: { background: "#fff", color: "#111827" },
       });
     };
     if (!online) showOffline();

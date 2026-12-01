@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { loadTs } from './helpers/load-ts.mjs'
 
 // Cores reais do tema, sem depender de aproximações da paleta OKLCH do Tailwind.
 const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
@@ -32,3 +33,21 @@ test('referência da fórmula: preto e branco têm contraste 21:1', () => {
   assert.equal(contrast('#000000', '#ffffff'), 21)
   assert.equal(contrast('#ffffff', '#ffffff'), 1)
 })
+
+
+const { toastOptions } = loadTs(new URL('../lib/toast-theme.ts', import.meta.url))
+function themeColor(value) {
+  const match = /^var\(--color-work-([\w-]+)\)$/.exec(value)
+  assert.ok(match, `Notificação deve usar a paleta compartilhada: ${value}`)
+  return colors[match[1]]
+}
+test('notificações: texto e fundo configurados mantêm pelo menos 7:1', () => {
+  assert.ok(contrast(themeColor(toastOptions.style.color), themeColor(toastOptions.style.background)) >= 7)
+})
+for (const type of ['success', 'error', 'loading']) {
+  test(`notificações: ícone ${type} mantém contraste com fundo e desenho`, () => {
+    const theme = toastOptions[type].iconTheme
+    assert.ok(contrast(themeColor(theme.primary), themeColor(theme.secondary)) >= 7)
+    assert.ok(contrast(themeColor(theme.primary), themeColor(toastOptions.style.background)) >= 7)
+  })
+}

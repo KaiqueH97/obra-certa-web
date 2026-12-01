@@ -101,7 +101,7 @@ test('aviso offline persistente muda de idioma no mesmo ID e só reconexão real
   await ui.connection(true)
   assert.equal(ui.events.at(-1).type, 'success')
   assert.equal(ui.events.at(-1).options.duration, 4000)
-  assert.equal(ui.events.at(-1).options.style.background, '#fff')
+  assert.equal(ui.events.at(-1).options.style, undefined, 'usa o tema global sem sobrescrever cores')
   const restored = ui.events.length
   await ui.locale('en'); await ui.connection(true)
   assert.equal(ui.events.length, restored)

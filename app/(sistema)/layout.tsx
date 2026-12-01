@@ -111,25 +111,25 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
 
         {/* 3. BOTTOM NAV MOBILE (Fixo no rodapé apenas em telas pequenas) */}
         <nav lang={locale} aria-label={t("mainNavigation")} className="md:hidden fixed bottom-0 left-0 w-full bg-white border-t border-zinc-200 flex justify-around items-center p-2 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50">
-          <Link href="/home" aria-current={isActive('/home') ? "page" : undefined} className={`flex flex-col items-center p-2 rounded-xl transition-colors ${isActive('/home') ? 'text-orange-600' : 'text-zinc-500 hover:text-zinc-900'}`}>
+          <Link href="/home" aria-current={isActive('/home') ? "page" : undefined} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center px-1 py-2 rounded-xl transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-800 ${isActive('/home') ? 'bg-orange-50 text-orange-800 underline decoration-2 underline-offset-4' : 'text-zinc-700 hover:text-zinc-900'}`}>
             <LayoutDashboard size={24} />
-            <span className="text-[10px] font-medium mt-1">{t("home")}</span>
+            <span className="max-w-full break-words text-xs font-medium mt-1">{t("home")}</span>
           </Link>
-          <Link href="/projetos" aria-current={isActive('/projetos') ? "page" : undefined} className={`flex flex-col items-center p-2 rounded-xl transition-colors ${isActive('/projetos') ? 'text-orange-600' : 'text-zinc-500 hover:text-zinc-900'}`}>
+          <Link href="/projetos" aria-current={isActive('/projetos') ? "page" : undefined} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center px-1 py-2 rounded-xl transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-800 ${isActive('/projetos') ? 'bg-orange-50 text-orange-800 underline decoration-2 underline-offset-4' : 'text-zinc-700 hover:text-zinc-900'}`}>
             <FolderKanban size={24} />
-            <span className="text-[10px] font-medium mt-1">{t("projects")}</span>
+            <span className="max-w-full break-words text-xs font-medium mt-1">{t("projects")}</span>
           </Link>
-          <Link href="/calcular" aria-current={isActive('/calcular') ? "page" : undefined} className={`flex flex-col items-center p-2 rounded-xl transition-colors ${isActive('/calcular') ? 'text-orange-600' : 'text-zinc-500 hover:text-zinc-900'}`}>
+          <Link href="/calcular" aria-current={isActive('/calcular') ? "page" : undefined} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center px-1 py-2 rounded-xl transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-800 ${isActive('/calcular') ? 'bg-orange-50 text-orange-800 underline decoration-2 underline-offset-4' : 'text-zinc-700 hover:text-zinc-900'}`}>
             <Calculator size={24} />
-            <span className="text-[10px] font-medium mt-1">{t("calculate")}</span>
+            <span className="max-w-full break-words text-xs font-medium mt-1">{t("calculate")}</span>
           </Link>
-          <Link href="/equipe" aria-current={isActive('/equipe') ? "page" : undefined} className={`flex flex-col items-center p-2 rounded-xl transition-colors ${isActive('/equipe') ? 'text-orange-600' : 'text-zinc-500 hover:text-zinc-900'}`}>
+          <Link href="/equipe" aria-current={isActive('/equipe') ? "page" : undefined} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center px-1 py-2 rounded-xl transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-800 ${isActive('/equipe') ? 'bg-orange-50 text-orange-800 underline decoration-2 underline-offset-4' : 'text-zinc-700 hover:text-zinc-900'}`}>
             <Users size={24} />
-            <span className="text-[10px] font-medium mt-1">{t("team")}</span>
+            <span className="max-w-full break-words text-xs font-medium mt-1">{t("team")}</span>
           </Link>
-          <Link href="/perfil" aria-current={isActive('/perfil') ? "page" : undefined} className={`flex flex-col items-center p-2 rounded-xl transition-colors ${isActive('/perfil') ? 'text-orange-600' : 'text-zinc-500 hover:text-zinc-900'}`}>
+          <Link href="/perfil" aria-current={isActive('/perfil') ? "page" : undefined} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center px-1 py-2 rounded-xl transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-800 ${isActive('/perfil') ? 'bg-orange-50 text-orange-800 underline decoration-2 underline-offset-4' : 'text-zinc-700 hover:text-zinc-900'}`}>
             <Settings size={24} />
-            <span className="text-[10px] font-medium mt-1">{t("profile")}</span>
+            <span className="max-w-full break-words text-xs font-medium mt-1">{t("profile")}</span>
           </Link>
         </nav>
 

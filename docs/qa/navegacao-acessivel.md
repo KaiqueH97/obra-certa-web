@@ -36,3 +36,38 @@ que não deve ativar Projetos. `npm run lint` e `npx tsc --noEmit` verificam o c
 Os testes usam DOM simulado: não comprovam posição visual, sequência nativa de
 Tab, contraste ou anúncios reais de leitor de tela. O roteiro manual acima
 continua necessário; esta etapa não encerra a auditoria de acessibilidade.
+
+
+## Legibilidade do menu inferior — 01/12/2026
+
+O menu mobile usa rótulos de 12 px (antes 10 px), com espaço para quebra de linha.
+O item atual recebe fundo claro, texto escuro e sublinhado, além de `aria-current`.
+Os links dividem a largura disponível, têm altura mínima de 56 px e contorno
+interno azul ao receber foco pelo teclado.
+
+Contrastes aproximados calculados a partir das cores OKLCH do Tailwind instalado,
+convertidas para sRGB e luminância relativa:
+
+| Elemento | Cores | Contraste |
+| --- | --- | --- |
+| Item ativo anterior | orange-600 / white | 3,59:1 |
+| Item ativo atual | orange-800 / orange-50 | 6,93:1 |
+| Item inativo atual | zinc-700 / white | 10,46:1 |
+| Foco sobre item ativo | blue-800 / orange-50 | 8,33:1 |
+| Foco sobre fundo branco | blue-800 / white | 8,84:1 |
+
+A referência para texto comum é pelo menos 4,5:1, conforme a
+[explicação do WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+Os números avaliam as combinações de cores, não certificam toda a interface.
+
+Conferir no navegador antes do commit:
+
+1. Em larguras de 320, 375 e 768 px, verificar o menu apropriado ao breakpoint,
+   sem rolagem horizontal nem sobreposição de rótulos, em português e inglês.
+2. No mobile, conferir todos os cinco destinos, principalmente “Calculate”,
+   e a marcação de Projetos dentro de uma obra.
+3. Usar Tab para conferir o contorno de cada link e Enter para navegar.
+4. Aumentar o zoom para 200% e conferir as quebras de linha e o acesso ao último
+   controle da página, acima do menu fixo. Repetir no PWA instalado.
+5. Conferir visualmente em celular sob iluminação externa. Essa verificação
+   de uso real não foi realizada pelos testes de DOM.

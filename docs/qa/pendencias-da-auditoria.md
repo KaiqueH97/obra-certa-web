@@ -1,4 +1,4 @@
-# Pendências confirmadas — atualização de 30/11/2026
+# Pendências confirmadas — atualização de 01/12/2026
 
 Revisão direcionada do código atual, após paginação de obras e equipe. Não é
 uma nova certificação de segurança nem uma revisão das configurações remotas.
@@ -251,3 +251,13 @@ Testes automatizados cobrem foco, tradução e atualização da seção ativa. O
 [roteiro de navegação acessível](./navegacao-acessivel.md) complementa com teclado,
 leitor de tela e layout responsivo. A revisão de contraste e os demais roteiros
 manuais permanecem pendentes.
+
+
+## Contraste e legibilidade do menu mobile
+
+O menu inferior recebeu rótulos maiores, cores de maior contraste, sublinhado
+na seção ativa e contorno de foco explícito. A comparação das cores e as
+verificações em telas estreitas e zoom estão no
+[roteiro de navegação acessível](./navegacao-acessivel.md).
+A medição cobre o menu inferior; contraste dos demais componentes, leitor de
+tela e uso em celular/PWA continuam exigindo validação manual.

@@ -136,7 +136,7 @@ export function ProjectTasks({ projetoId }: { projetoId: string }) {
             from: total ? page * PAGE_SIZE + 1 : 0, to: page * PAGE_SIZE + tasks.length, total,
           })}
         </p>
-        <nav aria-label={p("Paginação das tarefas")} className="flex justify-between gap-2 p-4">
+        <nav aria-label={p("Paginação das tarefas")} className="flex flex-wrap justify-between gap-3 p-4">
           <button type="button" disabled={blocked || page === 0} onClick={() => refresh(page - 1)}
             className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Anterior")}</button>
           <button type="button" disabled={blocked || page >= lastPage(total)} onClick={() => refresh(page + 1)}

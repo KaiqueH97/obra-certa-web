@@ -233,7 +233,7 @@ export default function Calculadora() {
 
             {/* O CADERNINHO DIGITAL (Medições) */}
             <div className="pt-2">
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex flex-wrap gap-3 justify-between items-center mb-4">
                 <label className="block text-work-ink text-lg font-bold">{p("Caderninho de Medições")}</label>
                 <button 
                   type="button" 
@@ -246,9 +246,9 @@ export default function Calculadora() {
 
               <div className="flex flex-col gap-3">
                 {medidas.map((medida, index) => (
-                  <div key={medida.id} className="flex gap-2 items-end bg-work-canvas p-3 md:p-4 rounded-xl border border-zinc-200 animate-in slide-in-from-left-2">
+                  <div key={medida.id} className="flex flex-wrap gap-3 items-end bg-work-canvas p-3 md:p-4 rounded-xl border border-zinc-200 animate-in slide-in-from-left-2">
                     
-                    <div className="w-full">
+                    <div className="min-w-0 flex-1 basis-40">
                       <label htmlFor={`altura-${medida.id}`} className="block text-work-muted text-xs font-bold mb-1">{p("Altura {index} (m)", { index: index + 1 })}</label>
                       <input
                         id={`altura-${medida.id}`}
@@ -262,7 +262,7 @@ export default function Calculadora() {
                       />
                     </div>
                     
-                    <div className="w-full">
+                    <div className="min-w-0 flex-1 basis-40">
                       <label htmlFor={`largura-${medida.id}`} className="block text-work-muted text-xs font-bold mb-1">{p("Largura {index} (m)", { index: index + 1 })}</label>
                       <input
                         id={`largura-${medida.id}`}
@@ -276,7 +276,7 @@ export default function Calculadora() {
                       />
                     </div>
                     
-                    <div className="flex gap-1 shrink-0">
+                    <div className="flex flex-wrap gap-3 shrink-0">
                       <button
                         type="button"
                         aria-label={p("Adicionar área")}

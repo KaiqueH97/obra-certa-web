@@ -51,3 +51,21 @@ body {
 html[data-text-size="standard"] { font-size: 100%; }
 html[data-text-size="large"] { font-size: 120%; }
 html[data-text-size="extra-large"] { font-size: 140%; }
+
+/* Controles de trabalho ampliam junto com a preferência de texto. Links inline
+   mantêm o fluxo do parágrafo; links de ação recebem touch-target explicitamente. */
+.work-theme :where(button, select, summary, .touch-target) {
+  min-height: max(48px, 3rem);
+  min-width: max(48px, 3rem);
+}
+.work-theme :where(input:not([type="checkbox"]):not([type="radio"]), textarea) {
+  min-height: max(48px, 3rem);
+  min-width: 0;
+  max-width: 100%;
+}
+.work-theme :where(button, summary, .touch-target) {
+  overflow-wrap: anywhere;
+}
+.work-theme :where(button, .touch-target) > svg {
+  flex-shrink: 0;
+}

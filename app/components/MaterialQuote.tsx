@@ -40,7 +40,7 @@ export function MaterialQuote({ projectId, worker, project, phone, disabled }: {
     {rows && !disabled && <>
       <p role="status" className="text-sm text-work-muted">{p("{total} materiais na cotação.", { total: rows.length })}</p>
       <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"
-        className="inline-block rounded-lg bg-work-positive px-4 py-3 font-bold text-work-surface">{p("Abrir cotação no WhatsApp")}</a>
+        className="touch-target inline-flex items-center justify-center rounded-lg bg-work-positive px-4 py-3 font-bold text-work-surface">{p("Abrir cotação no WhatsApp")}</a>
       <label className="block text-sm font-bold text-work-ink">
         {p("Texto completo da cotação")}
         <textarea readOnly value={text} className="mt-2 h-28 w-full rounded-lg border border-zinc-400 p-2 font-normal" />

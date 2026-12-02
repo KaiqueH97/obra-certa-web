@@ -192,7 +192,7 @@ export default function EquipePage() {
       {/* HEADER */}
       <div className="bg-work-surface p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link aria-label={p("Voltar ao início")} href="/home" className="p-2 bg-work-soft text-work-muted rounded-xl hover:bg-work-soft hover:text-work-ink transition-colors">
+          <Link aria-label={p("Voltar ao início")} href="/home" className="touch-target inline-flex shrink-0 items-center justify-center p-2 bg-work-soft text-work-muted rounded-xl hover:bg-work-soft hover:text-work-ink transition-colors">
             <ArrowLeft size={24} />
           </Link>
           <div>

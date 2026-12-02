@@ -41,15 +41,15 @@ export default function HomeDashboard() {
 
       {/* ACESSO RÁPIDO (Mobile) */}
       <div className="flex flex-col md:hidden gap-3">
-        <Link href="/calcular" className="flex items-center justify-center gap-2 bg-work-accent text-work-surface font-bold p-4 rounded-xl text-xl shadow-md hover:bg-work-ink transition">
+        <Link href="/calcular" className="touch-target flex items-center justify-center gap-2 bg-work-accent text-work-surface font-bold p-4 rounded-xl text-xl shadow-md hover:bg-work-ink transition">
           <Calculator size={24} />
           {p("Nova Medição")}
         </Link>
-        <Link href="/projetos" className="flex items-center justify-center gap-2 bg-work-ink text-work-surface font-bold p-4 rounded-xl text-xl shadow-md hover:bg-work-ink transition">
+        <Link href="/projetos" className="touch-target flex items-center justify-center gap-2 bg-work-ink text-work-surface font-bold p-4 rounded-xl text-xl shadow-md hover:bg-work-ink transition">
           <FolderKanban size={24} />
           {p("Meus Projetos")}
         </Link>
-        <Link href="/equipe" className="flex-1 flex items-center justify-center gap-2 bg-work-positive text-work-surface font-bold p-4 rounded-xl text-lg shadow-sm hover:bg-work-ink transition">
+        <Link href="/equipe" className="touch-target flex-1 flex items-center justify-center gap-2 bg-work-positive text-work-surface font-bold p-4 rounded-xl text-lg shadow-sm hover:bg-work-ink transition">
           <Users size={24} />
           {p("Minha Equipe")}
         </Link>
@@ -97,7 +97,7 @@ export default function HomeDashboard() {
         <div className="md:col-span-2 bg-work-surface rounded-2xl border border-zinc-100 shadow-sm overflow-hidden flex flex-col">
           <div className="p-6 border-b border-zinc-100 flex justify-between items-center">
             <h2 className="text-lg font-bold text-work-ink">{p("Projetos Recentes")}</h2>
-            <Link href="/projetos" className="text-sm font-semibold text-work-accent hover:underline">{p("Ver todos")}</Link>
+            <Link href="/projetos" className="touch-target inline-flex items-center justify-center text-sm font-semibold text-work-accent hover:underline">{p("Ver todos")}</Link>
           </div>
           
           <div className="p-0 overflow-x-auto">
@@ -123,7 +123,7 @@ export default function HomeDashboard() {
                         <time dateTime={projeto.criado_em}>{new Date(projeto.criado_em).toLocaleDateString(locale === "en" ? "en-US" : "pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" })}</time>
                       </td>
                       <td className="px-2 md:px-6 py-2 md:py-4 md:text-right">
-                        <Link href={`/projetos/${projeto.id}`} className="text-work-accent hover:text-work-accent font-medium text-xs md:text-sm flex items-center gap-1 md:justify-end">
+                        <Link href={`/projetos/${projeto.id}`} className="touch-target text-work-accent hover:text-work-accent font-medium text-xs md:text-sm flex items-center gap-1 md:justify-end">
                           {p("Abrir")} <ArrowRight size={14} />
                         </Link>
                       </td>

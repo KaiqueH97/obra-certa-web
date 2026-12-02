@@ -30,7 +30,7 @@ export default function LandingPage() {
   };
 
   return (
-    <main lang={locale} className="work-theme text-work-ink flex min-h-screen flex-col bg-work-canvas font-sans">
+    <main lang={locale} className="work-theme text-work-ink wrap-anywhere flex min-h-screen flex-col bg-work-canvas font-sans">
       {/* Header */}
       <header className="flex w-full items-center justify-between flex-wrap gap-3 p-4 sm:p-6 bg-work-surface shadow-sm border-b border-zinc-200">
         <div className="flex items-center gap-2 text-work-accent">
@@ -41,13 +41,13 @@ export default function LandingPage() {
           <LanguageSwitcher />
           <Link 
             href="/login" 
-            className="text-sm font-bold underline underline-offset-4 text-work-muted hover:text-work-accent transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink"
+            className="touch-target inline-flex items-center justify-center text-sm font-bold underline underline-offset-4 text-work-muted hover:text-work-accent transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink"
           >
             {t("login")}
           </Link>
           <Link 
             href="/cadastro" 
-            className="bg-work-accent hover:bg-work-ink text-work-surface text-sm font-bold py-2 px-3 sm:px-4 rounded-xl transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink"
+            className="touch-target inline-flex items-center justify-center bg-work-accent hover:bg-work-ink text-work-surface text-sm font-bold py-2 px-3 sm:px-4 rounded-xl transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink"
           >
             {t("createAccount")}
           </Link>
@@ -55,10 +55,10 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section com Calculadora Interativa */}
-      <section className="flex flex-col lg:flex-row items-center justify-center p-6 lg:p-20 gap-12 max-w-7xl mx-auto">
+      <section className="w-full min-w-0 flex flex-col lg:flex-row items-center justify-center p-6 lg:p-20 gap-12 max-w-7xl mx-auto">
         
         {/* Lado Esquerdo: Copywriting Atualizado */}
-        <div className="flex-1 text-center lg:text-left">
+        <div className="min-w-0 w-full flex-1 text-center lg:text-left">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-work-accent-soft text-work-accent text-xs font-black uppercase tracking-wider mb-6 border border-orange-200">
             <span className="relative flex h-2 w-2">
               <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-work-accent-soft opacity-75"></span>
@@ -73,14 +73,14 @@ export default function LandingPage() {
             {t("heroDescription")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-            <Link href="/cadastro" className="flex items-center justify-center gap-2 bg-work-ink hover:bg-work-ink text-work-surface text-lg font-bold py-4 px-8 rounded-xl transition-transform motion-safe:hover:scale-105 shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">
+            <Link href="/cadastro" className="touch-target inline-flex items-center justify-center gap-2 bg-work-ink hover:bg-work-ink text-work-surface text-lg font-bold py-4 px-8 rounded-xl transition-transform motion-safe:hover:scale-105 shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink">
               {t("freeAccount")} <ArrowRight size={20} />
             </Link>
           </div>
         </div>
 
         {/* Lado Direito: A "Calculadora Isca" (Ajustes de contraste nos inputs) */}
-        <div className="w-full max-w-md bg-work-surface p-8 rounded-3xl shadow-xl border border-zinc-200 relative overflow-hidden">
+        <div className="min-w-0 w-full max-w-md bg-work-surface p-4 sm:p-8 rounded-3xl shadow-xl border border-zinc-200 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-2 bg-linear-to-r from-orange-400 to-orange-600"></div>
           
           <div className="flex items-center gap-3 mb-6 mt-2">
@@ -117,11 +117,11 @@ export default function LandingPage() {
           </div>
 
           <div className="bg-work-soft p-5 rounded-xl border border-zinc-200 mb-6">
-            <div className="flex justify-between items-center mb-2">
+            <div className="flex flex-wrap gap-2 justify-between items-center mb-2">
               <span className="text-sm font-bold text-work-muted">{t("totalArea")}</span>
               <span className="font-extrabold text-work-ink">{simulacao.ok ? formatNumber(locale, simulacao.value, 2) : "—"} m²</span>
             </div>
-            <div className="flex justify-between items-center text-lg">
+            <div className="flex flex-wrap gap-2 justify-between items-center text-lg">
               <span className="font-extrabold text-work-ink">{t("requiredBricks")}</span>
               <span className="font-black text-work-accent">{quantidadeTijolos === null ? "—" : formatNumber(locale, quantidadeTijolos, 0)} {t("unitsShort")}</span>
             </div>

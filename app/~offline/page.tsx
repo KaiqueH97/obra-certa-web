@@ -22,7 +22,7 @@ export default function OfflinePage() {
         </p>
         <a
           href="/"
-          className="w-full bg-work-info hover:bg-work-ink text-work-surface font-medium py-3 px-4 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink"
+          className="touch-target inline-flex items-center justify-center w-full bg-work-info hover:bg-work-ink text-work-surface font-medium py-3 px-4 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-ink"
         >
           {t("retryConnection")}
         </a>

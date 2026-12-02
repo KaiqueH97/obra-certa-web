@@ -318,3 +318,13 @@ sistema reserva espaço para o menu mobile e permite rolagem do menu lateral.
 O [roteiro de tamanho do texto](./tamanho-do-texto.md) cobre persistência,
 idiomas, formulários, zoom e telas estreitas. A inspeção visual de todas as telas
 com a escala ampliada continua pendente.
+
+
+## Áreas de toque e reorganização com zoom
+
+Botões e links de ação revisados têm área mínima de 48 px, ampliada com a fonte.
+Calculadora, criação de obra, materiais e paginações permitem mais quebras de
+linha. A navegação mobile usa grade com espaçamento e a página pode rolar inteira
+para preservar acesso em alturas pequenas. Veja o
+[roteiro de toque e zoom](./toque-e-zoom.md). Validação manual das telas privadas
+com zoom, teclado e dados reais de teste continua necessária.

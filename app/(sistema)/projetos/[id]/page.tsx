@@ -285,7 +285,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
   };
   if (!ready) return <section lang={locale}>
     <h1 className="text-2xl font-extrabold text-work-ink">{p("Detalhes da Obra")}</h1>
-    <Link href="/projetos" className="inline-block p-3 font-bold text-work-accent underline">{p("Voltar para projetos")}</Link>
+    <Link href="/projetos" className="touch-target inline-block p-3 font-bold text-work-accent underline">{p("Voltar para projetos")}</Link>
     <LoadFeedback error={error} retry={retry} />
   </section>;
 
@@ -296,7 +296,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
       {/* HEADER PRINCIPAL */}
       <div className="bg-work-surface p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link aria-label={p("Voltar para projetos")} href="/projetos" className="p-2 bg-work-soft text-work-muted rounded-xl hover:bg-work-soft hover:text-work-ink transition-colors">
+          <Link aria-label={p("Voltar para projetos")} href="/projetos" className="touch-target inline-flex shrink-0 items-center justify-center p-2 bg-work-soft text-work-muted rounded-xl hover:bg-work-soft hover:text-work-ink transition-colors">
             <ArrowLeft size={24} />
           </Link>
           <div>
@@ -326,7 +326,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
             <p className="text-xs font-bold text-work-muted uppercase flex items-center gap-1"><Users size={14} className="text-work-info"/> {p("Equipe")}</p>
             <p className="text-lg md:text-2xl font-black text-work-ink mt-1">{caixa.ready ? formatBRL(locale, totalMaoDeObra) : p("Indisponível")}</p>
           </div>
-          <div className={`p-4 rounded-xl border shadow-sm ${!caixa.ready || !listaMateriais.ready ? 'bg-work-soft border-zinc-300 text-work-ink' : lucroAtual >= 0 ? 'bg-work-positive border-emerald-950 text-work-surface' : 'bg-work-negative border-red-950 text-work-surface'}`}>
+          <div className={`touch-target p-4 rounded-xl border shadow-sm ${!caixa.ready || !listaMateriais.ready ? 'bg-work-soft border-zinc-300 text-work-ink' : lucroAtual >= 0 ? 'bg-work-positive border-emerald-950 text-work-surface' : 'bg-work-negative border-red-950 text-work-surface'}`}>
             <p className="text-xs font-bold  uppercase flex items-center gap-1"><Wallet size={14}/> {p("Lucro Atual")}</p>
             <p className="text-lg md:text-2xl font-black mt-1">{caixa.ready && listaMateriais.ready ? formatBRL(locale, lucroAtual) : p("Indisponível")}</p>
           </div>
@@ -382,9 +382,9 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                           />
                         ) : (
                           <>
-                            <div className="flex justify-between items-start">
+                            <div className="flex flex-wrap gap-3 justify-between items-start">
                               <div>
-                                <p className="font-bold text-work-ink text-lg">{item.nome}</p>
+                                <p className="font-bold text-work-ink text-lg wrap-anywhere">{item.nome}</p>
                                 <span className="inline-block bg-work-accent-soft text-work-accent py-1 px-3 rounded-full font-bold text-xs mt-1">{item.quantidade}</span>
                               </div>
                               <div className="flex gap-1">
@@ -400,7 +400,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                               <label htmlFor={`preco-${projetoId}-${item.id}`} className="text-xs font-bold text-work-muted uppercase tracking-wide">{p("Custo Registrado")}</label>
                               <div className="flex items-center text-work-positive font-bold bg-work-surface px-3 py-1.5 rounded-lg border border-zinc-300 shadow-sm focus-within:ring-2 focus-within:ring-work-positive transition-all">
                                 <span className="text-work-muted mr-1 text-sm">R$</span>
-                                <input id={`preco-${projetoId}-${item.id}`} type="text" inputMode="decimal" disabled={materialBloqueado(item.id)} aria-label={`${p("Custo Registrado")}: ${item.nome}`} value={precosEditados[item.id] ?? (item.preco_total ? item.preco_total.toString().replace(".", ",") : "")} onChange={(e) => setPrecosEditados(prev => ({ ...prev, [item.id]: e.target.value }))} placeholder={p("0,00")} onBlur={(e) => atualizarPreco(item.id, e.target.value)} className="min-h-11 w-24 text-right outline-none bg-transparent placeholder-work-muted" />
+                                <input id={`preco-${projetoId}-${item.id}`} type="text" inputMode="decimal" disabled={materialBloqueado(item.id)} aria-label={`${p("Custo Registrado")}: ${item.nome}`} value={precosEditados[item.id] ?? (item.preco_total ? item.preco_total.toString().replace(".", ",") : "")} onChange={(e) => setPrecosEditados(prev => ({ ...prev, [item.id]: e.target.value }))} placeholder={p("0,00")} onBlur={(e) => atualizarPreco(item.id, e.target.value)} className="min-h-11 w-full min-w-0 text-right outline-none bg-transparent placeholder-work-muted" />
                               </div>
                             </div>
                           </>
@@ -425,7 +425,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                   to: materiaisPagina * MATERIALS_PAGE_SIZE + materiais.length, total: materiaisTotal,
                 })}
               </p>
-              <nav aria-label={p("Paginação dos materiais")} className="flex justify-between gap-2 p-4">
+              <nav aria-label={p("Paginação dos materiais")} className="flex flex-wrap justify-between gap-3 p-4">
                 <button type="button" disabled={bloquearNavegacaoMateriais || materiaisPagina === 0}
                   onClick={() => atualizarMateriais(materiaisPagina - 1)}
                   className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Anterior")}</button>
@@ -434,7 +434,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                   className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Próxima")}</button>
               </nav>
               <div className="p-4 bg-work-canvas border-t border-zinc-200">
-                <Link href="/calcular" className="flex items-center justify-center gap-2 w-full bg-work-accent-soft text-work-accent font-bold p-4 rounded-xl hover:bg-work-accent-soft transition-colors">
+                <Link href="/calcular" className="touch-target flex items-center justify-center gap-2 w-full bg-work-accent-soft text-work-accent font-bold p-4 rounded-xl hover:bg-work-accent-soft transition-colors">
                   <Calculator size={20} /> {p("Nova Medição")}
                 </Link>
               </div>
@@ -444,7 +444,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
           </div>
 
           {/* COLUNA 2: FINANCEIRO E CAIXA */}
-          <div id={`caixa-obra-${projetoId}`} role="region" aria-label={p("Caixa")} className={`${abaAtiva === "caixa" ? "block" : "hidden"} lg:block space-y-6`}>
+          <div id={`caixa-obra-${projetoId}`} role="region" aria-label={p("Caixa")} className={`touch-target ${abaAtiva === "caixa" ? "block" : "hidden"} lg:block space-y-6`}>
             <div className="bg-work-surface rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-175">
               <div className="p-4 border-b border-zinc-200 bg-work-canvas flex items-center gap-2">
                 <Wallet size={20} className="text-work-positive" />
@@ -549,7 +549,7 @@ function DetalhesDoProjeto({ projetoId }: { projetoId: string }) {
                   to: caixaPagina * CASH_PAGE_SIZE + transacoes.length, total: caixaTotal,
                 })}
               </p>
-              <nav aria-label={p("Paginação do caixa")} className="flex justify-between gap-2 p-4">
+              <nav aria-label={p("Paginação do caixa")} className="flex flex-wrap justify-between gap-3 p-4">
                 <button type="button" disabled={bloquearCaixa || caixaPagina === 0}
                   onClick={() => atualizarCaixa(caixaPagina - 1)}
                   className="min-h-11 rounded-lg border border-zinc-400 px-3 py-2 font-bold text-work-ink disabled:cursor-not-allowed">{p("Anterior")}</button>

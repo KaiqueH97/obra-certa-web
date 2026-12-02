@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 
 const withPWA = withPWAInit({
   dest: "public",
+  // A suíte de acessibilidade bloqueia service workers; o build normal mantém o registro.
+  register: process.env.PLAYWRIGHT_TEST !== "1",
   disable: process.env.NODE_ENV === "development",
   // A rota inicial e as navegações podem variar conforme a sessão.
   cacheStartUrl: false,

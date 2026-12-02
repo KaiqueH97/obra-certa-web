@@ -336,3 +336,12 @@ abas e paleta escura compartilhada com notificações. Testes cobrem restauraç�
 armazenamento bloqueado, preservação de formulário e contraste das duas paletas.
 Conferência visual em telas autenticadas, aparelho e PWA segue o roteiro em
 [modo-escuro.md](./modo-escuro.md).
+
+## Testes de navegador com Playwright e axe-core
+
+Suíte inicial das seis páginas públicas, dois idiomas, dois temas e duas
+configurações de viewport/texto, com medição de layout, áreas de toque e análise
+de acessibilidade do DOM renderizado. O workflow Qualidade passa a executá-la e
+guardar relatórios. Execução, escopo e limitações estão em
+[testes-de-navegador.md](./testes-de-navegador.md). Telas autenticadas, leitor de
+tela e PWA instalado continuam pendentes de validação específica.

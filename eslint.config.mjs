@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "playwright-report/**",
+    "test-results/**",
     // Artefatos gerados pelo next-pwa. O código-fonte em worker/ segue analisado.
     "public/sw.js",
     "public/workbox-*.js",

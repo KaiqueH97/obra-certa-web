@@ -37,6 +37,20 @@ jobs:
         run: npm ci
       - name: Verificar qualidade
         run: npm run check
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Verificar acessibilidade no navegador
+        run: npm run test:browser
+      - name: Guardar relatório do navegador
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: acessibilidade-playwright
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
   database:
     name: PostgreSQL - RLS e totais

@@ -24,7 +24,11 @@ async function fixture(t, saved, blockedStorage = false) {
     ...base, '@/app/hooks/useLocale': hook,
     '@/lib/text-size-store': loadTs(new URL('../lib/text-size-store.ts', import.meta.url)),
   })
-  const switcher = loadTs(new URL('../app/components/LanguageSwitcher.tsx', import.meta.url), { ...base, '@/lib/i18n': i18n, '@/app/hooks/useLocale': hook, './TextSizeControl': textSizeControl })
+  const themeControl = loadTs(new URL('../app/components/ThemeControl.tsx', import.meta.url), {
+    ...base, '@/app/hooks/useLocale': hook,
+    '@/lib/theme-store': loadTs(new URL('../lib/theme-store.ts', import.meta.url)),
+  })
+  const switcher = loadTs(new URL('../app/components/LanguageSwitcher.tsx', import.meta.url), { ...base, '@/lib/i18n': i18n, '@/app/hooks/useLocale': hook, './TextSizeControl': textSizeControl, './ThemeControl': themeControl })
   const notices = [], logins = []
   let signIn = async () => ({ data: null, error: { code: 'invalid_credentials' } })
   const toast = { loading: message => { notices.push(message); return 'auth' }, error: message => notices.push(message), success: message => notices.push(message), dismiss() {} }
@@ -148,8 +152,9 @@ test('menus desktop/mobile compartilham idioma sem traduzir URLs ou dados', asyn
     assert.equal(nav.querySelector('a[href="/projetos"]').textContent.trim(), 'Projects')
     assert.equal(nav.querySelector('a[href="/equipe"]').textContent.trim(), 'Team')
   }
-  assert.equal(document.querySelectorAll('select').length, 2)
-  assert.ok([...document.querySelectorAll('select')].every(select => select.value === 'en'))
+  const languageSelects = [...document.querySelectorAll('select')].filter(select => select.querySelector('option[value="en"]'))
+  assert.equal(languageSelects.length, 2)
+  assert.ok(languageSelects.every(select => select.value === 'en'))
   assert.match(document.body.textContent, /Nome cadastrado da obra/)
 })
 

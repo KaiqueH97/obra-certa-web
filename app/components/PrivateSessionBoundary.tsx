@@ -55,7 +55,7 @@ export function PrivateSessionBoundary({ children }: { children: React.ReactNode
   }, [getPending]);
 
   return <>
-    {view.status === "blocked" ? <div lang={locale} role="status" className="p-6 text-zinc-800">
+    {view.status === "blocked" ? <div lang={locale} role="status" className="p-6 text-work-ink">
       <p>{t("sessionRedirect")}</p>
       <a className="mt-3 inline-block font-bold underline" href={view.destination}>{t("continue")}</a>
     </div> : view.status !== "ready" && <LoadFeedback error={view.error} retry={() => { void guardRef.current?.check(); }} />}

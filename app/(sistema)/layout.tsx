@@ -38,34 +38,34 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* 1. SIDEBAR DESKTOP (Aparece apenas em telas médias para cima: md:flex) */}
-      <aside lang={locale} className="hidden md:flex flex-col w-64 shrink-0 overflow-y-auto bg-work-ink text-work-surface border-r border-zinc-800 transition-all">
-        <div className="p-6 flex items-center gap-3 text-work-accent-soft font-bold text-xl border-b border-zinc-800">
+      <aside lang={locale} className="hidden md:flex flex-col w-64 shrink-0 overflow-y-auto bg-work-navigation text-work-navigation-ink border-r border-zinc-800 transition-all">
+        <div className="p-6 flex items-center gap-3 text-work-navigation-ink font-bold text-xl border-b border-zinc-800">
           <HardHat size={28} />
-          <span className="text-work-surface">Obra Certa</span>
+          <span className="text-work-navigation-ink">Obra Certa</span>
         </div>
         
         <nav lang={locale} aria-label={t("mainNavigation")} className="flex-1 p-4 space-y-2">
           <Link 
             href="/home" aria-current={isActive('/home') ? "page" : undefined}
-            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors ${isActive('/home') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-ink hover:text-work-surface'}`}
+            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors ${isActive('/home') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-soft hover:text-work-ink'}`}
           >
             <LayoutDashboard size={20} /> {t("home")}
           </Link>
           <Link 
             href="/projetos" aria-current={isActive('/projetos') ? "page" : undefined}
-            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors ${isActive('/projetos') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-ink hover:text-work-surface'}`}
+            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors ${isActive('/projetos') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-soft hover:text-work-ink'}`}
           >
             <FolderKanban size={20} /> {t("projects")}
           </Link>
           <Link 
             href="/calcular" aria-current={isActive('/calcular') ? "page" : undefined}
-            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors ${isActive('/calcular') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-ink hover:text-work-surface'}`}
+            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors ${isActive('/calcular') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-soft hover:text-work-ink'}`}
           >
             <Calculator size={20} /> {t("calculator")}
           </Link>
           <Link 
             href="/equipe" aria-current={isActive('/equipe') ? "page" : undefined}
-            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors ${isActive('/equipe') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-ink hover:text-work-surface'}`}
+            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors ${isActive('/equipe') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-soft hover:text-work-ink'}`}
           >
             <Users size={20} /> {t("team")}
           </Link>
@@ -75,7 +75,7 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
           <div className="mb-3"><LanguageSwitcher /></div>
           <Link 
             href="/perfil" aria-current={isActive('/perfil') ? "page" : undefined}
-            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors mb-2 ${isActive('/perfil') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-ink hover:text-work-surface'}`}
+            className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors mb-2 ${isActive('/perfil') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-soft hover:text-work-ink'}`}
           >
             <Settings size={20} /> {t("profile")}
           </Link>
@@ -93,10 +93,10 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 min-w-0 min-h-0 flex flex-col md:h-full relative">
         
         {/* HEADER MOBILE (Aparece apenas em telas pequenas: md:hidden) */}
-        <header lang={locale} className="md:hidden flex items-center justify-between flex-wrap gap-3 p-4 bg-work-ink text-work-surface shadow-sm z-10 relative">
-          <div className="flex items-center gap-2 text-work-accent-soft font-bold">
+        <header lang={locale} className="md:hidden flex items-center justify-between flex-wrap gap-3 p-4 bg-work-navigation text-work-navigation-ink shadow-sm z-10 relative">
+          <div className="flex items-center gap-2 text-work-navigation-ink font-bold">
             <HardHat size={24} />
-            <span className="text-work-surface">Obra Certa</span>
+            <span className="text-work-navigation-ink">Obra Certa</span>
           </div>
           <LanguageSwitcher />
         </header>

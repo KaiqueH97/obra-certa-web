@@ -6,6 +6,7 @@ import { AuthActionsProvider } from "@/app/components/AuthActionsProvider";
 import { DocumentLocale } from "@/app/components/DocumentLocale";
 import { DEFAULT_LOCALE, translate } from "@/lib/i18n";
 import { toastOptions } from "@/lib/toast-theme";
+import { DocumentTheme } from "@/app/components/ThemeControl";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -41,6 +42,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         {/* O monitor não tem visual, ele só roda a lógica de conexão em background */}
         <DocumentLocale />
+        <DocumentTheme />
         <NetworkMonitor />
         
         {/* Avisos antigos em texto simples permanecem pt-BR; traduções declaram seu próprio lang. */}

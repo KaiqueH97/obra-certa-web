@@ -7,6 +7,8 @@
 
 @theme static {
   /* Paleta de trabalho: pares claros/escuros verificados em tests/work-contrast.test.mjs. */
+  --color-work-navigation: #18181b;
+  --color-work-navigation-ink: #ffffff;
   --color-work-ink: #18181b;
   --color-work-muted: #3f3f46;
   --color-work-surface: #ffffff;
@@ -29,11 +31,26 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* A escolha é explícita; claro permanece o padrão para uso externo. */
+:root[data-theme="dark"] {
+  --background: #121214;
+  --foreground: #fafafa;
+  --color-work-navigation: #121214;
+  --color-work-navigation-ink: #fafafa;
+  --color-work-ink: #fafafa;
+  --color-work-muted: #d4d4d8;
+  --color-work-surface: #18181b;
+  --color-work-canvas: #121214;
+  --color-work-soft: #202024;
+  --color-work-accent: #fed7aa;
+  --color-work-accent-soft: #291b14;
+  --color-work-positive: #a7f3d0;
+  --color-work-positive-soft: #11251e;
+  --color-work-negative: #fecaca;
+  --color-work-negative-soft: #2a1719;
+  --color-work-info: #bfdbfe;
+  --color-work-info-soft: #172135;
+  color-scheme: dark;
 }
 
 body {
@@ -42,10 +59,9 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* As telas de trabalho usam superfícies claras, inclusive com SO em modo escuro. */
-.work-theme {
-  color-scheme: light;
-}
+/* Controles nativos acompanham a paleta escolhida. */
+:root { color-scheme: light; }
+.work-theme { color-scheme: inherit; }
 
 /* Percentuais preservam a fonte preferida do navegador e complementam o zoom. */
 html[data-text-size="standard"] { font-size: 100%; }

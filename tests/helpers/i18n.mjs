@@ -18,8 +18,12 @@ export function createI18nDependencies() {
   const textSizeControl = loadTs(new URL('../../app/components/TextSizeControl.tsx', import.meta.url), {
     ...base, '@/app/hooks/useLocale': hooks, '@/lib/text-size-store': textSizeStore,
   })
+  const themeControl = loadTs(new URL('../../app/components/ThemeControl.tsx', import.meta.url), {
+    ...base, '@/app/hooks/useLocale': hooks,
+    '@/lib/theme-store': loadTs(new URL('../../lib/theme-store.ts', import.meta.url)),
+  })
   const switcher = loadTs(new URL('../../app/components/LanguageSwitcher.tsx', import.meta.url), {
-    ...base, '@/lib/i18n': i18n, '@/app/hooks/useLocale': hooks, './TextSizeControl': textSizeControl,
+    ...base, '@/lib/i18n': i18n, '@/app/hooks/useLocale': hooks, './TextSizeControl': textSizeControl, './ThemeControl': themeControl,
   })
   return { '@/lib/private-i18n': privateI18n, '@/app/hooks/usePrivateLocale': privateHooks, '@/lib/i18n': i18n, '@/lib/locale-store': store, '@/app/hooks/useLocale': hooks, '@/app/components/LanguageSwitcher': switcher }
 }

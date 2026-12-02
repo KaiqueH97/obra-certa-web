@@ -9,7 +9,7 @@ export const toastOptions = {
     fontSize: "1rem",
     lineHeight: "1.5",
     overflowWrap: "anywhere",
-    colorScheme: "light",
+    colorScheme: "inherit",
   },
   success: {
     iconTheme: { primary: "var(--color-work-positive)", secondary: "var(--color-work-surface)" },

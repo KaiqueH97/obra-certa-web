@@ -328,3 +328,11 @@ linha. A navegação mobile usa grade com espaçamento e a página pode rolar in
 para preservar acesso em alturas pequenas. Veja o
 [roteiro de toque e zoom](./toque-e-zoom.md). Validação manual das telas privadas
 com zoom, teclado e dados reais de teste continua necessária.
+
+## Modo escuro
+
+Seletor de aparência em português/inglês, preferência local sincronizada entre
+abas e paleta escura compartilhada com notificações. Testes cobrem restauração,
+armazenamento bloqueado, preservação de formulário e contraste das duas paletas.
+Conferência visual em telas autenticadas, aparelho e PWA segue o roteiro em
+[modo-escuro.md](./modo-escuro.md).

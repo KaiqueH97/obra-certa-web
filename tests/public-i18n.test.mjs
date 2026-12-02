@@ -72,7 +72,7 @@ test('página pública traduz textos, aviso e números preservando medidas e res
   await ui.fill('simulacao-altura', '3.0')
   assert.match(document.body.textContent, /13\.50 m²/)
   assert.match(document.body.textContent, /338 units/)
-  await act(() => document.querySelector('button').click())
+  await act(() => [...document.querySelectorAll('button')].find(node => node.textContent.trim() === 'Save to my project').click())
   assert.equal(ui.notices[0].props.lang, 'en')
   assert.match(ui.notices[0].props.children, /Create a free account/)
   await ui.select('pt-BR')

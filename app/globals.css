@@ -46,3 +46,8 @@ body {
 .work-theme {
   color-scheme: light;
 }
+
+/* Percentuais preservam a fonte preferida do navegador e complementam o zoom. */
+html[data-text-size="standard"] { font-size: 100%; }
+html[data-text-size="large"] { font-size: 120%; }
+html[data-text-size="extra-large"] { font-size: 140%; }

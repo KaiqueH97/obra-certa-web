@@ -1,4 +1,4 @@
-# Pendências confirmadas — atualização de 01/12/2026
+# Pendências confirmadas — atualização de 02/12/2026
 
 Revisão direcionada do código atual, após paginação de obras e equipe. Não é
 uma nova certificação de segurança nem uma revisão das configurações remotas.
@@ -308,3 +308,13 @@ O [roteiro de contraste](./contraste-de-trabalho.md) registra a verificação de
 produção das variáveis CSS e os testes manuais de PWA, zoom, idiomas e iluminação
 externa. As exclusões de escopo das etapas anteriores acima são históricas;
 validação visual, leitor de tela e uso real no canteiro continuam pendentes.
+
+
+## Preferência de tamanho do texto
+
+Padrão, Grande (+20%) e Extragrande (+40%) estão disponíveis junto ao seletor de
+idioma, com persistência no aparelho e sincronização entre abas. O layout do
+sistema reserva espaço para o menu mobile e permite rolagem do menu lateral.
+O [roteiro de tamanho do texto](./tamanho-do-texto.md) cobre persistência,
+idiomas, formulários, zoom e telas estreitas. A inspeção visual de todas as telas
+com a escala ampliada continua pendente.

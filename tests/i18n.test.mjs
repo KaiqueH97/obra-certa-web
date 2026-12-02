@@ -20,7 +20,11 @@ async function fixture(t, saved, blockedStorage = false) {
   if (blockedStorage) Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage blocked') } })
   const store = loadTs(new URL('../lib/locale-store.ts', import.meta.url), { './i18n': i18n })
   const hook = loadTs(new URL('../app/hooks/useLocale.ts', import.meta.url), { ...base, '@/lib/i18n': i18n, '@/lib/locale-store': store })
-  const switcher = loadTs(new URL('../app/components/LanguageSwitcher.tsx', import.meta.url), { ...base, '@/lib/i18n': i18n, '@/app/hooks/useLocale': hook })
+  const textSizeControl = loadTs(new URL('../app/components/TextSizeControl.tsx', import.meta.url), {
+    ...base, '@/app/hooks/useLocale': hook,
+    '@/lib/text-size-store': loadTs(new URL('../lib/text-size-store.ts', import.meta.url)),
+  })
+  const switcher = loadTs(new URL('../app/components/LanguageSwitcher.tsx', import.meta.url), { ...base, '@/lib/i18n': i18n, '@/app/hooks/useLocale': hook, './TextSizeControl': textSizeControl })
   const notices = [], logins = []
   let signIn = async () => ({ data: null, error: { code: 'invalid_credentials' } })
   const toast = { loading: message => { notices.push(message); return 'auth' }, error: message => notices.push(message), success: message => notices.push(message), dismiss() {} }

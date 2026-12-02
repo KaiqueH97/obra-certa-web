@@ -71,7 +71,7 @@ test('envio desabilita os campos; rejeição libera correção preservando os va
   assert.ok(document.querySelector('[role="alert"]'))
   assert.equal(document.getElementById('cadastro-senha').value, 'Senha123!')
   assert.equal(document.getElementById('cadastro-email').value, 'carlos@example.com')
-  assert.equal(document.querySelector('button').disabled, false)
+  assert.equal(document.querySelector('button[type="submit"]').disabled, false)
   ui.setResponse(accepted)
   await ui.submit()
   assert.equal(ui.requests.length, 2)
@@ -82,7 +82,7 @@ test('sessão correspondente navega a home sem timer e sem redirecionar à landi
   const ui = await mount(t, { data: { user: { id: 'A' }, session: { access_token: 'token-teste', user: { id: 'A' } } }, error: null })
   await ui.submit()
   assert.deepEqual(ui.destinations, ['/home'])
-  assert.equal(document.querySelector('button').disabled, true)
+  assert.equal(document.querySelector('button[type="submit"]').disabled, true)
   assert.equal(document.getElementById('cadastro-senha').value, '')
 })
 

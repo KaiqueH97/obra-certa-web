@@ -27,7 +27,7 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
   const isActive = (path: string) => pathname === path || pathname?.startsWith(`${path}/`);
 
   return (
-    <div className="work-theme text-work-ink flex h-screen bg-work-canvas overflow-hidden font-sans">
+    <div className="work-theme text-work-ink flex h-dvh bg-work-canvas overflow-hidden font-sans">
       <a href="#conteudo-principal" lang={locale}
         onClick={event => {
           event.preventDefault();
@@ -38,7 +38,7 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* 1. SIDEBAR DESKTOP (Aparece apenas em telas médias para cima: md:flex) */}
-      <aside lang={locale} className="hidden md:flex flex-col w-64 bg-work-ink text-work-surface border-r border-zinc-800 transition-all">
+      <aside lang={locale} className="hidden md:flex flex-col w-64 shrink-0 overflow-y-auto bg-work-ink text-work-surface border-r border-zinc-800 transition-all">
         <div className="p-6 flex items-center gap-3 text-work-accent-soft font-bold text-xl border-b border-zinc-800">
           <HardHat size={28} />
           <span className="text-work-surface">Obra Certa</span>
@@ -90,7 +90,7 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* 2. ÁREA PRINCIPAL (Desktop e Mobile) */}
-      <div className="flex-1 min-w-0 flex flex-col h-full relative">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col h-full relative">
         
         {/* HEADER MOBILE (Aparece apenas em telas pequenas: md:hidden) */}
         <header lang={locale} className="md:hidden flex items-center justify-between flex-wrap gap-3 p-4 bg-work-ink text-work-surface shadow-sm z-10 relative">
@@ -102,15 +102,15 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* CONTEÚDO DINÂMICO (As páginas em si) 
-            Nota: pb-24 no mobile para o conteúdo não ficar escondido atrás da Bottom Nav
+            O menu ocupa espaço próprio para não cobrir o conteúdo quando o texto aumenta.
         */}
         <main id="conteudo-principal" ref={contentRef} tabIndex={-1}
-          className="flex-1 overflow-y-auto p-4 md:p-8 pb-24 md:pb-8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-work-info">
+          className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-work-info">
           {children}
         </main>
 
         {/* 3. BOTTOM NAV MOBILE (Fixo no rodapé apenas em telas pequenas) */}
-        <nav lang={locale} aria-label={t("mainNavigation")} className="md:hidden fixed bottom-0 left-0 w-full bg-work-surface border-t border-zinc-200 flex justify-around items-center p-2 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50">
+        <nav lang={locale} aria-label={t("mainNavigation")} className="md:hidden shrink-0 w-full bg-work-surface border-t border-zinc-200 flex justify-around items-center p-2 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50">
           <Link href="/home" aria-current={isActive('/home') ? "page" : undefined} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center px-1 py-2 rounded-xl transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-work-info ${isActive('/home') ? 'bg-work-accent-soft text-work-accent underline decoration-2 underline-offset-4' : 'text-work-muted hover:text-work-ink'}`}>
             <LayoutDashboard size={24} />
             <span className="max-w-full break-words text-xs font-medium mt-1">{t("home")}</span>

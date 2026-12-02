@@ -1,5 +1,6 @@
 "use client";
 
+import { TextSizeControl } from "./TextSizeControl";
 import { useId } from "react";
 import { useLocale } from "@/app/hooks/useLocale";
 import { isLocale } from "@/lib/i18n";
@@ -15,5 +16,6 @@ export function LanguageSwitcher() {
       <option value="pt-BR" lang="pt-BR">Português</option>
       <option value="en" lang="en">English</option>
     </select>
+    <TextSizeControl />
   </div>;
 }

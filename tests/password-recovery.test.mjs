@@ -160,7 +160,7 @@ test('rejeição mantém e-mail e libera formulário; envio bloqueia campos e du
   assert.equal(document.querySelector('input').disabled, true)
   await act(async () => d.resolve({ data: null, error: { status: 422 } }))
   assert.equal(document.querySelector('input').value, 'conta@example.com')
-  assert.equal(document.querySelector('button').disabled, false)
+  assert.equal(document.querySelector('button[type="submit"]').disabled, false)
   assert.ok(document.querySelector('[role="alert"]'))
   ui.setResponse(accepted)
   await ui.submit()

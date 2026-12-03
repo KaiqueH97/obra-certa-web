@@ -35,13 +35,13 @@ async function fixture(t, saved, blocked = false) {
       const node = document.getElementById('root')
       if (hydrate) {
         node.innerHTML = renderToString(tree())
-        assert.equal(node.querySelector('[aria-pressed="true"]').textContent, 'Padrão')
+        assert.equal(node.querySelector('[aria-pressed="true"]').getAttribute('aria-label'), 'Padrão')
         const errors = []
         await act(() => { root = hydrateRoot(node, tree(), { onRecoverableError: e => errors.push(e) }) })
         assert.deepEqual(errors, [])
       } else { root = createRoot(node); await act(() => root.render(tree())) }
     },
-    click: label => act(() => [...document.querySelectorAll('button')].find(b => b.textContent === label).click()),
+    click: label => act(() => [...document.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === label).click()),
     english: async () => { locale = 'en'; await act(() => root.render(tree())) },
   }
 }
@@ -55,9 +55,9 @@ test('tamanho: sincroniza controles, salva preferência, preserva campo e acompa
   assert.equal(document.documentElement.dataset.textSize, 'large')
   assert.equal(window.localStorage.getItem(ui.store.TEXT_SIZE_STORAGE_KEY), 'large')
   assert.equal(document.querySelectorAll('[aria-pressed="true"]').length, 2)
-  assert.ok([...document.querySelectorAll('[aria-pressed="true"]')].every(b => b.textContent === 'Grande'))
+  assert.ok([...document.querySelectorAll('[aria-pressed="true"]')].every(b => b.getAttribute('aria-label') === 'Grande'))
   await ui.english()
-  assert.equal(document.querySelector('summary').textContent, 'Text size')
+  assert.equal(document.querySelector('p').textContent, 'Text size')
   await ui.click('Extra large')
   assert.equal(document.documentElement.dataset.textSize, 'extra-large')
   assert.equal(document.querySelector('input'), input)
@@ -100,7 +100,7 @@ test('tamanho continua aplicado e sincronizado em páginas sem controles', async
   const ui = await fixture(t, 'extra-large')
   await ui.mount()
   await ui.hideControls()
-  assert.equal(document.querySelector('summary'), null)
+  assert.equal(document.querySelector('button'), null)
   assert.equal(document.documentElement.dataset.textSize, 'extra-large')
   await act(() => ui.store.setTextSize('large'))
   assert.equal(document.documentElement.dataset.textSize, 'large')

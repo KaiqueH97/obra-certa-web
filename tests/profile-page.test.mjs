@@ -201,9 +201,7 @@ test('configurações ficam no perfil, preservam edição e não gravam metadado
   await ui.click('Editar Dados')
   await ui.fill('Rascunho', '11988887777')
   await act(() => {
-    const select = section.querySelector('select')
-    select.value = 'en'
-    select.dispatchEvent(new window.Event('change', { bubbles: true }))
+    section.querySelector('button[aria-label="EN: English"]').click()
   })
   assert.equal(section.querySelector('h2').textContent, 'Settings')
   assert.equal(document.querySelector('#perfil-nome').value, 'Rascunho')

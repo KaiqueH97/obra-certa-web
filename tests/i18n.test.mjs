@@ -8,7 +8,7 @@ import { JSDOM } from 'jsdom'
 import { loadTs } from './helpers/load-ts.mjs'
 
 const { act, createElement: h } = React
-const base = { react: React, 'react/jsx-runtime': jsx }
+const base = { react: React, 'react/jsx-runtime': jsx, 'lucide-react': icons }
 const i18n = loadTs(new URL('../lib/i18n.ts', import.meta.url))
 
 async function fixture(t, saved, blockedStorage = false) {
@@ -64,10 +64,9 @@ async function fixture(t, saved, blockedStorage = false) {
     navigate: async path => { pathname = path; await act(() => root.render(content(Shell))) },
     setSignIn: callback => { signIn = callback },
     select: locale => act(() => {
-      const select = document.querySelector('select')
-      if (!select) { store.setLocale(locale); return }
-      select.value = locale
-      select.dispatchEvent(new window.Event('change', { bubbles: true }))
+      const button = document.querySelector(`button[aria-label="${locale === 'en' ? 'EN: English' : 'PT: Português'}"]`)
+      if (!button) { store.setLocale(locale); return }
+      button.click()
     }),
     fill: (id, value) => act(() => {
       const input = document.getElementById(id)
@@ -135,12 +134,12 @@ test('idioma inválido salvo usa português e eventos de outra aba sincronizam s
     window.localStorage.setItem(ui.store.LOCALE_STORAGE_KEY, 'pt-BR')
     window.dispatchEvent(new window.StorageEvent('storage', { key: ui.store.LOCALE_STORAGE_KEY }))
   })
-  assert.equal(document.querySelector('select').value, 'pt-BR')
+  assert.equal(document.querySelector('button[aria-label="PT: Português"]').getAttribute('aria-pressed'), 'true')
   await act(() => {
     window.localStorage.setItem(ui.store.LOCALE_STORAGE_KEY, 'en')
     window.dispatchEvent(new window.StorageEvent('storage', { key: 'unrelated' }))
   })
-  assert.equal(document.querySelector('select').value, 'pt-BR')
+  assert.equal(document.querySelector('button[aria-label="PT: Português"]').getAttribute('aria-pressed'), 'true')
 })
 
 test('menus desktop/mobile compartilham idioma sem traduzir URLs ou dados', async t => {

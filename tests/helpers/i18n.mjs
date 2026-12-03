@@ -1,10 +1,11 @@
+import * as icons from 'lucide-react'
 import * as React from 'react'
 import * as jsx from 'react/jsx-runtime'
 import { loadTs } from './load-ts.mjs'
 
 // Instância nova por montagem: a preferência de uma fixture não vaza para outra.
 export function createI18nDependencies() {
-  const base = { react: React, 'react/jsx-runtime': jsx }
+  const base = { react: React, 'react/jsx-runtime': jsx, 'lucide-react': icons }
   const i18n = loadTs(new URL('../../lib/i18n.ts', import.meta.url))
   const store = loadTs(new URL('../../lib/locale-store.ts', import.meta.url), { './i18n': i18n })
   const hooks = loadTs(new URL('../../app/hooks/useLocale.ts', import.meta.url), {

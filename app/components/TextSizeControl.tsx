@@ -21,16 +21,14 @@ export function TextSizeControl() {
   const id = useId();
   const size = useSyncExternalStore(subscribeTextSize, getTextSize, serverSize);
 
-  return <details className="max-w-full text-work-ink rounded-lg border border-work-muted bg-work-surface p-2">
-    <summary id={id} className="min-h-11 cursor-pointer content-center font-semibold focus-visible:outline-2 focus-visible:outline-work-accent">
-      {t("textSize")}
-    </summary>
-    <div role="group" aria-labelledby={id} className="flex flex-wrap gap-2 pt-2">
+  return <div className="space-y-2">
+    <p id={id} className="text-sm font-medium text-work-muted">{t("textSize")}</p>
+    <div role="group" aria-labelledby={id} className="preference-segments">
       {options.map((option, index) => <button key={option} type="button"
-        aria-pressed={size === option} onClick={() => setTextSize(option)}
-        className={`min-h-11 rounded-lg border border-work-muted px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-work-accent ${size === option ? "bg-work-ink text-work-surface font-bold" : "bg-work-surface text-work-ink"}`}>
-        {t(labels[index])}
+        aria-label={t(labels[index])} title={t(labels[index])}
+        aria-pressed={size === option} onClick={() => setTextSize(option)} className="preference-option font-semibold">
+        <span aria-hidden="true" className={index === 0 ? "text-sm" : index === 1 ? "text-lg" : "text-xl"}>Aa</span>
       </button>)}
     </div>
-  </details>;
+  </div>;
 }

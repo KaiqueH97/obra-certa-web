@@ -85,3 +85,36 @@ html[data-text-size="extra-large"] { font-size: 140%; }
 .work-theme :where(button, .touch-target) > svg {
   flex-shrink: 0;
 }
+
+/* Preferências: grupos compactos, sem reduzir a área de toque. */
+.preference-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.25rem;
+  border-radius: 1.75rem;
+  background: var(--color-work-soft);
+}
+.preference-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: max(48px, 3rem);
+  min-height: max(48px, 3rem);
+  padding: 0.5rem 0.75rem;
+  border-radius: 9999px;
+  color: var(--color-work-muted);
+  cursor: pointer;
+}
+.preference-option:hover { color: var(--color-work-ink); }
+.preference-option[aria-pressed="true"] {
+  background: var(--color-work-ink);
+  color: var(--color-work-surface);
+}
+.preference-option:focus-visible {
+  outline: 2px solid var(--color-work-accent);
+  outline-offset: 2px;
+}
+.settings-trigger { list-style: none; }
+.settings-trigger::-webkit-details-marker { display: none; }

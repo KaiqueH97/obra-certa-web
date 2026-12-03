@@ -57,8 +57,7 @@ async function mount(t, route, initial, locale = 'en') {
       input.dispatchEvent(new window.Event('input', { bubbles: true }))
     }),
     select: value => act(() => {
-      const select = document.querySelector('select'); select.value = value
-      select.dispatchEvent(new window.Event('change', { bubbles: true }))
+      document.querySelector(`button[aria-label="${value === 'en' ? 'EN: English' : 'PT: Português'}"]`).click()
     }),
     submit: () => act(() => document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))),
   }

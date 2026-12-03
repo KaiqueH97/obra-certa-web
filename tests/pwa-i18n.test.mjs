@@ -77,8 +77,7 @@ test('documento acompanha outra aba e seletor funciona sem armazenamento', async
   assert.equal(document.documentElement.lang, 'en')
   await act(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked') } })
-    const select = document.querySelector('select'); select.value = 'pt-BR'
-    select.dispatchEvent(new window.Event('change', { bubbles: true }))
+    document.querySelector('button[aria-label="PT: Português"]').click()
   })
   assert.equal(document.documentElement.lang, 'pt-BR')
   assert.match(document.querySelector('h1').textContent, /Você está offline/)

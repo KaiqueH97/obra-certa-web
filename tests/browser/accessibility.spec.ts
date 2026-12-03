@@ -29,10 +29,9 @@ for (const locale of ['pt-BR', 'en']) {
         await expect(page.locator('html')).toHaveAttribute('data-text-size', size);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
-        await expect(page.getByRole('combobox')).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'EN: English', exact: true })).toHaveCount(0);
         // Abre também os controles normalmente ocultos antes da análise.
         await page.locator('summary').filter({ hasText: locale === 'en' ? /^Settings$/ : /^Configurações$/ }).click();
-        await page.locator('summary').filter({ hasText: locale === 'en' ? /^Text size$/ : /^Tamanho do texto$/ }).click();
         await expect(page.getByRole('button', { name: locale === 'en' ? 'Extra large' : 'Extragrande', exact: true })).toBeVisible();
         const results = await new AxeBuilder({ page })
           .options({ rules: { 'color-contrast-enhanced': { enabled: true } } })
@@ -63,15 +62,12 @@ test('preferências por teclado preservam rascunho e sobrevivem à recarga', asy
   await page.keyboard.press('Enter');
   const email = page.getByLabel('E-mail', { exact: true });
   await email.fill('rascunho@example.test');
-  const appearance = page.getByRole('combobox', { name: 'Aparência' });
+  const appearance = page.getByRole('button', { name: 'Escuro', exact: true });
   await appearance.focus();
-  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(appearance).toBeFocused();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
-  await page.locator('summary').filter({ hasText: /^Text size$/ }).focus();
-  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'EN: English', exact: true }).click();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Standard', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Extra large', exact: true }).click();

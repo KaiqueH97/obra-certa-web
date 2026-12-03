@@ -38,3 +38,22 @@ Lint, build e 686 testes de unidade/componente aprovados. Os 50 testes de
 navegador passaram, incluindo axe, painéis públicos recolhidos, abertura por
 teclado e preservação das preferências. A tela de login em 375 px também foi
 inspecionada visualmente com o painel fechado.
+
+## Visual compacto das preferências
+
+Os seletores foram substituídos por grupos de botões arredondados: PT/EN,
+três amostras Aa em tamanhos diferentes e ícones de sol/lua. Os grupos conservam
+rótulos visíveis; cada botão tem nome acessível, tooltip e estado `aria-pressed`.
+A escolha ativa tem fundo próprio. Tab percorre as opções e Enter/Espaço ativam
+sem enviar formulários. As áreas de toque permanecem com piso de 48 px.
+
+Nas telas públicas, Configurações continua recolhido, agora com ícone e formato
+arredondado. No perfil, as três preferências ficam expostas na mesma seção,
+sem painéis internos adicionais. Validar claro/escuro, foco e toque no celular;
+confirmar os nomes anunciados pelo leitor de tela e a seleção após recarga.
+
+Validação do visual compacto: lint/build, 686 testes de unidade/componente e
+50 cenários de navegador aprovados. Após a análise axe, os nomes acessíveis de
+idioma passaram a incluir PT/EN para corresponder ao texto visível. Os 33 testes
+afetados por esse ajuste também passaram novamente. Painel aberto inspecionado
+visualmente no login em 375 px; telas autenticadas seguem no roteiro manual.

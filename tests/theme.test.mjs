@@ -1,3 +1,4 @@
+import * as icons from 'lucide-react'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as React from 'react'
@@ -17,7 +18,7 @@ async function fixture(t, saved, blocked = false) {
   const i18n = loadTs(new URL('../lib/i18n.ts', import.meta.url))
   let locale = 'pt-BR'
   const { ThemeControl, DocumentTheme } = loadTs(new URL('../app/components/ThemeControl.tsx', import.meta.url), {
-    react: React, 'react/jsx-runtime': jsx, '@/lib/theme-store': store,
+    react: React, 'react/jsx-runtime': jsx, 'lucide-react': icons, '@/lib/theme-store': store,
     '@/app/hooks/useLocale': { useLocale: () => ({ t: key => i18n.translate(locale, key) }) },
   })
   const tree = () => h('div', null, h(DocumentTheme), h('input', { defaultValue: 'Rascunho' }), h(ThemeControl), h(ThemeControl))
@@ -34,16 +35,15 @@ async function fixture(t, saved, blocked = false) {
       const node = document.getElementById('root')
       if (hydrate) {
         node.innerHTML = renderToString(tree())
-        assert.equal(node.querySelector('select').value, 'light')
+        assert.equal(node.querySelector('[aria-pressed="true"]').getAttribute('aria-label'), 'Claro')
         const errors = []
         await act(() => { root = hydrateRoot(node, tree(), { onRecoverableError: e => errors.push(e) }) })
         assert.deepEqual(errors, [])
       } else { root = createRoot(node); await act(() => root.render(tree())) }
     },
     choose: value => act(() => {
-      const select = document.querySelector('select')
-      select.value = value
-      select.dispatchEvent(new window.Event('change', { bubbles: true }))
+      const name = i18n.translate(locale, value === 'dark' ? 'themeDark' : 'themeLight')
+      document.querySelector(`button[aria-label="${name}"]`).click()
     }),
     english: async () => { locale = 'en'; await act(() => root.render(tree())) },
   }
@@ -57,10 +57,10 @@ test('tema: sincroniza controles, persiste, traduz e preserva rascunho', async t
   await ui.choose('dark')
   assert.equal(document.documentElement.dataset.theme, 'dark')
   assert.equal(window.localStorage.getItem(ui.store.THEME_STORAGE_KEY), 'dark')
-  assert.ok([...document.querySelectorAll('select')].every(s => s.value === 'dark'))
+  assert.equal(document.querySelectorAll('[aria-pressed="true"][aria-label="Escuro"]').length, 2)
   await ui.english()
-  assert.equal(document.querySelector('label').textContent, 'Appearance')
-  assert.equal(document.querySelector('option[value="dark"]').textContent, 'Dark')
+  assert.equal(document.querySelector('p').textContent, 'Appearance')
+  assert.ok(document.querySelector('button[aria-label="Dark"]'))
   assert.equal(document.querySelector('input'), input)
   assert.equal(input.value, 'Não salvo')
   await ui.choose('light')

@@ -8,13 +8,18 @@ const serverSize = () => DEFAULT_TEXT_SIZE;
 const options = ["standard", "large", "extra-large"] as const;
 const labels = ["textSizeStandard", "textSizeLarge", "textSizeExtraLarge"] as const;
 
-export function TextSizeControl() {
-  const { t } = useLocale();
-  const id = useId();
+export function DocumentTextSize() {
   const size = useSyncExternalStore(subscribeTextSize, getTextSize, serverSize);
   useEffect(() => {
     document.documentElement.dataset.textSize = size;
   }, [size]);
+  return null;
+}
+
+export function TextSizeControl() {
+  const { t } = useLocale();
+  const id = useId();
+  const size = useSyncExternalStore(subscribeTextSize, getTextSize, serverSize);
 
   return <details className="max-w-full text-work-ink rounded-lg border border-work-muted bg-work-surface p-2">
     <summary id={id} className="min-h-11 cursor-pointer content-center font-semibold focus-visible:outline-2 focus-visible:outline-work-accent">

@@ -65,6 +65,7 @@ async function fixture(t, saved, blockedStorage = false) {
     setSignIn: callback => { signIn = callback },
     select: locale => act(() => {
       const select = document.querySelector('select')
+      if (!select) { store.setLocale(locale); return }
       select.value = locale
       select.dispatchEvent(new window.Event('change', { bubbles: true }))
     }),
@@ -153,8 +154,8 @@ test('menus desktop/mobile compartilham idioma sem traduzir URLs ou dados', asyn
     assert.equal(nav.querySelector('a[href="/equipe"]').textContent.trim(), 'Team')
   }
   const languageSelects = [...document.querySelectorAll('select')].filter(select => select.querySelector('option[value="en"]'))
-  assert.equal(languageSelects.length, 2)
-  assert.ok(languageSelects.every(select => select.value === 'en'))
+  assert.equal(languageSelects.length, 0)
+  assert.ok(document.querySelector('a[href="/perfil"]'))
   assert.match(document.body.textContent, /Nome cadastrado da obra/)
 })
 

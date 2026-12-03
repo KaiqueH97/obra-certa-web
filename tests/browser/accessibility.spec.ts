@@ -29,8 +29,10 @@ for (const locale of ['pt-BR', 'en']) {
         await expect(page.locator('html')).toHaveAttribute('data-text-size', size);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
+        await expect(page.getByRole('combobox')).toHaveCount(0);
         // Abre também os controles normalmente ocultos antes da análise.
-        await page.locator('summary').click();
+        await page.locator('summary').filter({ hasText: locale === 'en' ? /^Settings$/ : /^Configurações$/ }).click();
+        await page.locator('summary').filter({ hasText: locale === 'en' ? /^Text size$/ : /^Tamanho do texto$/ }).click();
         await expect(page.getByRole('button', { name: locale === 'en' ? 'Extra large' : 'Extragrande', exact: true })).toBeVisible();
         const results = await new AxeBuilder({ page })
           .options({ rules: { 'color-contrast-enhanced': { enabled: true } } })
@@ -56,6 +58,9 @@ for (const locale of ['pt-BR', 'en']) {
 test('preferências por teclado preservam rascunho e sobrevivem à recarga', async ({ page }) => {
   await page.goto('/login');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  const settings = page.locator('summary').filter({ hasText: /^Configurações$/ });
+  await settings.focus();
+  await page.keyboard.press('Enter');
   const email = page.getByLabel('E-mail', { exact: true });
   await email.fill('rascunho@example.test');
   const appearance = page.getByRole('combobox', { name: 'Aparência' });
@@ -65,7 +70,7 @@ test('preferências por teclado preservam rascunho e sobrevivem à recarga', asy
   await expect(appearance).toBeFocused();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
-  await page.locator('summary').focus();
+  await page.locator('summary').filter({ hasText: /^Text size$/ }).focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Standard', exact: true })).toBeFocused();

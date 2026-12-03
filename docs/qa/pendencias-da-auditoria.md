@@ -345,3 +345,10 @@ de acessibilidade do DOM renderizado. O workflow Qualidade passa a executá-la e
 guardar relatórios. Execução, escopo e limitações estão em
 [testes-de-navegador.md](./testes-de-navegador.md). Telas autenticadas, leitor de
 tela e PWA instalado continuam pendentes de validação específica.
+
+## Configurações concentradas no perfil
+
+Idioma, tamanho do texto e aparência saíram dos menus internos e foram agrupados
+no perfil. As telas públicas oferecem um painel recolhido Configurações. A fonte
+é aplicada globalmente mesmo sem os controles montados. Defaults e escolhas
+salvas são preservados. Roteiro: [configurações no perfil](./configuracoes-no-perfil.md).

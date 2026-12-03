@@ -105,7 +105,7 @@ test('envio bloqueia duplicatas e ações; confirmação atualiza perfil, limpa 
   assert.equal(button('Sair do Sistema').disabled, true)
   await act(() => d.resolve(response(calls[0])))
   assert.equal(document.querySelector('form'), null)
-  assert.match(document.querySelector('h2').textContent, /Maria Silva/)
+  assert.ok([...document.querySelectorAll('h2')].some(node => /Maria Silva/.test(node.textContent)))
   assert.match(document.body.textContent, /Não informado/)
   assert.equal(document.activeElement, document.querySelector('[role="status"]'))
   await ui.click('Editar Dados')
@@ -131,7 +131,7 @@ test('resultado incerto mantém últimos dados confirmados e exige recarregar', 
   await ui.click('Editar Dados')
   await ui.fill()
   await ui.submit()
-  assert.equal(document.querySelector('h2').textContent, 'Ana')
+  assert.ok([...document.querySelectorAll('h2')].some(node => node.textContent === 'Ana'))
   assert.equal(document.querySelector('form'), null)
   assert.equal(button('Editar Dados').disabled, true)
   assert.ok(document.querySelector('a[href="/perfil"]'))
@@ -141,7 +141,7 @@ test('resultado incerto mantém últimos dados confirmados e exige recarregar', 
 
 test('metadados inválidos não quebram a página e continuam editáveis', async t => {
   const ui = await mount(t, { getUser: async () => response({ nome: { bad: true }, telefone: 12 }) })
-  assert.equal(document.querySelector('h2').textContent, 'Usuário')
+  assert.ok([...document.querySelectorAll('h2')].some(node => node.textContent === 'Usuário'))
   await ui.click('Editar Dados')
   await ui.fill()
   await ui.submit()
@@ -179,7 +179,7 @@ test('troca durante edição e envio preserva dados e controlador do perfil', as
   assert.ok(button('Salvando...').disabled)
   await act(() => reactDeps['@/lib/locale-store'].setLocale('en'))
   await act(() => d.resolve(response(writes[0])))
-  assert.equal(document.querySelector('h2').textContent, 'Usuário')
+  assert.ok([...document.querySelectorAll('h2')].some(node => node.textContent === 'Usuário'))
   assert.match(document.querySelector('[role="status"]').textContent, /Details updated successfully/)
   assert.equal(writes.length, 1)
 })
@@ -187,7 +187,25 @@ test('troca durante edição e envio preserva dados e controlador do perfil', as
 test('perfil sem nome usa fallback traduzido sem inserir tradução no formulário', async t => {
   const ui = await mount(t, { getUser: async () => response({}) })
   await act(() => reactDeps['@/lib/locale-store'].setLocale('en'))
-  assert.equal(document.querySelector('h2').textContent, 'User')
+  assert.ok([...document.querySelectorAll('h2')].some(node => node.textContent === 'User'))
   await ui.click('Edit details')
   assert.equal(document.querySelector('#perfil-nome').value, '')
+})
+
+
+test('configurações ficam no perfil, preservam edição e não gravam metadados', async t => {
+  const ui = await mount(t)
+  const section = [...document.querySelectorAll('section')].find(node => node.querySelector('h2')?.textContent === 'Configurações')
+  assert.ok(section)
+  assert.ok(section.textContent.includes('neste navegador'))
+  await ui.click('Editar Dados')
+  await ui.fill('Rascunho', '11988887777')
+  await act(() => {
+    const select = section.querySelector('select')
+    select.value = 'en'
+    select.dispatchEvent(new window.Event('change', { bubbles: true }))
+  })
+  assert.equal(section.querySelector('h2').textContent, 'Settings')
+  assert.equal(document.querySelector('#perfil-nome').value, 'Rascunho')
+  assert.equal(ui.requests.length, 0)
 })

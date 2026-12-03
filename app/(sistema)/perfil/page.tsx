@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageSwitcher } from "@/app/components/LanguageSwitcher";
 import { usePrivateLocale } from "@/app/hooks/usePrivateLocale";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -58,6 +59,7 @@ export default function Perfil() {
 
   if (!ready || !profile) return <section lang={locale}>
     <h1 className="text-2xl font-extrabold text-work-ink">{p("Meu Perfil")}</h1>
+    <LanguageSwitcher expanded />
     <LoadFeedback error={error} retry={retry} />
   </section>;
 
@@ -73,6 +75,8 @@ export default function Perfil() {
           <p className="text-sm md:text-base text-work-muted mt-1">{p("Gerencie suas informações e preferências do sistema.")}</p>
         </div>
       </div>
+
+      <LanguageSwitcher expanded />
 
       {/* GRID DE MÓDULOS (1 coluna no mobile, 3 no desktop) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

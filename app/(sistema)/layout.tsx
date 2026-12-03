@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { useLocale } from "@/app/hooks/useLocale";
-import { LanguageSwitcher } from "@/app/components/LanguageSwitcher";
 import { usePathname } from "next/navigation";
 import { useAuthActions } from "@/app/components/AuthActionsProvider";
 import { PrivateSessionBoundary } from "@/app/components/PrivateSessionBoundary";
@@ -72,7 +71,6 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-zinc-800">
-          <div className="mb-3"><LanguageSwitcher /></div>
           <Link 
             href="/perfil" aria-current={isActive('/perfil') ? "page" : undefined}
             className={`touch-target flex items-center gap-3 p-3 rounded-lg transition-colors mb-2 ${isActive('/perfil') ? 'bg-work-accent-soft text-work-accent font-medium' : 'hover:bg-work-soft hover:text-work-ink'}`}
@@ -98,7 +96,6 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
             <HardHat size={24} />
             <span className="text-work-navigation-ink">Obra Certa</span>
           </div>
-          <LanguageSwitcher />
         </header>
 
         {/* CONTEÚDO DINÂMICO (As páginas em si) 

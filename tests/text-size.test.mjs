@@ -16,11 +16,11 @@ async function fixture(t, saved, blocked = false) {
   const store = loadTs(new URL('../lib/text-size-store.ts', import.meta.url))
   const i18n = loadTs(new URL('../lib/i18n.ts', import.meta.url))
   let locale = 'pt-BR'
-  const { TextSizeControl } = loadTs(new URL('../app/components/TextSizeControl.tsx', import.meta.url), {
+  const { TextSizeControl, DocumentTextSize } = loadTs(new URL('../app/components/TextSizeControl.tsx', import.meta.url), {
     react: React, 'react/jsx-runtime': jsx, '@/lib/text-size-store': store,
     '@/app/hooks/useLocale': { useLocale: () => ({ t: key => i18n.translate(locale, key) }) },
   })
-  const tree = () => h('div', null, h('input', { defaultValue: 'Rascunho da obra' }), h(TextSizeControl), h(TextSizeControl))
+  const tree = () => h('div', null, h(DocumentTextSize), h('input', { defaultValue: 'Rascunho da obra' }), h(TextSizeControl), h(TextSizeControl))
   const { createRoot, hydrateRoot } = await import('react-dom/client')
   let root
   t.after(async () => {
@@ -30,6 +30,7 @@ async function fixture(t, saved, blocked = false) {
   })
   return {
     store,
+    hideControls: async () => { await act(() => root.render(h(DocumentTextSize))) },
     mount: async (hydrate = false) => {
       const node = document.getElementById('root')
       if (hydrate) {
@@ -92,4 +93,15 @@ test('tamanho: ignora valores inválidos e sincroniza remoção/alteração em o
     window.dispatchEvent(new window.StorageEvent('storage', { key: null }))
   })
   assert.equal(document.documentElement.dataset.textSize, 'standard')
+})
+
+
+test('tamanho continua aplicado e sincronizado em páginas sem controles', async t => {
+  const ui = await fixture(t, 'extra-large')
+  await ui.mount()
+  await ui.hideControls()
+  assert.equal(document.querySelector('summary'), null)
+  assert.equal(document.documentElement.dataset.textSize, 'extra-large')
+  await act(() => ui.store.setTextSize('large'))
+  assert.equal(document.documentElement.dataset.textSize, 'large')
 })

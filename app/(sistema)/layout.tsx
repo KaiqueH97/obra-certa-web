@@ -107,7 +107,7 @@ function SistemaShell({ children }: { children: React.ReactNode }) {
         </main>
 
         {/* 3. BOTTOM NAV MOBILE (Fixo no rodapé apenas em telas pequenas) */}
-        <nav lang={locale} aria-label={t("mainNavigation")} className="md:hidden sticky bottom-0 shrink-0 w-full bg-work-surface border-t border-zinc-200 grid grid-cols-3 min-[480px]:grid-cols-5 gap-2 items-stretch p-2 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50">
+        <nav lang={locale} aria-label={t("mainNavigation")} className="mobile-navigation md:hidden sticky bottom-0 shrink-0 w-full bg-work-surface border-t border-zinc-200 grid grid-cols-[repeat(5,minmax(48px,1fr))] gap-1 overflow-x-auto items-stretch p-2 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50">
           <Link href="/home" aria-current={isActive('/home') ? "page" : undefined} className={`touch-target flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center px-1 py-2 rounded-xl transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-work-info ${isActive('/home') ? 'bg-work-accent-soft text-work-accent underline decoration-2 underline-offset-4' : 'text-work-muted hover:text-work-ink'}`}>
             <LayoutDashboard size={24} />
             <span className="max-w-full break-words text-xs font-medium mt-1">{t("home")}</span>

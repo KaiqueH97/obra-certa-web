@@ -17,8 +17,10 @@ Na página inicial pública, o conteúdo principal pode encolher e os resultados
 da calculadora quebram linha, evitando rolagem horizontal com texto extragrande.
 
 No mobile, a tela usa rolagem de documento para evitar que cabeçalho e menu
-consumam toda a altura disponível. A navegação tem três colunas em larguras
-menores que 480 px e cinco a partir daí, com espaço entre alvos. O menu usa
+consumam toda a altura disponível. A navegação mantém cinco colunas em uma única fileira no mobile, com espaço
+entre alvos. Cada link mantém largura mínima de 48 px; a altura e o texto
+acompanham a preferência de fonte. Em larguras extremas, a barra permite rolagem
+horizontal própria para manter todos os destinos acessíveis. O menu usa
 posicionamento sticky no rodapé, permanecendo no fluxo. No desktop, a área de
 conteúdo mantém rolagem própria. O app não bloqueia zoom nem limita a escala do
 viewport.
@@ -55,3 +57,18 @@ viewport.
 A alteração estabelece dimensões e reflow nos pontos revisados. Não certifica
 reflow de todas as telas, tamanhos de texto ou dispositivos. Os testes de DOM
 verificam comportamento; geometria e zoom exigem navegador real.
+
+## Ajuste de 07/12/2026
+
+Restaurada a fileira única de Início, Projetos, Calcular, Equipe e Perfil,
+inclusive abaixo de 480 px. Os rótulos podem quebrar linha dentro do próprio
+atalho quando o texto aumenta, sem mover atalhos para uma segunda fileira.
+Conferir em 320/375/480 px, nos dois idiomas, nos três tamanhos de texto e com
+zoom. Verificar toque, foco e acesso aos cinco destinos.
+
+Validação do ajuste: lint da página e 10 testes de idioma/navegação aprovados.
+Em Chromium, 18 combinações de largura (320/375/480 px), idioma (PT/EN) e tamanho
+(padrão/grande/extragrande) mantiveram os cinco atalhos na mesma fileira, com
+mínimo de 48 × 48 px e sem rolagem horizontal. A medição usou o layout real
+renderizado com sessão simulada e CSS compilado pelo Tailwind; não representa
+login real, PWA instalado ou zoom do navegador.

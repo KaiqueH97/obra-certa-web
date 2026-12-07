@@ -118,3 +118,7 @@ html[data-text-size="extra-large"] { font-size: 140%; }
 }
 .settings-trigger { list-style: none; }
 .settings-trigger::-webkit-details-marker { display: none; }
+
+/* Os cinco atalhos permanecem na mesma fileira. A altura e o texto ainda
+   ampliam; a largura mínima de 48 px evita que 5 × 3rem exceda o mobile. */
+.work-theme .mobile-navigation > a { min-width: 48px; }

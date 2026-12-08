@@ -50,11 +50,11 @@ test('peças são opcionais somente quando os dois campos estão vazios', () => 
   assert.equal(result.value.precoTotalEstimado, 0)
 })
 
-test('preserva regras das dez superfícies e ignora dimensões de piso em outra superfície', () => {
+test('preserva regras das superfícies de área e ignora dimensões de piso em outra superfície', () => {
   for (const superficie of ['piso', 'contrapiso', 'laje', 'telhado', 'impermeabilizacao']) {
     assert.equal(calculateMaterial(input({ superficie })).value.quantidade, '13,20')
   }
-  for (const superficie of ['parede', 'reboco', 'revestimento', 'forro', 'pintura']) {
+  for (const superficie of ['parede', 'reboco', 'revestimento', 'forro']) {
     assert.equal(calculateMaterial(input({ superficie, comprimentoPiso: '0' })).value.quantidade, '12,00')
   }
   assert.equal(calculateMaterial(input({ superficie: '' })).ok, false)
@@ -103,3 +103,38 @@ test('cobertura grande ainda exige uma caixa, e custo por caixa mantém limite m
   assert.equal(calculateMaterial(input({ coberturaCaixa: '10000000000000' })).value.totalCaixas, 1)
   assert.equal(calculateMaterial(input({ coberturaCaixa: '2', unidadePreco: 'caixa', precoUnitario: '99.999.999,99' })).ok, false)
 })
+
+
+const paint = overrides => input({ superficie: 'pintura', material: 'Tinta Acrílica',
+  medidas: [{ altura: '5', largura: '10' }], rendimentoEmbalagem: '40', litrosEmbalagem: '3,6',
+  tipoRendimento: 'acabado', precoUnitario: '100', ...overrides })
+
+test('pintura acabada ignora demãos e calcula litros e embalagens inteiras', () => {
+  const result = calculateMaterial(paint({ demaos: '3' })).value
+  assert.equal(result.quantidade, '4,50')
+  assert.equal(result.totalEmbalagens, 2)
+  assert.equal(result.litrosCompra, '7,20')
+  assert.equal(result.precoTotalEstimado, 200)
+  const coats = calculateMaterial(paint({ tipoRendimento: 'demao', demaos: '3' })).value
+  assert.equal(coats.quantidade, '13,50')
+  assert.equal(coats.totalEmbalagens, 4)
+  assert.equal(coats.precoTotalEstimado, 400)
+})
+
+test('pintura respeita múltiplos exatos e preço vazio', () => {
+  const result = calculateMaterial(paint({ medidas: [{ altura: '4', largura: '10' }], precoUnitario: '' })).value
+  assert.equal(result.totalEmbalagens, 1)
+  assert.equal(result.quantidade, '3,60')
+  assert.equal(result.precoTotalEstimado, 0)
+})
+
+for (const patch of [{ rendimentoEmbalagem: '' }, { rendimentoEmbalagem: '-1' }, { rendimentoEmbalagem: '1abc' },
+  { litrosEmbalagem: '0' }, { litrosEmbalagem: 'Infinity' }, { tipoRendimento: 'outro' },
+  { tipoRendimento: 'demao', demaos: '0' }, { tipoRendimento: 'demao', demaos: '2.5' },
+  { tipoRendimento: 'demao', demaos: '' }, { tipoRendimento: 'demao', demaos: '101' },
+  { rendimentoEmbalagem: '0.' + '0'.repeat(200) + '1' }, { litrosEmbalagem: '9'.repeat(200) },
+  { precoUnitario: '99.999.999,99' }]) {
+  test(`pintura bloqueia configuração inválida: ${JSON.stringify(patch)}`, () => {
+    assert.equal(calculateMaterial(paint(patch)).ok, false)
+  })
+}

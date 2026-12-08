@@ -8,6 +8,8 @@ export type MaterialEstimate = {
   area: string;
   totalPecas?: number;
   totalCaixas?: number;
+  totalEmbalagens?: number;
+  litrosCompra?: string;
   areaCompra?: string;
   precoTotalEstimado: number;
 };
@@ -53,6 +55,10 @@ function purchaseCeil(value: number): number {
 
 export function calculateMaterial(input: {
   material: string;
+  rendimentoEmbalagem?: string;
+  litrosEmbalagem?: string;
+  tipoRendimento?: "acabado" | "demao";
+  demaos?: string;
   margemPerda?: string;
   coberturaCaixa?: string;
   unidadePreco?: "m2" | "caixa";
@@ -64,6 +70,32 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (input.superficie === "pintura") {
+    const coverage = parseMeasurement(input.rendimentoEmbalagem ?? "");
+    const volume = parseMeasurement(input.litrosEmbalagem ?? "");
+    if (coverage === null || volume === null) return { ok: false, error: "Informe o rendimento em m² e o volume em litros da mesma embalagem, maiores que zero." };
+    if (input.tipoRendimento !== "acabado" && input.tipoRendimento !== "demao") return { ok: false, error: "Selecione o tipo de rendimento da tinta." };
+    const coatsText = (input.demaos ?? "").trim();
+    const coats = input.tipoRendimento === "acabado" ? 1 : /^\d+$/.test(coatsText) ? Number(coatsText) : NaN;
+    if (!Number.isSafeInteger(coats) || coats < 1 || coats > 100) return { ok: false, error: "Informe um número inteiro de demãos entre 1 e 100." };
+    const packagesNeeded = (area.value / coverage) * coats;
+    const packages = purchaseCeil(packagesNeeded);
+    const liters = packagesNeeded * volume;
+    const purchaseLiters = packages * volume;
+    if (!Number.isSafeInteger(packages) || packages <= 0 || !Number.isFinite(liters) || liters < 0.01 ||
+        !Number.isFinite(purchaseLiters) || purchaseLiters > Number.MAX_SAFE_INTEGER / 100) {
+      return { ok: false, error: "Não foi possível estimar a tinta. Confira área, rendimento e volume da embalagem." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `Preço por embalagem: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, packages);
+    if (!cost.ok) return cost;
+    return { ok: true, value: {
+      area: area.value.toFixed(2).replace(".", ","), quantidade: liters.toFixed(2).replace(".", ","),
+      unidade: "L estimados", totalEmbalagens: packages,
+      litrosCompra: purchaseLiters.toFixed(2).replace(".", ","), precoTotalEstimado: cost.value,
+    } };
+  }
   let quantity = area.value;
   let unit = "m²";
   switch (input.superficie) {
@@ -73,7 +105,6 @@ export function calculateMaterial(input: {
       break;
     case "parede": case "reboco": case "revestimento": break;
     case "forro": unit = "m² de forro"; break;
-    case "pintura": unit = "m² (Consultar rendimento)"; break;
     default: return { ok: false, error: "Selecione uma superfície válida." };
   }
   const ceramic = isCeramicMaterial(input.superficie, input.material);

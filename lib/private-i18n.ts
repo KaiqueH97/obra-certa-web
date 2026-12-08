@@ -193,6 +193,25 @@ const english = {
   "Não foi possível estimar as caixas. Confira a cobertura.": "We could not estimate the number of boxes. Check the coverage.",
   "Informe a cobertura por caixa para calcular o preço por caixa.": "Enter box coverage to calculate the price per box.",
   "Preço por caixa": "Price per box",
+  "Tipo de rendimento": "Coverage type",
+  "Acabado (pintura completa)": "Finished (complete paint job)",
+  "Por demão": "Per coat",
+  "Copie o rendimento e o volume da mesma embalagem. Rendimento acabado já inclui as demãos; não multiplique novamente. Não inclua água de diluição no volume.": "Copy coverage and volume from the same container. Finished coverage already includes all coats; do not multiply again. Do not include thinning water in the volume.",
+  "Rendimento da embalagem (m²)": "Coverage per container (m²)",
+  "Volume da embalagem (L)": "Container volume (L)",
+  "Número de demãos": "Number of coats",
+  "Estimativa para um único tamanho de embalagem, sem margem adicional. O consumo varia conforme a superfície; use a ficha técnica do produto. Preparação e outros produtos são calculados separadamente.": "Estimate for one container size, with no additional allowance. Consumption varies with the surface; use the product technical sheet. Preparation and other products are calculated separately.",
+  "Preço por embalagem (Opcional)": "Price per container (optional)",
+  "O custo considera embalagens inteiras, pelo preço da embalagem informada.": "Cost is based on whole containers at the entered price per container.",
+  "Área a pintar: {area} m²": "Area to paint: {area} m²",
+  "Compra: {count} embalagens": "Purchase: {count} containers",
+  "Volume comprado: {volume} L": "Purchased volume: {volume} L",
+  "L estimados": "estimated L",
+  "Informe o rendimento em m² e o volume em litros da mesma embalagem, maiores que zero.": "Enter coverage in m² and volume in litres for the same container, both greater than zero.",
+  "Selecione o tipo de rendimento da tinta.": "Select the paint coverage type.",
+  "Informe um número inteiro de demãos entre 1 e 100.": "Enter a whole number of coats between 1 and 100.",
+  "Não foi possível estimar a tinta. Confira área, rendimento e volume da embalagem.": "We could not estimate the paint. Check area, coverage and container volume.",
+  "Preço por embalagem": "Price per container",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",
@@ -380,7 +399,7 @@ export function privateMessage(locale: Locale, message: string): { text: string;
     if (waste) return { text: `m² (${waste[1]}% waste allowance)`, lang: "en" };
     const area = /^Área (\d+): informe altura e largura maiores que zero, como 3,50 ou 3\.50, sem unidades ou separador de milhar\.$/.exec(message);
     if (area) return { text: `Area ${area[1]}: enter height and width greater than zero, such as 3.50 or 3,50, without units or thousands separators.`, lang: "en" };
-    const prefixed = /^(Preço por m²|Preço por caixa|Preço do material|Lançamento): (.+)$/.exec(message);
+    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço do material|Lançamento): (.+)$/.exec(message);
     if (prefixed) {
       const detail = privateMessage(locale, prefixed[2]);
       if (detail.lang === "en") return { text: `${privateText(locale, prefixed[1] as PrivateMessageKey)}: ${detail.text}`, lang: "en" };

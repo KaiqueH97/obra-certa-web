@@ -51,10 +51,10 @@ test('peças são opcionais somente quando os dois campos estão vazios', () => 
 })
 
 test('preserva regras das superfícies de área e ignora dimensões de piso em outra superfície', () => {
-  for (const superficie of ['piso', 'contrapiso', 'laje', 'telhado', 'impermeabilizacao']) {
+  for (const superficie of ['piso', 'laje', 'telhado', 'impermeabilizacao']) {
     assert.equal(calculateMaterial(input({ superficie })).value.quantidade, '13,20')
   }
-  for (const superficie of ['parede', 'reboco', 'revestimento', 'forro']) {
+  for (const superficie of ['parede', 'revestimento', 'forro']) {
     assert.equal(calculateMaterial(input({ superficie, comprimentoPiso: '0' })).value.quantidade, '12,00')
   }
   assert.equal(calculateMaterial(input({ superficie: '' })).ok, false)
@@ -138,3 +138,48 @@ for (const patch of [{ rendimentoEmbalagem: '' }, { rendimentoEmbalagem: '-1' },
     assert.equal(calculateMaterial(paint(patch)).ok, false)
   })
 }
+
+
+const layerInput = overrides => input({ superficie: 'contrapiso', material: 'Concreto Usinado',
+  medidas: [{ altura: '4', largura: '5' }], espessuraCm: '5', perdaCamada: '0', precoUnitario: '100', ...overrides })
+
+test('camada calcula volume por espessura e custo por m³ sem assumir traço', () => {
+  const result = calculateMaterial(layerInput({})).value
+  assert.equal(result.quantidade, '1,000')
+  assert.equal(result.unidade, 'm³ estimados')
+  assert.equal(result.precoTotalEstimado, 100)
+  assert.equal(result.totalSacos, undefined)
+  assert.equal(calculateMaterial(layerInput({ perdaCamada: '12,5' })).value.quantidade, '1,125')
+  assert.equal(calculateMaterial(layerInput({ superficie: 'reboco', material: 'Tradicional (Cimento e Areia)', espessuraCm: '1,5' })).value.quantidade, '0,300')
+})
+
+for (const [superficie, material] of [['contrapiso', 'Argamassa niveladora'], ['contrapiso', 'Argamassa Autonivelante'], ['reboco', 'Monocapa'], ['reboco', 'Gesso']]) {
+  test(`sacos por consumo específico: ${superficie}/${material}`, () => {
+    const params = layerInput({ superficie, material, espessuraCm: '1,5', consumoCamada: '17', pesoSaco: '20', precoUnitario: '30' })
+    const result = calculateMaterial(params).value
+    assert.equal(result.quantidade, '510,00')
+    assert.equal(result.volumeCamada, '0,300')
+    assert.equal(result.totalSacos, 26)
+    assert.equal(result.pesoCompra, '520,00')
+    assert.equal(result.precoTotalEstimado, 780)
+    assert.equal(calculateMaterial({ ...params, perdaCamada: '10' }).value.totalSacos, 29)
+    assert.equal(calculateMaterial({ ...params, consumoCamada: '20' }).value.totalSacos, 30)
+  })
+}
+
+for (const patch of [{ espessuraCm: '' }, { espessuraCm: '0' }, { espessuraCm: '-1' },
+  { espessuraCm: '1mm' }, { espessuraCm: '9'.repeat(200) }, { espessuraCm: '0.00001' },
+  { perdaCamada: '101' }, { perdaCamada: '-1' }, { perdaCamada: '' },
+  { material: 'Gesso', superficie: 'reboco', consumoCamada: '', pesoSaco: '20' },
+  { material: 'Argamassa niveladora', consumoCamada: '17', pesoSaco: '0' },
+  { material: 'Argamassa niveladora', consumoCamada: '9'.repeat(200), pesoSaco: '20' }]) {
+  test(`camada rejeita entradas inválidas: ${JSON.stringify(patch)}`, () => {
+    assert.equal(calculateMaterial(layerInput(patch)).ok, false)
+  })
+}
+
+test('camada preserva precisão de milésimos e permite custo vazio', () => {
+  const result = calculateMaterial(layerInput({ medidas: [{ altura: '1', largura: '1' }], espessuraCm: '0,1', precoUnitario: '' })).value
+  assert.equal(result.quantidade, '0,001')
+  assert.equal(result.precoTotalEstimado, 0)
+})

@@ -7,6 +7,9 @@ export type MaterialEstimate = {
   unidade: string;
   area: string;
   totalPecas?: number;
+  totalSacos?: number;
+  pesoCompra?: string;
+  volumeCamada?: string;
   totalCaixas?: number;
   totalEmbalagens?: number;
   litrosCompra?: string;
@@ -46,6 +49,11 @@ export function isCeramicMaterial(superficie: string, material: string): boolean
     (superficie === "revestimento" && material === "Cerâmica/Azulejo");
 }
 
+export function isBaggedMortar(superficie: string, material: string): boolean {
+  return (superficie === "contrapiso" && ["Argamassa niveladora", "Argamassa Autonivelante"].includes(material)) ||
+    (superficie === "reboco" && ["Monocapa", "Gesso"].includes(material));
+}
+
 // Remove apenas ruído binário perto de inteiros antes de arredondar para compra.
 function purchaseCeil(value: number): number {
   const nearest = Math.round(value);
@@ -55,6 +63,10 @@ function purchaseCeil(value: number): number {
 
 export function calculateMaterial(input: {
   material: string;
+  espessuraCm?: string;
+  perdaCamada?: string;
+  consumoCamada?: string;
+  pesoSaco?: string;
   rendimentoEmbalagem?: string;
   litrosEmbalagem?: string;
   tipoRendimento?: "acabado" | "demao";
@@ -70,6 +82,43 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (input.superficie === "contrapiso" || input.superficie === "reboco") {
+    const thickness = parseMeasurement(input.espessuraCm ?? "");
+    if (thickness === null) return { ok: false, error: "Informe uma espessura maior que zero, em centímetros." };
+    const lossText = (input.perdaCamada ?? "0").trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    const volume = area.value * (thickness / 100) * (1 + loss / 100);
+    if (!Number.isFinite(volume) || volume < 0.001 || volume > Number.MAX_SAFE_INTEGER / 1000) {
+      return { ok: false, error: "Não foi possível estimar a camada. Confira as medidas e a espessura." };
+    }
+    const bagged = isBaggedMortar(input.superficie, input.material);
+    let quantity = volume;
+    let bags: number | undefined;
+    let purchaseWeight: number | undefined;
+    if (bagged) {
+      const consumption = parseMeasurement(input.consumoCamada ?? "");
+      const bagWeight = parseMeasurement(input.pesoSaco ?? "");
+      if (consumption === null || bagWeight === null) return { ok: false, error: "Informe consumo em kg/m²/cm e peso do saco em kg, maiores que zero." };
+      quantity = area.value * thickness * consumption * (1 + loss / 100);
+      bags = purchaseCeil(quantity / bagWeight);
+      purchaseWeight = bags * bagWeight;
+      if (!Number.isFinite(quantity) || quantity < 0.01 || !Number.isSafeInteger(bags) || bags <= 0 ||
+          !Number.isFinite(purchaseWeight) || purchaseWeight > Number.MAX_SAFE_INTEGER / 100) {
+        return { ok: false, error: "Não foi possível estimar os sacos. Confira consumo e embalagem." };
+      }
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `${bagged ? "Preço por saco" : "Preço por m³"}: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, bags ?? volume);
+    if (!cost.ok) return cost;
+    return { ok: true, value: {
+      area: area.value.toFixed(2).replace(".", ","), quantidade: quantity.toFixed(bagged ? 2 : 3).replace(".", ","),
+      unidade: bagged ? "kg estimados" : "m³ estimados", totalSacos: bags,
+      pesoCompra: purchaseWeight?.toFixed(2).replace(".", ","),
+      volumeCamada: volume.toFixed(3).replace(".", ","), precoTotalEstimado: cost.value,
+    } };
+  }
   if (input.superficie === "pintura") {
     const coverage = parseMeasurement(input.rendimentoEmbalagem ?? "");
     const volume = parseMeasurement(input.litrosEmbalagem ?? "");
@@ -99,11 +148,11 @@ export function calculateMaterial(input: {
   let quantity = area.value;
   let unit = "m²";
   switch (input.superficie) {
-    case "piso": case "contrapiso": case "laje": case "telhado": case "impermeabilizacao":
+    case "piso": case "laje": case "telhado": case "impermeabilizacao":
       quantity *= 1.10;
       unit = "m² (já c/ 10% de quebra)";
       break;
-    case "parede": case "reboco": case "revestimento": break;
+    case "parede": case "revestimento": break;
     case "forro": unit = "m² de forro"; break;
     default: return { ok: false, error: "Selecione uma superfície válida." };
   }

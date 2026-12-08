@@ -212,6 +212,27 @@ const english = {
   "Informe um número inteiro de demãos entre 1 e 100.": "Enter a whole number of coats between 1 and 100.",
   "Não foi possível estimar a tinta. Confira área, rendimento e volume da embalagem.": "We could not estimate the paint. Check area, coverage and container volume.",
   "Preço por embalagem": "Price per container",
+  "Espessura da camada (cm)": "Layer thickness (cm)",
+  "Use a mesma espessura em todas as áreas deste cálculo. Para espessuras diferentes, faça cálculos separados. Respeite os limites de aplicação do produto; 1 cm equivale a 10 mm.": "Use the same thickness for all areas in this calculation. Calculate different thicknesses separately. Follow the product application limits; 1 cm equals 10 mm.",
+  "Consumo do produto (kg/m²/cm)": "Product consumption (kg/m²/cm)",
+  "Use o consumo por centímetro de espessura da ficha técnica. Se estiver em kg/m²/mm, multiplique o valor por 10. Não use consumo por demão neste campo.": "Use consumption per centimetre of thickness from the technical sheet. If it is in kg/m²/mm, multiply by 10. Do not use consumption per coat in this field.",
+  "Peso do saco (kg)": "Bag weight (kg)",
+  "Resultado em volume da camada, não em sacos de cimento. O traço e os insumos da mistura não são calculados. Informe preço por m³ da mistura completa, se disponível.": "The result is layer volume, not bags of cement. Mix proportions and ingredients are not calculated. Enter the price per m³ of the complete mix, if available.",
+  "Preço por saco (Opcional)": "Price per bag (optional)",
+  "Preço por m³ (Opcional)": "Price per m³ (optional)",
+  "O custo considera sacos inteiros ou o volume com perda, conforme o material selecionado.": "Cost uses whole bags or volume including waste, depending on the selected material.",
+  "Área da camada: {area} m²": "Layer area: {area} m²",
+  "Volume com perda: {volume} m³": "Volume including waste: {volume} m³",
+  "Compra: {count} sacos": "Purchase: {count} bags",
+  "Peso comprado: {weight} kg": "Purchased weight: {weight} kg",
+  "kg estimados": "estimated kg",
+  "m³ estimados": "estimated m³",
+  "Informe uma espessura maior que zero, em centímetros.": "Enter a thickness greater than zero, in centimetres.",
+  "Não foi possível estimar a camada. Confira as medidas e a espessura.": "We could not estimate the layer. Check dimensions and thickness.",
+  "Informe consumo em kg/m²/cm e peso do saco em kg, maiores que zero.": "Enter consumption in kg/m²/cm and bag weight in kg, both greater than zero.",
+  "Não foi possível estimar os sacos. Confira consumo e embalagem.": "We could not estimate the bags. Check consumption and packaging.",
+  "Preço por saco": "Price per bag",
+  "Preço por m³": "Price per m³",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",
@@ -399,7 +420,7 @@ export function privateMessage(locale: Locale, message: string): { text: string;
     if (waste) return { text: `m² (${waste[1]}% waste allowance)`, lang: "en" };
     const area = /^Área (\d+): informe altura e largura maiores que zero, como 3,50 ou 3\.50, sem unidades ou separador de milhar\.$/.exec(message);
     if (area) return { text: `Area ${area[1]}: enter height and width greater than zero, such as 3.50 or 3,50, without units or thousands separators.`, lang: "en" };
-    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço do material|Lançamento): (.+)$/.exec(message);
+    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço do material|Lançamento): (.+)$/.exec(message);
     if (prefixed) {
       const detail = privateMessage(locale, prefixed[2]);
       if (detail.lang === "en") return { text: `${privateText(locale, prefixed[1] as PrivateMessageKey)}: ${detail.text}`, lang: "en" };

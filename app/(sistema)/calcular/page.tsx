@@ -12,7 +12,7 @@ import { ProjectPicker, type ProjectOption } from "@/app/components/ProjectPicke
 import toast from "react-hot-toast";
 import { MutationGuard } from "@/app/components/MutationGuard";
 import { useConfirmedMutation } from "@/app/hooks/useConfirmedMutation";
-import { calculateMaterial, isCeramicMaterial, type MaterialEstimate } from "@/lib/material-calculation";
+import { calculateMaterial, isCeramicMaterial, isBaggedMortar, type MaterialEstimate } from "@/lib/material-calculation";
 import { Calculator, Plus, X, Building2, Save, Ruler, CheckCircle2, DollarSign } from "lucide-react";
 
 const OPCOES_MATERIAIS: Record<string, { nome: string; tipos: string[] }> = {
@@ -61,7 +61,7 @@ const OPCOES_MATERIAIS: Record<string, { nome: string; tipos: string[] }> = {
 export default function Calculadora() {
   const { locale, p, message } = usePrivateLocale();
   const notice = (text: string) => locale === "pt-BR" ? text : <span lang={message(text).lang}>{message(text).text}</span>;
-  const displayDecimal = (value: string) => formatNumber(locale, Number(value.replace(",", ".")), 2);
+  const displayDecimal = (value: string, decimals = 2) => formatNumber(locale, Number(value.replace(",", ".")), decimals);
   const { run, isBusy: salvando, requiresReload } = useConfirmedMutation();
   const [superficie, setSuperficie] = useState("");
   const [material, setMaterial] = useState("");
@@ -76,9 +76,16 @@ export default function Calculadora() {
   const [litrosEmbalagem, setLitrosEmbalagem] = useState("");
   const [tipoRendimento, setTipoRendimento] = useState<"acabado" | "demao">("acabado");
   const [demaos, setDemaos] = useState("");
+  const [espessuraCm, setEspessuraCm] = useState("");
+  const [perdaCamada, setPerdaCamada] = useState("0");
+  const [consumoCamada, setConsumoCamada] = useState("");
+  const [pesoSaco, setPesoSaco] = useState("");
+  const layer = superficie === "contrapiso" || superficie === "reboco";
+  const bagged = isBaggedMortar(superficie, material);
   const painting = superficie === "pintura";
   const ceramic = isCeramicMaterial(superficie, material);
   const resetPurchase = () => {
+    setEspessuraCm(""); setPerdaCamada("0"); setConsumoCamada(""); setPesoSaco("");
     setRendimentoEmbalagem(""); setLitrosEmbalagem(""); setTipoRendimento("acabado"); setDemaos("");
     setComprimentoPiso(""); setLarguraPiso(""); setMargemPerda("10");
     setCoberturaCaixa(""); setUnidadePreco("m2"); setPrecoUnitario("");
@@ -111,7 +118,7 @@ export default function Calculadora() {
       toast.error(notice("Selecione uma superfície e um material válidos."));
       return;
     }
-    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos });
+    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos, espessuraCm, perdaCamada, consumoCamada, pesoSaco });
     if (!calculo.ok) return toast.error(notice(calculo.error));
     setResultado({ ...calculo.value, materialNome: material });
 
@@ -123,7 +130,8 @@ export default function Calculadora() {
     const infoPecas = resultado.totalPecas ? ` (~${resultado.totalPecas} peças)` : "";
     const infoCaixas = resultado.totalCaixas === undefined ? "" : ` (${resultado.totalCaixas} caixas; compra: ${resultado.areaCompra} m²)`;
     const infoTinta = resultado.totalEmbalagens === undefined ? "" : ` (${resultado.totalEmbalagens} embalagens de ${litrosEmbalagem.replace(".", ",")} L; compra: ${resultado.litrosCompra} L; área: ${resultado.area} m²; rendimento: ${rendimentoEmbalagem.replace(".", ",")} m²/embalagem ${tipoRendimento === "acabado" ? "acabado" : `por demão; ${demaos} demãos`})`;
-    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}`;
+    const infoCamada = resultado.volumeCamada === undefined ? "" : ` (área: ${resultado.area} m²; espessura: ${espessuraCm.replace(".", ",")} cm; perda: ${perdaCamada.replace(".", ",") }%; volume com perda: ${resultado.volumeCamada} m³${resultado.totalSacos === undefined ? "" : `; ${resultado.totalSacos} sacos de ${pesoSaco.replace(".", ",")} kg; compra: ${resultado.pesoCompra} kg; consumo: ${consumoCamada.replace(".", ",")} kg/m²/cm`})`;
+    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}${infoCamada}`;
 
     const payload = {
       projeto_id: projetoSelecionado.id, nome: resultado.materialNome,
@@ -211,6 +219,26 @@ export default function Calculadora() {
               </div>
             </div>
 
+            {layer && material && (
+              <div className="space-y-3">
+                <label htmlFor="espessura-camada" className="block font-bold text-work-ink">{p("Espessura da camada (cm)")}</label>
+                <input id="espessura-camada" type="text" inputMode="decimal" value={espessuraCm} onChange={e => setEspessuraCm(e.target.value)}
+                  aria-describedby="ajuda-camada" className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                <p id="ajuda-camada" className="text-sm text-work-muted">{p("Use a mesma espessura em todas as áreas deste cálculo. Para espessuras diferentes, faça cálculos separados. Respeite os limites de aplicação do produto; 1 cm equivale a 10 mm.")}</p>
+                <label htmlFor="perda-camada" className="block font-bold text-work-ink">{p("Margem de perda (%)")}</label>
+                <input id="perda-camada" type="text" inputMode="decimal" value={perdaCamada} onChange={e => setPerdaCamada(e.target.value)}
+                  className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                {bagged ? <>
+                  <label htmlFor="consumo-camada" className="block font-bold text-work-ink">{p("Consumo do produto (kg/m²/cm)")}</label>
+                  <input id="consumo-camada" type="text" inputMode="decimal" value={consumoCamada} onChange={e => setConsumoCamada(e.target.value)}
+                    aria-describedby="ajuda-consumo" className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                  <p id="ajuda-consumo" className="text-sm text-work-muted">{p("Use o consumo por centímetro de espessura da ficha técnica. Se estiver em kg/m²/mm, multiplique o valor por 10. Não use consumo por demão neste campo.")}</p>
+                  <label htmlFor="peso-saco" className="block font-bold text-work-ink">{p("Peso do saco (kg)")}</label>
+                  <input id="peso-saco" type="text" inputMode="decimal" value={pesoSaco} onChange={e => setPesoSaco(e.target.value)}
+                    className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                </> : <p className="text-sm text-work-muted">{p("Resultado em volume da camada, não em sacos de cimento. O traço e os insumos da mistura não são calculados. Informe preço por m³ da mistura completa, se disponível.")}</p>}
+              </div>
+            )}
             {painting && material && (
               <div className="space-y-3">
                 <label htmlFor="tipo-rendimento" className="block font-bold text-work-ink">{p("Tipo de rendimento")}</label>
@@ -247,7 +275,7 @@ export default function Calculadora() {
                   className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
                 <p id="ajuda-caixa" className="text-sm text-work-muted">{p("Use a cobertura da embalagem. A compra será arredondada para caixas inteiras; sem cobertura, o resultado é apenas uma estimativa por área.")}</p>
               </div>
-            ) : material && !painting && (
+            ) : material && !painting && !layer && (
               <p className="text-sm text-work-muted">{p("Para este material, o cálculo estima somente a área. Consulte o consumo e a embalagem do fabricante para planejar a compra.")}</p>
             )}
 
@@ -368,7 +396,7 @@ export default function Calculadora() {
                  </select>
                </div>}
                <label htmlFor="preco-metro" className="block text-work-positive text-sm font-bold mb-2 items-center gap-1">
-                 <DollarSign size={16} /> {p(painting ? "Preço por embalagem (Opcional)" : ceramic && unidadePreco === "caixa" ? "Preço por caixa (Opcional)" : "Preço por m² (Opcional)")}
+                 <DollarSign size={16} /> {p(layer ? (bagged ? "Preço por saco (Opcional)" : "Preço por m³ (Opcional)") : painting ? "Preço por embalagem (Opcional)" : ceramic && unidadePreco === "caixa" ? "Preço por caixa (Opcional)" : "Preço por m² (Opcional)")}
                </label>
                <div className="flex items-center bg-work-surface border border-emerald-300 rounded-lg px-3 focus-within:ring-2 focus-within:ring-work-positive transition-all shadow-sm">
                  <span className="text-work-positive font-bold text-sm">R$</span>
@@ -382,7 +410,7 @@ export default function Calculadora() {
                    placeholder={p("0,00")}
                  />
                </div>
-               <p className="text-xs text-work-positive mt-2 font-medium">{p(painting ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : ceramic ? "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço." : "O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
+               <p className="text-xs text-work-positive mt-2 font-medium">{p(layer ? "O custo considera sacos inteiros ou o volume com perda, conforme o material selecionado." : painting ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : ceramic ? "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço." : "O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
             </div>
 
             <button
@@ -418,15 +446,24 @@ export default function Calculadora() {
                     {message(OPCOES_MATERIAIS[superficie].nome).text} • {message(resultado.materialNome).text}
                   </p>
                   <div className="flex items-baseline gap-2 text-work-positive">
-                    <span className="text-5xl font-black tracking-tight">{displayDecimal(resultado.quantidade)}</span>
+                    <span className="text-5xl font-black tracking-tight">{displayDecimal(resultado.quantidade, layer && !bagged ? 3 : 2)}</span>
                     <span className="text-xl font-bold">{message(resultado.unidade).text}</span>
                   </div>
                   
                   <p className="text-sm text-work-positive mt-3 font-medium flex items-center gap-1">
-                    <Ruler size={14} /> {p(painting ? "Área a pintar: {area} m²" : "Área total s/ quebra: {area} m²", { area: displayDecimal(resultado.area) })}
+                    <Ruler size={14} /> {p(layer ? "Área da camada: {area} m²" : painting ? "Área a pintar: {area} m²" : "Área total s/ quebra: {area} m²", { area: displayDecimal(resultado.area) })}
                   </p>
                 </div>
 
+                {resultado.volumeCamada !== undefined && (
+                  <div className="p-4 bg-work-positive-soft text-work-positive space-y-2">
+                    <p>{p("Volume com perda: {volume} m³", { volume: displayDecimal(resultado.volumeCamada, 3) })}</p>
+                    {resultado.totalSacos !== undefined && resultado.pesoCompra && <>
+                      <p className="font-bold">{p("Compra: {count} sacos", { count: formatNumber(locale, resultado.totalSacos, 0) })}</p>
+                      <p>{p("Peso comprado: {weight} kg", { weight: displayDecimal(resultado.pesoCompra) })}</p>
+                    </>}
+                  </div>
+                )}
                 {resultado.totalEmbalagens !== undefined && resultado.litrosCompra && (
                   <div className="p-4 bg-work-positive-soft text-work-positive space-y-2">
                     <p className="font-bold">{p("Compra: {count} embalagens", { count: formatNumber(locale, resultado.totalEmbalagens, 0) })}</p>

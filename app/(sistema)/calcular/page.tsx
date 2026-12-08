@@ -12,7 +12,7 @@ import { ProjectPicker, type ProjectOption } from "@/app/components/ProjectPicke
 import toast from "react-hot-toast";
 import { MutationGuard } from "@/app/components/MutationGuard";
 import { useConfirmedMutation } from "@/app/hooks/useConfirmedMutation";
-import { calculateMaterial, type MaterialEstimate } from "@/lib/material-calculation";
+import { calculateMaterial, isCeramicMaterial, type MaterialEstimate } from "@/lib/material-calculation";
 import { Calculator, Plus, X, Building2, Save, Ruler, CheckCircle2, DollarSign } from "lucide-react";
 
 const OPCOES_MATERIAIS: Record<string, { nome: string; tipos: string[] }> = {
@@ -68,7 +68,15 @@ export default function Calculadora() {
   const [medidas, setMedidas] = useState([{ id: 1, altura: "", largura: "" }]);  
   const [comprimentoPiso, setComprimentoPiso] = useState("");
   const [larguraPiso, setLarguraPiso] = useState("");
-  const [precoUnitario, setPrecoUnitario] = useState(""); // NOVO ESTADO: Preço do material
+  const [margemPerda, setMargemPerda] = useState("10");
+  const [coberturaCaixa, setCoberturaCaixa] = useState("");
+  const [unidadePreco, setUnidadePreco] = useState<"m2" | "caixa">("m2");
+  const [precoUnitario, setPrecoUnitario] = useState("");
+  const ceramic = isCeramicMaterial(superficie, material);
+  const resetPurchase = () => {
+    setComprimentoPiso(""); setLarguraPiso(""); setMargemPerda("10");
+    setCoberturaCaixa(""); setUnidadePreco("m2"); setPrecoUnitario("");
+  };
   
   const [resultado, setResultado] = useState<(MaterialEstimate & { materialNome: string }) | null>(null);
   const proximaMedidaId = useRef(2);
@@ -97,7 +105,7 @@ export default function Calculadora() {
       toast.error(notice("Selecione uma superfície e um material válidos."));
       return;
     }
-    const calculo = calculateMaterial({ superficie, medidas, comprimentoPiso, larguraPiso, precoUnitario });
+    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, unidadePreco });
     if (!calculo.ok) return toast.error(notice(calculo.error));
     setResultado({ ...calculo.value, materialNome: material });
 
@@ -107,7 +115,8 @@ export default function Calculadora() {
   const salvarNoProjeto = async () => {
     if (!projetoSelecionado || !resultado) return;
     const infoPecas = resultado.totalPecas ? ` (~${resultado.totalPecas} peças)` : "";
-    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}`;
+    const infoCaixas = resultado.totalCaixas === undefined ? "" : ` (${resultado.totalCaixas} caixas; compra: ${resultado.areaCompra} m²)`;
+    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}`;
 
     const payload = {
       projeto_id: projetoSelecionado.id, nome: resultado.materialNome,
@@ -126,9 +135,7 @@ export default function Calculadora() {
         setSuperficie("");
         setMaterial("");
         setMedidas([{ id: proximaMedidaId.current++, altura: "", largura: "" }]);
-        setComprimentoPiso("");
-        setLarguraPiso("");
-        setPrecoUnitario("");
+        resetPurchase();
       },
     });
   };
@@ -165,6 +172,7 @@ export default function Calculadora() {
                   value={superficie}
                   onChange={(e) => {
                     setSuperficie(e.target.value);
+                    resetPurchase();
                     setMaterial(""); 
                   }}
                   required
@@ -182,7 +190,7 @@ export default function Calculadora() {
                   id="material"
                   className="w-full p-4 md:p-3 border border-zinc-300 rounded-xl text-work-ink bg-work-surface focus:ring-2 focus:ring-work-accent outline-none disabled:bg-work-soft disabled:text-work-muted transition-all"
                   value={material}
-                  onChange={(e) => setMaterial(e.target.value)}
+                  onChange={(e) => { setMaterial(e.target.value); resetPurchase(); }}
                   required
                   disabled={!superficie}
                 >
@@ -196,8 +204,25 @@ export default function Calculadora() {
               </div>
             </div>
 
+            {ceramic ? (
+              <div className="space-y-3">
+                <label htmlFor="margem-perda" className="block font-bold text-work-ink">{p("Margem de perda (%)")}</label>
+                <input id="margem-perda" type="text" inputMode="decimal" value={margemPerda}
+                  onChange={e => setMargemPerda(e.target.value)} aria-describedby="ajuda-perda"
+                  className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                <p id="ajuda-perda" className="text-sm text-work-muted">{p("10% é uma sugestão inicial. Ajuste conforme recortes e paginação. Argamassa e rejunte não estão incluídos.")}</p>
+                <label htmlFor="cobertura-caixa" className="block font-bold text-work-ink">{p("Cobertura por caixa (m², opcional)")}</label>
+                <input id="cobertura-caixa" type="text" inputMode="decimal" value={coberturaCaixa}
+                  onChange={e => setCoberturaCaixa(e.target.value)} aria-describedby="ajuda-caixa"
+                  className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                <p id="ajuda-caixa" className="text-sm text-work-muted">{p("Use a cobertura da embalagem. A compra será arredondada para caixas inteiras; sem cobertura, o resultado é apenas uma estimativa por área.")}</p>
+              </div>
+            ) : material && (
+              <p className="text-sm text-work-muted">{p("Para este material, o cálculo estima somente a área. Consulte o consumo e a embalagem do fabricante para planejar a compra.")}</p>
+            )}
+
             {/* Opcional: Tamanho do Piso */}
-            {superficie === "piso" && (
+            {ceramic && (
               <div className="bg-work-accent-soft p-4 md:p-5 rounded-xl border border-orange-200 animate-in fade-in">
                 <p className="text-work-accent font-bold text-sm mb-3 flex items-center gap-2">
                   <Ruler size={16} /> {p("Dimensões da Peça (Opcional)")}
@@ -304,8 +329,16 @@ export default function Calculadora() {
 
             {/* NOVO CAMPO: Valor por m2/Unidade */}
             <div className="bg-work-positive-soft p-4 md:p-5 rounded-xl border border-emerald-200 mt-2">
+               {ceramic && <div className="mb-3">
+                 <label htmlFor="unidade-preco" className="block font-bold mb-2">{p("Unidade do preço")}</label>
+                 <select id="unidade-preco" value={unidadePreco}
+                   onChange={e => { setUnidadePreco(e.target.value as "m2" | "caixa"); setPrecoUnitario(""); }}
+                   className="w-full p-3 rounded-lg bg-work-surface text-work-ink border border-emerald-300">
+                   <option value="m2">{p("Por m²")}</option><option value="caixa">{p("Por caixa")}</option>
+                 </select>
+               </div>}
                <label htmlFor="preco-metro" className="block text-work-positive text-sm font-bold mb-2 items-center gap-1">
-                 <DollarSign size={16} /> {p("Preço por m² (Opcional)")}
+                 <DollarSign size={16} /> {p(ceramic && unidadePreco === "caixa" ? "Preço por caixa (Opcional)" : "Preço por m² (Opcional)")}
                </label>
                <div className="flex items-center bg-work-surface border border-emerald-300 rounded-lg px-3 focus-within:ring-2 focus-within:ring-work-positive transition-all shadow-sm">
                  <span className="text-work-positive font-bold text-sm">R$</span>
@@ -319,7 +352,7 @@ export default function Calculadora() {
                    placeholder={p("0,00")}
                  />
                </div>
-               <p className="text-xs text-work-positive mt-2 font-medium">{p("O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
+               <p className="text-xs text-work-positive mt-2 font-medium">{p(ceramic ? "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço." : "O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
             </div>
 
             <button
@@ -364,6 +397,13 @@ export default function Calculadora() {
                   </p>
                 </div>
 
+                {resultado.totalCaixas !== undefined && resultado.areaCompra && (
+                  <div className="p-4 bg-work-positive-soft text-work-positive space-y-2">
+                    <p className="font-bold">{p("Compra: {count} caixas", { count: formatNumber(locale, resultado.totalCaixas, 0) })}</p>
+                    <p>{p("Área comprada: {area} m²", { area: displayDecimal(resultado.areaCompra) })}</p>
+                    {resultado.totalPecas !== undefined && <p className="text-sm">{p("As peças abaixo estimam a necessidade da área com perdas, não o conteúdo das caixas.")}</p>}
+                  </div>
+                )}
                 {resultado.totalPecas !== undefined && (
                   <div className="bg-work-positive-soft p-4 border-b border-emerald-100">
                     <p className="text-work-positive font-bold text-sm mb-1">{p("Estimativa de Peças:")}</p>

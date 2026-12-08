@@ -4,7 +4,7 @@ import { loadTs } from './helpers/load-ts.mjs'
 
 const money = loadTs(new URL('../lib/money.ts', import.meta.url))
 const { parseMeasurement, calculateArea, calculateMaterial } = loadTs(new URL('../lib/material-calculation.ts', import.meta.url), { './money': money })
-const input = overrides => ({ superficie: 'piso', medidas: [{ altura: '3', largura: '4' }], comprimentoPiso: '', larguraPiso: '', precoUnitario: '', ...overrides })
+const input = overrides => ({ material: 'Porcelanato', superficie: 'piso', medidas: [{ altura: '3', largura: '4' }], comprimentoPiso: '', larguraPiso: '', precoUnitario: '', ...overrides })
 
 test('medidas aceitam decimais completos com vírgula, ponto e espaços externos', () => {
   for (const text of ['3,50', '3.50', ' 3,50 ']) assert.equal(parseMeasurement(text), 3.5)
@@ -64,4 +64,42 @@ test('validação financeira anterior permanece ativa', () => {
   assert.equal(calculateMaterial(input({ precoUnitario: '10abc' })).ok, false)
   assert.equal(calculateMaterial(input({ precoUnitario: '99.999.999,99' })).ok, false)
   assert.equal(calculateMaterial(input({ precoUnitario: '0,29', superficie: 'parede', medidas: [{ altura: '3,5', largura: '1' }] })).value.precoTotalEstimado, 1.02)
+})
+
+for (const [superficie, material] of [['piso', 'Cerâmica'], ['piso', 'Porcelanato'], ['revestimento', 'Cerâmica/Azulejo']]) {
+  test(`compra por caixas e custo por unidade: ${superficie}/${material}`, () => {
+    const params = input({ superficie, material, margemPerda: '10', coberturaCaixa: '2', precoUnitario: '10' })
+    const areaPrice = calculateMaterial(params).value
+    assert.equal(areaPrice.totalCaixas, 7)
+    assert.equal(areaPrice.areaCompra, '14,00')
+    assert.equal(areaPrice.precoTotalEstimado, 140)
+    assert.equal(calculateMaterial({ ...params, unidadePreco: 'caixa' }).value.precoTotalEstimado, 70)
+    assert.equal(calculateMaterial({ ...params, margemPerda: '0' }).value.totalCaixas, 6)
+    assert.equal(calculateMaterial({ ...params, margemPerda: '12,5' }).value.quantidade, '13,50')
+  })
+}
+
+test('caixas e peças não ganham unidade extra por ruído de ponto flutuante', () => {
+  const result = calculateMaterial(input({ medidas: [{ altura: '1', largura: '1.1' }], margemPerda: '0', coberturaCaixa: '0.1', comprimentoPiso: '10', larguraPiso: '100' }))
+  assert.equal(result.value.totalCaixas, 11)
+  assert.equal(result.value.totalPecas, 11)
+  assert.equal(calculateMaterial(input({ medidas: [{ altura: '1', largura: '1.100001' }], margemPerda: '0', coberturaCaixa: '0.1' })).value.totalCaixas, 12)
+})
+
+for (const patch of [{ margemPerda: '' }, { margemPerda: '-1' }, { margemPerda: '101' }, { margemPerda: '10abc' }, { coberturaCaixa: '0' }, { coberturaCaixa: 'abc' }, { coberturaCaixa: '0.' + '0'.repeat(200) + '1' }, { unidadePreco: 'caixa' }]) {
+  test(`recusa configuração de compra inválida: ${JSON.stringify(patch)}`, () => {
+    assert.equal(calculateMaterial(input(patch)).ok, false)
+  })
+}
+
+test('epóxi e outras famílias não calculam peças ou caixas cerâmicas', () => {
+  const result = calculateMaterial(input({ material: 'Epóxi (Porcelanato Líquido)', comprimentoPiso: '60', larguraPiso: '60', coberturaCaixa: '2', unidadePreco: 'caixa' })).value
+  assert.equal(result.totalPecas, undefined)
+  assert.equal(result.totalCaixas, undefined)
+})
+
+
+test('cobertura grande ainda exige uma caixa, e custo por caixa mantém limite monetário', () => {
+  assert.equal(calculateMaterial(input({ coberturaCaixa: '10000000000000' })).value.totalCaixas, 1)
+  assert.equal(calculateMaterial(input({ coberturaCaixa: '2', unidadePreco: 'caixa', precoUnitario: '99.999.999,99' })).ok, false)
 })

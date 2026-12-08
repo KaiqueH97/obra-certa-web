@@ -175,6 +175,24 @@ const english = {
   "O valor deve ser maior que zero.": "The value must be greater than zero.",
   "Usuário": "User",
   "E-mail não informado": "Email not provided",
+  "Margem de perda (%)": "Waste allowance (%)",
+  "10% é uma sugestão inicial. Ajuste conforme recortes e paginação. Argamassa e rejunte não estão incluídos.": "10% is an initial suggestion. Adjust for cuts and layout. Adhesive and grout are not included.",
+  "Cobertura por caixa (m², opcional)": "Coverage per box (m², optional)",
+  "Use a cobertura da embalagem. A compra será arredondada para caixas inteiras; sem cobertura, o resultado é apenas uma estimativa por área.": "Use the coverage on the packaging. Purchases are rounded up to whole boxes; without coverage, the result is only an area estimate.",
+  "Para este material, o cálculo estima somente a área. Consulte o consumo e a embalagem do fabricante para planejar a compra.": "For this material, the calculation estimates area only. Check manufacturer consumption and packaging to plan your purchase.",
+  "Unidade do preço": "Price unit",
+  "Por m²": "Per m²",
+  "Por caixa": "Per box",
+  "Preço por caixa (Opcional)": "Price per box (optional)",
+  "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço.": "When box coverage is provided, the cost uses whole boxes or the purchased area, according to the price unit.",
+  "Compra: {count} caixas": "Purchase: {count} boxes",
+  "Área comprada: {area} m²": "Purchased area: {area} m²",
+  "As peças abaixo estimam a necessidade da área com perdas, não o conteúdo das caixas.": "Tile estimates refer to the required area including waste, not the contents of the boxes.",
+  "Informe uma margem de perda entre 0 e 100%.": "Enter a waste allowance between 0 and 100%.",
+  "Informe uma cobertura por caixa maior que zero, em m².": "Enter box coverage greater than zero, in m².",
+  "Não foi possível estimar as caixas. Confira a cobertura.": "We could not estimate the number of boxes. Check the coverage.",
+  "Informe a cobertura por caixa para calcular o preço por caixa.": "Enter box coverage to calculate the price per box.",
+  "Preço por caixa": "Price per box",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",
@@ -358,9 +376,11 @@ export function privateMessage(locale: Locale, message: string): { text: string;
     return { text: privateText(locale, message as PrivateMessageKey), lang: locale };
   }
   if (locale === "en") {
+    const waste = /^m² \(perda de ([\d.e+-]+)%\)$/.exec(message);
+    if (waste) return { text: `m² (${waste[1]}% waste allowance)`, lang: "en" };
     const area = /^Área (\d+): informe altura e largura maiores que zero, como 3,50 ou 3\.50, sem unidades ou separador de milhar\.$/.exec(message);
     if (area) return { text: `Area ${area[1]}: enter height and width greater than zero, such as 3.50 or 3,50, without units or thousands separators.`, lang: "en" };
-    const prefixed = /^(Preço por m²|Preço do material|Lançamento): (.+)$/.exec(message);
+    const prefixed = /^(Preço por m²|Preço por caixa|Preço do material|Lançamento): (.+)$/.exec(message);
     if (prefixed) {
       const detail = privateMessage(locale, prefixed[2]);
       if (detail.lang === "en") return { text: `${privateText(locale, prefixed[1] as PrivateMessageKey)}: ${detail.text}`, lang: "en" };

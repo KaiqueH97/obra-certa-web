@@ -233,6 +233,20 @@ const english = {
   "Não foi possível estimar os sacos. Confira consumo e embalagem.": "We could not estimate the bags. Check consumption and packaging.",
   "Preço por saco": "Price per bag",
   "Preço por m³": "Price per m³",
+  "Informe altura e comprimento reais da face da peça na posição de assentamento, não a espessura da parede. Use as medidas do fabricante.": "Enter the actual height and length of the face in its laying position, not the wall thickness. Use the manufacturer dimensions.",
+  "Altura da face da peça (cm)": "Unit face height (cm)",
+  "Comprimento da face da peça (cm)": "Unit face length (cm)",
+  "Junta horizontal e vertical (mm)": "Horizontal and vertical joint (mm)",
+  "Este cálculo usa a mesma junta nas duas direções. Informe 0 quando a junta já estiver incluída na medida modular ou quando o sistema dispensar junta. Confira a especificação do produto.": "This calculation uses the same joint in both directions. Enter 0 if the joint is already included in the modular dimensions or the system requires no joint. Check the product specification.",
+  "Informe somente as áreas de alvenaria, sem portas e janelas. Estimativa para uma camada de peças; não inclui argamassa, peças especiais, amarrações ou projeto estrutural.": "Enter only masonry areas, excluding doors and windows. Estimate for a single layer of units; excludes mortar, special units, bonding details and structural design.",
+  "Preço por unidade (Opcional)": "Price per unit (optional)",
+  "O custo considera a quantidade de peças inteiras. Informe o preço de uma peça, não do milheiro.": "Cost uses the whole number of units. Enter the price of one unit, not the price per thousand.",
+  "Área de alvenaria: {area} m²": "Masonry area: {area} m²",
+  "Informe altura e comprimento da face da peça em centímetros, maiores que zero.": "Enter the unit face height and length in centimetres, both greater than zero.",
+  "Informe a junta em milímetros, maior ou igual a zero.": "Enter the joint in millimetres, greater than or equal to zero.",
+  "Não foi possível estimar os blocos. Confira dimensões e junta.": "We could not estimate the blocks. Check dimensions and joint.",
+  "Preço por unidade": "Price per unit",
+  "unidades estimadas": "estimated units",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",
@@ -420,7 +434,7 @@ export function privateMessage(locale: Locale, message: string): { text: string;
     if (waste) return { text: `m² (${waste[1]}% waste allowance)`, lang: "en" };
     const area = /^Área (\d+): informe altura e largura maiores que zero, como 3,50 ou 3\.50, sem unidades ou separador de milhar\.$/.exec(message);
     if (area) return { text: `Area ${area[1]}: enter height and width greater than zero, such as 3.50 or 3,50, without units or thousands separators.`, lang: "en" };
-    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço do material|Lançamento): (.+)$/.exec(message);
+    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço do material|Lançamento): (.+)$/.exec(message);
     if (prefixed) {
       const detail = privateMessage(locale, prefixed[2]);
       if (detail.lang === "en") return { text: `${privateText(locale, prefixed[1] as PrivateMessageKey)}: ${detail.text}`, lang: "en" };

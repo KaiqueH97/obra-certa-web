@@ -183,3 +183,46 @@ test('camada preserva precisão de milésimos e permite custo vazio', () => {
   assert.equal(result.quantidade, '0,001')
   assert.equal(result.precoTotalEstimado, 0)
 })
+
+
+const masonryInput = overrides => input({ superficie: 'parede', material: 'Bloco de concreto',
+  alturaBloco: '19', comprimentoBloco: '39', juntaMm: '10', perdaAlvenaria: '0', precoUnitario: '2', ...overrides })
+
+for (const material of ['Bloco de concreto', 'Bloco cerâmico', 'Tijolo ecológico', 'Tijolinho maciço']) {
+  test(`alvenaria usa face e junta com conversão de mm para cm: ${material}`, () => {
+    const result = calculateMaterial(masonryInput({ material })).value
+    assert.equal(result.quantidade, '150')
+    assert.equal(result.unidade, 'unidades estimadas')
+    assert.equal(result.precoTotalEstimado, 300)
+    const loss = calculateMaterial(masonryInput({ material, perdaAlvenaria: '10' })).value
+    assert.equal(loss.quantidade, '165')
+    assert.equal(loss.precoTotalEstimado, 330)
+  })
+}
+
+test('alvenaria arredonda apenas o total e admite dimensões modulares com junta zero', () => {
+  assert.equal(calculateMaterial(masonryInput({ alturaBloco: '20', comprimentoBloco: '40', juntaMm: '0' })).value.quantidade, '150')
+  assert.equal(calculateMaterial(masonryInput({ perdaAlvenaria: '5' })).value.quantidade, '158')
+  assert.equal(calculateMaterial(masonryInput({ alturaBloco: '19,5', comprimentoBloco: '39.5', juntaMm: '5', precoUnitario: '' })).value.precoTotalEstimado, 0)
+  assert.equal(calculateMaterial(masonryInput({ medidas: [{ altura: '3', largura: '4.000001' }] })).value.quantidade, '151')
+})
+
+for (const patch of [{ alturaBloco: '' }, { alturaBloco: '0' }, { comprimentoBloco: '-1' },
+  { comprimentoBloco: '39cm' }, { juntaMm: '' }, { juntaMm: '-1' }, { juntaMm: '1e2' },
+  { perdaAlvenaria: '101' }, { perdaAlvenaria: '-1' }, { perdaAlvenaria: '' },
+  { alturaBloco: '9'.repeat(200), comprimentoBloco: '9'.repeat(200) },
+  { alturaBloco: '0.' + '0'.repeat(200) + '1', comprimentoBloco: '0.' + '0'.repeat(200) + '1', juntaMm: '0' },
+  { precoUnitario: '99.999.999,99' }]) {
+  test(`alvenaria rejeita entrada inválida: ${JSON.stringify(patch)}`, () => {
+    assert.equal(calculateMaterial(masonryInput(patch)).ok, false)
+  })
+}
+
+test('drywall e placa cimentícia mantêm estimativa por área', () => {
+  for (const material of ['Drywall', 'Placa Cimentícia']) {
+    const result = calculateMaterial(masonryInput({ material })).value
+    assert.equal(result.quantidade, '12,00')
+    assert.equal(result.unidade, 'm²')
+    assert.equal(result.precoTotalEstimado, 24)
+  }
+})

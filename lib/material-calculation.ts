@@ -54,6 +54,10 @@ export function isBaggedMortar(superficie: string, material: string): boolean {
     (superficie === "reboco" && ["Monocapa", "Gesso"].includes(material));
 }
 
+export function isMasonryMaterial(superficie: string, material: string): boolean {
+  return superficie === "parede" && ["Bloco cerâmico", "Bloco de concreto", "Tijolo ecológico", "Tijolinho maciço"].includes(material);
+}
+
 // Remove apenas ruído binário perto de inteiros antes de arredondar para compra.
 function purchaseCeil(value: number): number {
   const nearest = Math.round(value);
@@ -63,6 +67,10 @@ function purchaseCeil(value: number): number {
 
 export function calculateMaterial(input: {
   material: string;
+  alturaBloco?: string;
+  comprimentoBloco?: string;
+  juntaMm?: string;
+  perdaAlvenaria?: string;
   espessuraCm?: string;
   perdaCamada?: string;
   consumoCamada?: string;
@@ -82,6 +90,31 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (isMasonryMaterial(input.superficie, input.material)) {
+    const height = parseMeasurement(input.alturaBloco ?? "");
+    const length = parseMeasurement(input.comprimentoBloco ?? "");
+    if (height === null || length === null) return { ok: false, error: "Informe altura e comprimento da face da peça em centímetros, maiores que zero." };
+    const jointText = (input.juntaMm ?? "").trim();
+    const joint = /^\d+(?:[.,]\d+)?$/.test(jointText) ? Number(jointText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(joint) || joint < 0) return { ok: false, error: "Informe a junta em milímetros, maior ou igual a zero." };
+    const lossText = (input.perdaAlvenaria ?? "0").trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    // Área modular da face assentada: junta uniforme horizontal e vertical.
+    const moduleArea = (height / 100 + joint / 1000) * (length / 100 + joint / 1000);
+    const pieces = purchaseCeil(area.value / moduleArea * (1 + loss / 100));
+    if (!Number.isFinite(moduleArea) || moduleArea <= 0 || !Number.isSafeInteger(pieces) || pieces <= 0) {
+      return { ok: false, error: "Não foi possível estimar os blocos. Confira dimensões e junta." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `Preço por unidade: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, pieces);
+    if (!cost.ok) return cost;
+    return { ok: true, value: {
+      area: area.value.toFixed(2).replace(".", ","), quantidade: String(pieces),
+      unidade: "unidades estimadas", precoTotalEstimado: cost.value,
+    } };
+  }
   if (input.superficie === "contrapiso" || input.superficie === "reboco") {
     const thickness = parseMeasurement(input.espessuraCm ?? "");
     if (thickness === null) return { ok: false, error: "Informe uma espessura maior que zero, em centímetros." };

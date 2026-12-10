@@ -6,6 +6,12 @@ export type MaterialEstimate = {
   quantidade: string;
   unidade: string;
   area: string;
+  impermeabilizacao?: {
+    embalagens: number;
+    quantidadeCompra: string;
+    unidadeCompra: "m²" | "kg" | "L";
+    detalhes: string;
+  };
   totalPecas?: number;
   totalSacos?: number;
   pesoCompra?: string;
@@ -65,7 +71,16 @@ function purchaseCeil(value: number): number {
     ? nearest : Math.ceil(value);
 }
 
+export type WaterproofingInput = {
+  coberturaRolo: string;
+  consumo: string;
+  unidade: "kg" | "L";
+  conteudo: string;
+  perda: string;
+};
+
 export function calculateMaterial(input: {
+  impermeabilizacao?: WaterproofingInput;
   material: string;
   alturaBloco?: string;
   comprimentoBloco?: string;
@@ -90,6 +105,48 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (input.superficie === "impermeabilizacao") {
+    if (!["Manta Asfáltica", "Manta Líquida", "Argamassa Polimérica", "Emulsão Asfáltica"].includes(input.material)) {
+      return { ok: false, error: "Selecione uma superfície e um material válidos." };
+    }
+    const config = input.impermeabilizacao;
+    if (!config) return { ok: false, error: "Informe os dados da embalagem de impermeabilizante." };
+    const lossText = config.perda.trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    const roll = input.material === "Manta Asfáltica";
+    const coverage = parseMeasurement(config.coberturaRolo);
+    const consumption = parseMeasurement(config.consumo);
+    const content = parseMeasurement(config.conteudo);
+    if (roll && coverage === null) return { ok: false, error: "Informe a cobertura útil por rolo em m², maior que zero." };
+    if (!roll && (consumption === null || content === null || !["kg", "L"].includes(config.unidade))) {
+      return { ok: false, error: "Informe consumo total e conteúdo da embalagem maiores que zero, na mesma unidade (kg ou L)." };
+    }
+    const quantity = area.value * (1 + loss / 100) * (roll ? 1 : consumption!);
+    const packageContent = roll ? coverage! : content!;
+    const packages = purchaseCeil(quantity / packageContent);
+    const purchased = packages * packageContent;
+    if (!Number.isFinite(quantity) || quantity < 0.01 || !Number.isSafeInteger(packages) || packages <= 0 ||
+        !Number.isFinite(purchased) || purchased > Number.MAX_SAFE_INTEGER / 100) {
+      return { ok: false, error: "Não foi possível estimar o impermeabilizante. Confira consumo e embalagem." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `${roll ? "Preço por rolo" : "Preço por embalagem"}: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, packages);
+    if (!cost.ok) return cost;
+    const unit = roll ? "m²" : config.unidade;
+    const purchasedText = purchased.toFixed(2).replace(".", ",");
+    const details = roll
+      ? `${packages} rolos; cobertura útil por rolo: ${String(coverage).replace(".", ",")} m²; cobertura útil comprada: ${purchasedText} m²`
+      : `${packages} embalagens de ${String(content).replace(".", ",")} ${unit}; compra: ${purchasedText} ${unit}; consumo total: ${String(consumption).replace(".", ",")} ${unit}/m²`;
+    return { ok: true, value: {
+      area: area.value.toFixed(2).replace(".", ","), quantidade: quantity.toFixed(2).replace(".", ","),
+      unidade: roll ? "m² com margem adicional" : unit === "kg" ? "kg estimados" : "L estimados",
+      precoTotalEstimado: cost.value,
+      impermeabilizacao: { embalagens: packages, quantidadeCompra: purchasedText, unidadeCompra: unit,
+        detalhes: `${details}; área: ${area.value.toFixed(2).replace(".", ",")} m²; margem adicional: ${String(loss).replace(".", ",")}%` },
+    } };
+  }
   if (isMasonryMaterial(input.superficie, input.material)) {
     const height = parseMeasurement(input.alturaBloco ?? "");
     const length = parseMeasurement(input.comprimentoBloco ?? "");
@@ -181,7 +238,7 @@ export function calculateMaterial(input: {
   let quantity = area.value;
   let unit = "m²";
   switch (input.superficie) {
-    case "piso": case "laje": case "telhado": case "impermeabilizacao":
+    case "piso": case "laje": case "telhado":
       quantity *= 1.10;
       unit = "m² (já c/ 10% de quebra)";
       break;

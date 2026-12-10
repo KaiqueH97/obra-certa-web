@@ -12,7 +12,7 @@ import { ProjectPicker, type ProjectOption } from "@/app/components/ProjectPicke
 import toast from "react-hot-toast";
 import { MutationGuard } from "@/app/components/MutationGuard";
 import { useConfirmedMutation } from "@/app/hooks/useConfirmedMutation";
-import { calculateMaterial, isCeramicMaterial, isBaggedMortar, isMasonryMaterial, type MaterialEstimate } from "@/lib/material-calculation";
+import { calculateMaterial, isCeramicMaterial, isBaggedMortar, isMasonryMaterial, type WaterproofingInput, type MaterialEstimate } from "@/lib/material-calculation";
 import { Calculator, Plus, X, Building2, Save, Ruler, CheckCircle2, DollarSign } from "lucide-react";
 
 const OPCOES_MATERIAIS: Record<string, { nome: string; tipos: string[] }> = {
@@ -84,12 +84,18 @@ export default function Calculadora() {
   const [comprimentoBloco, setComprimentoBloco] = useState("");
   const [juntaMm, setJuntaMm] = useState("");
   const [perdaAlvenaria, setPerdaAlvenaria] = useState("0");
+  const [impermeabilizacao, setImpermeabilizacao] = useState<WaterproofingInput>({
+    coberturaRolo: "", consumo: "", unidade: "kg", conteudo: "", perda: "0",
+  });
+  const waterproof = superficie === "impermeabilizacao";
+  const roll = waterproof && material === "Manta Asfáltica";
   const masonry = isMasonryMaterial(superficie, material);
   const layer = superficie === "contrapiso" || superficie === "reboco";
   const bagged = isBaggedMortar(superficie, material);
   const painting = superficie === "pintura";
   const ceramic = isCeramicMaterial(superficie, material);
   const resetPurchase = () => {
+    setImpermeabilizacao({ coberturaRolo: "", consumo: "", unidade: "kg", conteudo: "", perda: "0" });
     setAlturaBloco(""); setComprimentoBloco(""); setJuntaMm(""); setPerdaAlvenaria("0");
     setEspessuraCm(""); setPerdaCamada("0"); setConsumoCamada(""); setPesoSaco("");
     setRendimentoEmbalagem(""); setLitrosEmbalagem(""); setTipoRendimento("acabado"); setDemaos("");
@@ -124,7 +130,7 @@ export default function Calculadora() {
       toast.error(notice("Selecione uma superfície e um material válidos."));
       return;
     }
-    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos, espessuraCm, perdaCamada, consumoCamada, pesoSaco, alturaBloco, comprimentoBloco, juntaMm, perdaAlvenaria });
+    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos, espessuraCm, perdaCamada, consumoCamada, pesoSaco, alturaBloco, comprimentoBloco, juntaMm, perdaAlvenaria, impermeabilizacao });
     if (!calculo.ok) return toast.error(notice(calculo.error));
     setResultado({ ...calculo.value, materialNome: material });
 
@@ -138,7 +144,8 @@ export default function Calculadora() {
     const infoTinta = resultado.totalEmbalagens === undefined ? "" : ` (${resultado.totalEmbalagens} embalagens de ${litrosEmbalagem.replace(".", ",")} L; compra: ${resultado.litrosCompra} L; área: ${resultado.area} m²; rendimento: ${rendimentoEmbalagem.replace(".", ",")} m²/embalagem ${tipoRendimento === "acabado" ? "acabado" : `por demão; ${demaos} demãos`})`;
     const infoCamada = resultado.volumeCamada === undefined ? "" : ` (área: ${resultado.area} m²; espessura: ${espessuraCm.replace(".", ",")} cm; perda: ${perdaCamada.replace(".", ",") }%; volume com perda: ${resultado.volumeCamada} m³${resultado.totalSacos === undefined ? "" : `; ${resultado.totalSacos} sacos de ${pesoSaco.replace(".", ",")} kg; compra: ${resultado.pesoCompra} kg; consumo: ${consumoCamada.replace(".", ",")} kg/m²/cm`})`;
     const infoAlvenaria = !masonry ? "" : ` (área: ${resultado.area} m²; face: ${comprimentoBloco.replace(".", ",")} × ${alturaBloco.replace(".", ",")} cm; junta horizontal e vertical: ${juntaMm.replace(".", ",")} mm; perda: ${perdaAlvenaria.replace(".", ",") }%)`;
-    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}${infoCamada}${infoAlvenaria}`;
+    const infoImpermeabilizacao = resultado.impermeabilizacao ? ` (${resultado.impermeabilizacao.detalhes})` : "";
+    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}${infoCamada}${infoAlvenaria}${infoImpermeabilizacao}`;
 
     const payload = {
       projeto_id: projetoSelecionado.id, nome: resultado.materialNome,
@@ -226,6 +233,38 @@ export default function Calculadora() {
               </div>
             </div>
 
+            {waterproof && material && (
+              <div className="space-y-3">
+                {roll ? <>
+                  <label htmlFor="cobertura-rolo" className="block font-bold text-work-ink">{p("Cobertura útil por rolo (m²)")}</label>
+                  <input id="cobertura-rolo" type="text" inputMode="decimal" value={impermeabilizacao.coberturaRolo}
+                    onChange={e => setImpermeabilizacao(prev => ({ ...prev, coberturaRolo: e.target.value }))}
+                    aria-describedby="ajuda-rolo" className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                  <p id="ajuda-rolo" className="text-sm text-work-muted">{p("Informe a cobertura útil já descontando sobreposições e recortes previstos. Não use a área bruta do rolo. Se já considerou as perdas na cobertura, não as acrescente novamente na margem.")}</p>
+                </> : <>
+                  <label htmlFor="unidade-impermeabilizante" className="block font-bold text-work-ink">{p("Unidade do impermeabilizante")}</label>
+                  <select id="unidade-impermeabilizante" value={impermeabilizacao.unidade}
+                    onChange={e => { setImpermeabilizacao(prev => ({ ...prev, unidade: e.target.value as "kg" | "L", consumo: "", conteudo: "" })); setPrecoUnitario(""); }}
+                    className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink">
+                    <option value="kg">kg</option><option value="L">L</option>
+                  </select>
+                  <label htmlFor="consumo-impermeabilizante" className="block font-bold text-work-ink">{p("Consumo total ({unit}/m²)", { unit: impermeabilizacao.unidade })}</label>
+                  <input id="consumo-impermeabilizante" type="text" inputMode="decimal" value={impermeabilizacao.consumo}
+                    onChange={e => setImpermeabilizacao(prev => ({ ...prev, consumo: e.target.value }))}
+                    aria-describedby="ajuda-impermeabilizante" className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                  <label htmlFor="conteudo-impermeabilizante" className="block font-bold text-work-ink">{p("Conteúdo da embalagem ({unit})", { unit: impermeabilizacao.unidade })}</label>
+                  <input id="conteudo-impermeabilizante" type="text" inputMode="decimal" value={impermeabilizacao.conteudo}
+                    onChange={e => setImpermeabilizacao(prev => ({ ...prev, conteudo: e.target.value }))}
+                    aria-describedby="ajuda-impermeabilizante" className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                  <p id="ajuda-impermeabilizante" className="text-sm text-work-muted">{p("Use o consumo total para todas as demãos, conforme a aplicação na ficha técnica. Não informe rendimento em m² por embalagem nem consumo de uma única demão. Consumo e embalagem devem usar a mesma unidade; kg e litros não são convertidos. Para kits, use o conteúdo total correspondente ao consumo indicado.")}</p>
+                </>}
+                <label htmlFor="perda-impermeabilizante" className="block font-bold text-work-ink">{p("Margem adicional de perda (%)")}</label>
+                <input id="perda-impermeabilizante" type="text" inputMode="decimal" value={impermeabilizacao.perda}
+                  onChange={e => setImpermeabilizacao(prev => ({ ...prev, perda: e.target.value }))}
+                  className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                <p className="text-sm text-work-muted">{p("Inclua as áreas de rodapés e subidas nas medições. Primer, telas, reforços e proteção mecânica não estão incluídos. A compra usa um único tamanho de embalagem.")}</p>
+              </div>
+            )}
             {masonry && (
               <div className="space-y-3">
                 <p id="ajuda-bloco" className="text-sm text-work-muted">{p("Informe altura e comprimento reais da face da peça na posição de assentamento, não a espessura da parede. Use as medidas do fabricante.")}</p>
@@ -301,7 +340,7 @@ export default function Calculadora() {
                   className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
                 <p id="ajuda-caixa" className="text-sm text-work-muted">{p("Use a cobertura da embalagem. A compra será arredondada para caixas inteiras; sem cobertura, o resultado é apenas uma estimativa por área.")}</p>
               </div>
-            ) : material && !painting && !layer && !masonry && (
+            ) : material && !painting && !layer && !masonry && !waterproof && (
               <p className="text-sm text-work-muted">{p("Para este material, o cálculo estima somente a área. Consulte o consumo e a embalagem do fabricante para planejar a compra.")}</p>
             )}
 
@@ -422,7 +461,7 @@ export default function Calculadora() {
                  </select>
                </div>}
                <label htmlFor="preco-metro" className="block text-work-positive text-sm font-bold mb-2 items-center gap-1">
-                 <DollarSign size={16} /> {p(masonry ? "Preço por unidade (Opcional)" : layer ? (bagged ? "Preço por saco (Opcional)" : "Preço por m³ (Opcional)") : painting ? "Preço por embalagem (Opcional)" : ceramic && unidadePreco === "caixa" ? "Preço por caixa (Opcional)" : "Preço por m² (Opcional)")}
+                 <DollarSign size={16} /> {p(waterproof ? (roll ? "Preço por rolo (Opcional)" : "Preço por embalagem (Opcional)") : masonry ? "Preço por unidade (Opcional)" : layer ? (bagged ? "Preço por saco (Opcional)" : "Preço por m³ (Opcional)") : painting ? "Preço por embalagem (Opcional)" : ceramic && unidadePreco === "caixa" ? "Preço por caixa (Opcional)" : "Preço por m² (Opcional)")}
                </label>
                <div className="flex items-center bg-work-surface border border-emerald-300 rounded-lg px-3 focus-within:ring-2 focus-within:ring-work-positive transition-all shadow-sm">
                  <span className="text-work-positive font-bold text-sm">R$</span>
@@ -436,7 +475,7 @@ export default function Calculadora() {
                    placeholder={p("0,00")}
                  />
                </div>
-               <p className="text-xs text-work-positive mt-2 font-medium">{p(masonry ? "O custo considera a quantidade de peças inteiras. Informe o preço de uma peça, não do milheiro." : layer ? "O custo considera sacos inteiros ou o volume com perda, conforme o material selecionado." : painting ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : ceramic ? "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço." : "O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
+               <p className="text-xs text-work-positive mt-2 font-medium">{p(waterproof ? "O custo considera rolos ou embalagens inteiras, pelo preço de cada embalagem." : masonry ? "O custo considera a quantidade de peças inteiras. Informe o preço de uma peça, não do milheiro." : layer ? "O custo considera sacos inteiros ou o volume com perda, conforme o material selecionado." : painting ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : ceramic ? "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço." : "O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
             </div>
 
             <button
@@ -477,10 +516,18 @@ export default function Calculadora() {
                   </div>
                   
                   <p className="text-sm text-work-positive mt-3 font-medium flex items-center gap-1">
-                    <Ruler size={14} /> {p(masonry ? "Área de alvenaria: {area} m²" : layer ? "Área da camada: {area} m²" : painting ? "Área a pintar: {area} m²" : "Área total s/ quebra: {area} m²", { area: displayDecimal(resultado.area) })}
+                    <Ruler size={14} /> {p(waterproof ? "Área a impermeabilizar: {area} m²" : masonry ? "Área de alvenaria: {area} m²" : layer ? "Área da camada: {area} m²" : painting ? "Área a pintar: {area} m²" : "Área total s/ quebra: {area} m²", { area: displayDecimal(resultado.area) })}
                   </p>
                 </div>
 
+                {resultado.impermeabilizacao && (
+                  <div className="p-4 bg-work-positive-soft text-work-positive space-y-2">
+                    <p className="font-bold">{p(roll ? "Compra: {count} rolos" : "Compra: {count} embalagens", { count: formatNumber(locale, resultado.impermeabilizacao.embalagens, 0) })}</p>
+                    <p>{p(roll ? "Cobertura útil comprada: {quantity} {unit}" : "Quantidade comprada: {quantity} {unit}", {
+                      quantity: displayDecimal(resultado.impermeabilizacao.quantidadeCompra), unit: resultado.impermeabilizacao.unidadeCompra,
+                    })}</p>
+                  </div>
+                )}
                 {resultado.volumeCamada !== undefined && (
                   <div className="p-4 bg-work-positive-soft text-work-positive space-y-2">
                     <p>{p("Volume com perda: {volume} m³", { volume: displayDecimal(resultado.volumeCamada, 3) })}</p>

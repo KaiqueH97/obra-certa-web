@@ -51,7 +51,7 @@ test('peças são opcionais somente quando os dois campos estão vazios', () => 
 })
 
 test('preserva regras das superfícies de área e ignora dimensões de piso em outra superfície', () => {
-  for (const superficie of ['piso', 'laje', 'telhado', 'impermeabilizacao']) {
+  for (const superficie of ['piso', 'laje', 'telhado']) {
     assert.equal(calculateMaterial(input({ superficie })).value.quantidade, '13,20')
   }
   for (const superficie of ['parede', 'revestimento', 'forro']) {
@@ -225,4 +225,57 @@ test('drywall e placa cimentícia mantêm estimativa por área', () => {
     assert.equal(result.unidade, 'm²')
     assert.equal(result.precoTotalEstimado, 24)
   }
+})
+
+
+const waterproofInput = (config = {}, overrides = {}) => input({ superficie: 'impermeabilizacao', material: 'Manta Líquida', precoUnitario: '100',
+  impermeabilizacao: { coberturaRolo: '', consumo: '3', unidade: 'kg', conteudo: '18', perda: '0', ...config }, ...overrides })
+
+for (const material of ['Manta Líquida', 'Argamassa Polimérica', 'Emulsão Asfáltica']) {
+  test(`impermeabilização usa consumo total sem multiplicar demãos: ${material}`, () => {
+    const result = calculateMaterial(waterproofInput({}, { material, demaos: '3' })).value
+    assert.equal(result.quantidade, '36,00')
+    assert.equal(result.impermeabilizacao.embalagens, 2)
+    assert.equal(result.impermeabilizacao.quantidadeCompra, '36,00')
+    assert.equal(result.precoTotalEstimado, 200)
+    const loss = calculateMaterial(waterproofInput({ perda: '10' }, { material })).value
+    assert.equal(loss.quantidade, '39,60')
+    assert.equal(loss.impermeabilizacao.embalagens, 3)
+    assert.equal(loss.impermeabilizacao.quantidadeCompra, '54,00')
+  })
+}
+
+test('impermeabilizante em litros usa a unidade sem conversão de densidade', () => {
+  const result = calculateMaterial(waterproofInput({ unidade: 'L', consumo: '0,5', conteudo: '5' })).value
+  assert.equal(result.quantidade, '6,00')
+  assert.equal(result.unidade, 'L estimados')
+  assert.equal(result.impermeabilizacao.quantidadeCompra, '10,00')
+  assert.equal(result.precoTotalEstimado, 200)
+})
+
+test('manta calcula rolos pela cobertura útil, sem margem implícita de 10%', () => {
+  const params = waterproofInput({ coberturaRolo: '8', consumo: '', conteudo: '' }, { material: 'Manta Asfáltica' })
+  const result = calculateMaterial(params).value
+  assert.equal(result.quantidade, '12,00')
+  assert.equal(result.impermeabilizacao.embalagens, 2)
+  assert.equal(result.impermeabilizacao.quantidadeCompra, '16,00')
+  assert.equal(result.precoTotalEstimado, 200)
+  const exact = calculateMaterial({ ...params, medidas: [{ altura: '4', largura: '4' }], precoUnitario: '' }).value
+  assert.equal(exact.impermeabilizacao.embalagens, 2)
+  assert.equal(exact.precoTotalEstimado, 0)
+})
+
+for (const config of [{ consumo: '' }, { consumo: '-1' }, { consumo: '3kg' }, { conteudo: '0' }, { conteudo: 'NaN' },
+  { unidade: 'm²' }, { perda: '' }, { perda: '-1' }, { perda: '101' },
+  { conteudo: '0.' + '0'.repeat(200) + '1' }, { consumo: '9'.repeat(200) }]) {
+  test(`impermeabilizante bloqueia configuração inválida: ${JSON.stringify(config)}`, () => {
+    assert.equal(calculateMaterial(waterproofInput(config)).ok, false)
+  })
+}
+
+test('manta exige cobertura útil e aplica limites monetários', () => {
+  assert.equal(calculateMaterial(waterproofInput({}, { material: 'Manta Asfáltica' })).ok, false)
+  assert.equal(calculateMaterial(waterproofInput({ coberturaRolo: '0' }, { material: 'Manta Asfáltica' })).ok, false)
+  assert.equal(calculateMaterial(waterproofInput({ coberturaRolo: '8' }, { material: 'Manta Asfáltica', precoUnitario: '99.999.999,99' })).ok, false)
+  assert.equal(calculateMaterial(waterproofInput({}, { impermeabilizacao: undefined })).ok, false)
 })

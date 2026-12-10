@@ -247,6 +247,26 @@ const english = {
   "Não foi possível estimar os blocos. Confira dimensões e junta.": "We could not estimate the blocks. Check dimensions and joint.",
   "Preço por unidade": "Price per unit",
   "unidades estimadas": "estimated units",
+  "Cobertura útil por rolo (m²)": "Effective coverage per roll (m²)",
+  "Informe a cobertura útil já descontando sobreposições e recortes previstos. Não use a área bruta do rolo. Se já considerou as perdas na cobertura, não as acrescente novamente na margem.": "Enter effective coverage after planned overlaps and cuts. Do not use the gross roll area. If coverage already accounts for waste, do not add it again in the allowance.",
+  "Unidade do impermeabilizante": "Waterproofing product unit",
+  "Consumo total ({unit}/m²)": "Total consumption ({unit}/m²)",
+  "Conteúdo da embalagem ({unit})": "Package content ({unit})",
+  "Use o consumo total para todas as demãos, conforme a aplicação na ficha técnica. Não informe rendimento em m² por embalagem nem consumo de uma única demão. Consumo e embalagem devem usar a mesma unidade; kg e litros não são convertidos. Para kits, use o conteúdo total correspondente ao consumo indicado.": "Use total consumption for all coats, for the application specified in the technical sheet. Do not enter coverage in m² per package or consumption for a single coat. Consumption and package content must use the same unit; kg and litres are not converted. For kits, use the total content corresponding to the specified consumption.",
+  "Margem adicional de perda (%)": "Additional waste allowance (%)",
+  "Inclua as áreas de rodapés e subidas nas medições. Primer, telas, reforços e proteção mecânica não estão incluídos. A compra usa um único tamanho de embalagem.": "Include skirting and upstand areas in the measurements. Primer, mesh, reinforcement and protective layers are not included. Purchases use one package size.",
+  "Preço por rolo (Opcional)": "Price per roll (optional)",
+  "O custo considera rolos ou embalagens inteiras, pelo preço de cada embalagem.": "Cost uses whole rolls or packages, at the price of each package.",
+  "Área a impermeabilizar: {area} m²": "Area to waterproof: {area} m²",
+  "Compra: {count} rolos": "Purchase: {count} rolls",
+  "Cobertura útil comprada: {quantity} {unit}": "Purchased effective coverage: {quantity} {unit}",
+  "Quantidade comprada: {quantity} {unit}": "Purchased quantity: {quantity} {unit}",
+  "Informe os dados da embalagem de impermeabilizante.": "Enter the waterproofing package details.",
+  "Informe a cobertura útil por rolo em m², maior que zero.": "Enter effective coverage per roll in m², greater than zero.",
+  "Informe consumo total e conteúdo da embalagem maiores que zero, na mesma unidade (kg ou L).": "Enter total consumption and package content greater than zero, in the same unit (kg or L).",
+  "Não foi possível estimar o impermeabilizante. Confira consumo e embalagem.": "We could not estimate the waterproofing product. Check consumption and packaging.",
+  "Preço por rolo": "Price per roll",
+  "m² com margem adicional": "m² including additional allowance",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",
@@ -434,7 +454,7 @@ export function privateMessage(locale: Locale, message: string): { text: string;
     if (waste) return { text: `m² (${waste[1]}% waste allowance)`, lang: "en" };
     const area = /^Área (\d+): informe altura e largura maiores que zero, como 3,50 ou 3\.50, sem unidades ou separador de milhar\.$/.exec(message);
     if (area) return { text: `Area ${area[1]}: enter height and width greater than zero, such as 3.50 or 3,50, without units or thousands separators.`, lang: "en" };
-    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço do material|Lançamento): (.+)$/.exec(message);
+    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço por rolo|Preço do material|Lançamento): (.+)$/.exec(message);
     if (prefixed) {
       const detail = privateMessage(locale, prefixed[2]);
       if (detail.lang === "en") return { text: `${privateText(locale, prefixed[1] as PrivateMessageKey)}: ${detail.text}`, lang: "en" };

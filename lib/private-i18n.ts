@@ -267,6 +267,32 @@ const english = {
   "Não foi possível estimar o impermeabilizante. Confira consumo e embalagem.": "We could not estimate the waterproofing product. Check consumption and packaging.",
   "Preço por rolo": "Price per roll",
   "m² com margem adicional": "m² including additional allowance",
+  "Como o telhado foi medido?": "How was the roof measured?",
+  "Na horizontal (planta)": "Horizontally (plan view)",
+  "Na própria superfície inclinada": "On the sloping surface itself",
+  "Informe comprimento e largura de cada pano retangular, incluindo beirais. Todas as áreas deste cálculo devem ter a mesma inclinação. Para inclinações diferentes, faça cálculos separados.": "Enter the length and width of each rectangular roof plane, including eaves. All areas in this calculation must have the same slope. Calculate different slopes separately.",
+  "Inclinação (%)": "Slope (%)",
+  "Use porcentagem, não graus: 30% significa subir 30 cm a cada 100 cm na horizontal. Confira a inclinação permitida para o produto; o cálculo não verifica esse limite.": "Use a percentage, not degrees: 30% means a rise of 30 cm for every 100 cm horizontally. Check the permitted product slope; this calculation does not verify that limit.",
+  "Unidade de compra": "Purchase unit",
+  "Peça (telha ou chapa)": "Unit (tile or sheet)",
+  "Pacote": "Pack",
+  "Rendimento informado pelo fabricante": "Manufacturer coverage or consumption",
+  "Cobertura útil (m² por unidade de compra)": "Effective coverage (m² per purchase unit)",
+  "Consumo (unidades de compra por m²)": "Consumption (purchase units per m²)",
+  "Use a cobertura útil ou o consumo que já considera sobreposições na inclinação escolhida. Não use dimensões brutas. Para pacotes, informe rendimento do pacote completo, não de uma telha.": "Use effective coverage or consumption that already accounts for overlaps at the selected slope. Do not use gross dimensions. For packs, enter coverage or consumption for the complete pack, not a single tile.",
+  "Estimativa por área, sem plano de cortes ou distribuição de telhas. Não inclui estrutura, fixadores, cumeeiras, rufos ou calhas. Não repita perdas já incluídas no rendimento.": "Area estimate without a cutting or tile layout plan. Excludes framing, fasteners, ridge tiles, flashing and gutters. Do not repeat waste already included in the coverage or consumption.",
+  "Preço por unidade de compra (Opcional)": "Price per purchase unit (optional)",
+  "O custo considera peças ou pacotes inteiros. Informe o preço da unidade de compra selecionada.": "Cost uses whole units or packs. Enter the price of the selected purchase unit.",
+  "Área informada: {area} m²": "Entered area: {area} m²",
+  "Comprimento {index} (m)": "Length {index} (m)",
+  "Área da cobertura sem perda: {area} m²": "Roof surface area before waste: {area} m²",
+  "Compra: {count} peças": "Purchase: {count} units",
+  "Compra: {count} pacotes": "Purchase: {count} packs",
+  "Informe se as medidas do telhado são horizontais ou inclinadas.": "Specify whether the roof measurements are horizontal or sloping.",
+  "Informe a inclinação em porcentagem, maior ou igual a zero.": "Enter the slope as a percentage greater than or equal to zero.",
+  "Informe um rendimento válido e a unidade de compra do telhado.": "Enter valid roof coverage or consumption and a purchase unit.",
+  "Não foi possível estimar o telhado. Confira medidas, inclinação e rendimento.": "We could not estimate the roof. Check measurements, slope and coverage or consumption.",
+  "Preço por unidade de compra": "Price per purchase unit",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",
@@ -454,7 +480,7 @@ export function privateMessage(locale: Locale, message: string): { text: string;
     if (waste) return { text: `m² (${waste[1]}% waste allowance)`, lang: "en" };
     const area = /^Área (\d+): informe altura e largura maiores que zero, como 3,50 ou 3\.50, sem unidades ou separador de milhar\.$/.exec(message);
     if (area) return { text: `Area ${area[1]}: enter height and width greater than zero, such as 3.50 or 3,50, without units or thousands separators.`, lang: "en" };
-    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço por rolo|Preço do material|Lançamento): (.+)$/.exec(message);
+    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço por rolo|Preço por unidade de compra|Preço do material|Lançamento): (.+)$/.exec(message);
     if (prefixed) {
       const detail = privateMessage(locale, prefixed[2]);
       if (detail.lang === "en") return { text: `${privateText(locale, prefixed[1] as PrivateMessageKey)}: ${detail.text}`, lang: "en" };

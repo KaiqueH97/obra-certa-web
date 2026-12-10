@@ -51,7 +51,7 @@ test('peças são opcionais somente quando os dois campos estão vazios', () => 
 })
 
 test('preserva regras das superfícies de área e ignora dimensões de piso em outra superfície', () => {
-  for (const superficie of ['piso', 'laje', 'telhado']) {
+  for (const superficie of ['piso', 'laje']) {
     assert.equal(calculateMaterial(input({ superficie })).value.quantidade, '13,20')
   }
   for (const superficie of ['parede', 'revestimento', 'forro']) {
@@ -278,4 +278,54 @@ test('manta exige cobertura útil e aplica limites monetários', () => {
   assert.equal(calculateMaterial(waterproofInput({ coberturaRolo: '0' }, { material: 'Manta Asfáltica' })).ok, false)
   assert.equal(calculateMaterial(waterproofInput({ coberturaRolo: '8' }, { material: 'Manta Asfáltica', precoUnitario: '99.999.999,99' })).ok, false)
   assert.equal(calculateMaterial(waterproofInput({}, { impermeabilizacao: undefined })).ok, false)
+})
+
+
+const roofInput = (config = {}, overrides = {}) => input({ superficie: 'telhado', material: 'Telha de Fibrocimento', precoUnitario: '50',
+  telhado: { medicao: 'horizontal', inclinacao: '75', tipoRendimento: 'cobertura', rendimento: '2', unidadeCompra: 'peca', perda: '0', ...config }, ...overrides })
+
+test('telhado horizontal aplica inclinação percentual antes da margem e da compra', () => {
+  const result = calculateMaterial(roofInput()).value
+  assert.equal(result.area, '12,00')
+  assert.equal(result.quantidade, '15,00')
+  assert.equal(result.telhado.areaCobertura, '15,00')
+  assert.equal(result.telhado.unidades, 8)
+  assert.equal(result.telhado.coberturaCompra, '16,00')
+  assert.equal(result.precoTotalEstimado, 400)
+  const loss = calculateMaterial(roofInput({ perda: '10' })).value
+  assert.equal(loss.quantidade, '16,50')
+  assert.equal(loss.telhado.unidades, 9)
+  assert.equal(loss.precoTotalEstimado, 450)
+})
+
+test('medição inclinada não aplica inclinação novamente; zero horizontal é aceito', () => {
+  assert.equal(calculateMaterial(roofInput({ medicao: 'inclinada', inclinacao: '75' })).value.quantidade, '12,00')
+  assert.equal(calculateMaterial(roofInput({ inclinacao: '0' })).value.quantidade, '12,00')
+  assert.equal(calculateMaterial(roofInput({ inclinacao: '30,5' })).ok, true)
+})
+
+test('telhado admite consumo por m², pacotes e arredonda apenas compra total', () => {
+  const result = calculateMaterial(roofInput({ medicao: 'inclinada', tipoRendimento: 'consumo', rendimento: '16', unidadeCompra: 'peca' })).value
+  assert.equal(result.telhado.unidades, 192)
+  assert.equal(result.telhado.coberturaCompra, '12,00')
+  const packs = calculateMaterial(roofInput({ medicao: 'inclinada', rendimento: '3', unidadeCompra: 'pacote' }, { material: 'Shingle', precoUnitario: '' })).value
+  assert.equal(packs.telhado.unidades, 4)
+  assert.equal(packs.precoTotalEstimado, 0)
+  assert.match(packs.telhado.detalhes, /4 pacotes/)
+  const above = calculateMaterial(roofInput({ medicao: 'inclinada', rendimento: '3' }, { medidas: [{ altura: '3', largura: '4.000001' }] })).value
+  assert.equal(above.telhado.unidades, 5)
+})
+
+for (const config of [{ medicao: '' }, { medicao: 'outro' }, { inclinacao: '' }, { inclinacao: '-1' }, { inclinacao: '30%' },
+  { tipoRendimento: 'outro' }, { unidadeCompra: 'm2' }, { rendimento: '' }, { rendimento: '0' }, { rendimento: '-1' },
+  { perda: '' }, { perda: '-1' }, { perda: '101' }, { inclinacao: '9'.repeat(200) },
+  { rendimento: '0.' + '0'.repeat(200) + '1' }, { tipoRendimento: 'consumo', rendimento: '0.' + '0'.repeat(200) + '1' }]) {
+  test(`telhado bloqueia configuração inválida: ${JSON.stringify(config)}`, () => {
+    assert.equal(calculateMaterial(roofInput(config)).ok, false)
+  })
+}
+
+test('telhado exige configuração e limita valor monetário', () => {
+  assert.equal(calculateMaterial(roofInput({}, { telhado: undefined })).ok, false)
+  assert.equal(calculateMaterial(roofInput({}, { precoUnitario: '99.999.999,99' })).ok, false)
 })

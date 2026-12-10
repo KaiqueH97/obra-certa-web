@@ -12,6 +12,12 @@ export type MaterialEstimate = {
     unidadeCompra: "m²" | "kg" | "L";
     detalhes: string;
   };
+  telhado?: {
+    unidades: number;
+    areaCobertura: string;
+    coberturaCompra: string;
+    detalhes: string;
+  };
   totalPecas?: number;
   totalSacos?: number;
   pesoCompra?: string;
@@ -71,6 +77,15 @@ function purchaseCeil(value: number): number {
     ? nearest : Math.ceil(value);
 }
 
+export type RoofInput = {
+  medicao: "" | "horizontal" | "inclinada";
+  inclinacao: string;
+  tipoRendimento: "cobertura" | "consumo";
+  rendimento: string;
+  unidadeCompra: "peca" | "pacote";
+  perda: string;
+};
+
 export type WaterproofingInput = {
   coberturaRolo: string;
   consumo: string;
@@ -81,6 +96,7 @@ export type WaterproofingInput = {
 
 export function calculateMaterial(input: {
   impermeabilizacao?: WaterproofingInput;
+  telhado?: RoofInput;
   material: string;
   alturaBloco?: string;
   comprimentoBloco?: string;
@@ -105,6 +121,46 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (input.superficie === "telhado") {
+    const config = input.telhado;
+    if (!config || !["horizontal", "inclinada"].includes(config.medicao)) {
+      return { ok: false, error: "Informe se as medidas do telhado são horizontais ou inclinadas." };
+    }
+    let slope = 0;
+    if (config.medicao === "horizontal") {
+      const text = config.inclinacao.trim();
+      slope = /^\d+(?:[.,]\d+)?$/.test(text) ? Number(text.replace(",", ".")) : NaN;
+      if (!Number.isFinite(slope) || slope < 0) return { ok: false, error: "Informe a inclinação em porcentagem, maior ou igual a zero." };
+    }
+    const lossText = config.perda.trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    const yieldValue = parseMeasurement(config.rendimento);
+    if (yieldValue === null || !["cobertura", "consumo"].includes(config.tipoRendimento) || !["peca", "pacote"].includes(config.unidadeCompra)) {
+      return { ok: false, error: "Informe um rendimento válido e a unidade de compra do telhado." };
+    }
+    const roofArea = area.value * Math.hypot(1, slope / 100);
+    const quantity = roofArea * (1 + loss / 100);
+    const coverage = config.tipoRendimento === "cobertura" ? yieldValue : 1 / yieldValue;
+    const units = purchaseCeil(quantity / coverage);
+    const purchased = units * coverage;
+    if (!Number.isFinite(roofArea) || !Number.isFinite(quantity) || quantity > Number.MAX_SAFE_INTEGER / 100 ||
+        !Number.isFinite(coverage) || coverage <= 0 || !Number.isSafeInteger(units) || units <= 0 ||
+        !Number.isFinite(purchased) || purchased > Number.MAX_SAFE_INTEGER / 100) {
+      return { ok: false, error: "Não foi possível estimar o telhado. Confira medidas, inclinação e rendimento." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `Preço por unidade de compra: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, units);
+    if (!cost.ok) return cost;
+    const decimal = (value: number) => value.toFixed(2).replace(".", ",");
+    const purchaseUnit = config.unidadeCompra === "peca" ? "peças" : "pacotes";
+    return { ok: true, value: {
+      area: decimal(area.value), quantidade: decimal(quantity), unidade: "m² com margem adicional", precoTotalEstimado: cost.value,
+      telhado: { unidades: units, areaCobertura: decimal(roofArea), coberturaCompra: decimal(purchased),
+        detalhes: `${units} ${purchaseUnit}; medidas ${config.medicao === "horizontal" ? `horizontais; inclinação: ${String(slope).replace(".", ",")}%` : "inclinadas"}; área informada: ${decimal(area.value)} m²; área da cobertura: ${decimal(roofArea)} m²; rendimento: ${String(yieldValue).replace(".", ",")} ${config.tipoRendimento === "cobertura" ? "m²/unidade de compra" : "unidades de compra/m²"}; margem adicional: ${String(loss).replace(".", ",") }%; cobertura útil comprada: ${decimal(purchased)} m²` },
+    } };
+  }
   if (input.superficie === "impermeabilizacao") {
     if (!["Manta Asfáltica", "Manta Líquida", "Argamassa Polimérica", "Emulsão Asfáltica"].includes(input.material)) {
       return { ok: false, error: "Selecione uma superfície e um material válidos." };
@@ -238,7 +294,7 @@ export function calculateMaterial(input: {
   let quantity = area.value;
   let unit = "m²";
   switch (input.superficie) {
-    case "piso": case "laje": case "telhado":
+    case "piso": case "laje":
       quantity *= 1.10;
       unit = "m² (já c/ 10% de quebra)";
       break;

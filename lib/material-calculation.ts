@@ -23,6 +23,7 @@ export type MaterialEstimate = {
     coberturaCompra: string;
     detalhes: string;
   };
+  laje?: { nome: string; volumeSemPerda: string; detalhes: string };
   totalPecas?: number;
   totalSacos?: number;
   pesoCompra?: string;
@@ -82,6 +83,13 @@ function purchaseCeil(value: number): number {
     ? nearest : Math.ceil(value);
 }
 
+export type SlabInput = {
+  espessura: string;
+  consumo: string;
+  unidadeConsumo: "m3" | "L";
+  perda: string;
+};
+
 export type CeilingInput = {
   unidadeCompra: "peca" | "pacote";
   cobertura: string;
@@ -109,6 +117,7 @@ export function calculateMaterial(input: {
   impermeabilizacao?: WaterproofingInput;
   telhado?: RoofInput;
   forro?: CeilingInput;
+  laje?: SlabInput;
   material: string;
   alturaBloco?: string;
   comprimentoBloco?: string;
@@ -133,6 +142,40 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (input.superficie === "laje") {
+    if (!["Concreto armado", "Lajota cerâmica", "Pré-moldada (treliçada)", "EPS (Isopor)", "Laje Maciça"].includes(input.material)) {
+      return { ok: false, error: "Selecione uma superfície e um material válidos." };
+    }
+    const config = input.laje;
+    if (!config) return { ok: false, error: "Informe os dados de concreto definidos para a laje." };
+    const solid = input.material === "Laje Maciça";
+    const value = parseMeasurement(solid ? config.espessura : config.consumo);
+    if (value === null) return { ok: false, error: solid
+      ? "Informe a espessura da laje maciça em centímetros, maior que zero."
+      : "Informe o consumo de concreto por m² do projeto, maior que zero." };
+    if (!solid && !["m3", "L"].includes(config.unidadeConsumo)) return { ok: false, error: "Selecione a unidade do consumo de concreto." };
+    const lossText = config.perda.trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    const factor = solid ? value / 100 : config.unidadeConsumo === "L" ? value / 1000 : value;
+    const netVolume = area.value * factor;
+    const volume = netVolume * (1 + loss / 100);
+    if (!Number.isFinite(netVolume) || netVolume < 0.001 || !Number.isFinite(volume) || volume > Number.MAX_SAFE_INTEGER / 1000) {
+      return { ok: false, error: "Não foi possível estimar o concreto da laje. Confira área, espessura ou consumo." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `Preço por m³: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, volume);
+    if (!cost.ok) return cost;
+    const decimal = (number: number, precision = 3) => number.toFixed(precision).replace(".", ",");
+    const premise = solid ? `espessura uniforme: ${String(value).replace(".", ",")} cm`
+      : `consumo de concreto in loco do projeto: ${String(value).replace(".", ",")} ${config.unidadeConsumo === "L" ? "L" : "m³"}/m²`;
+    return { ok: true, value: {
+      area: decimal(area.value, 2), quantidade: decimal(volume), unidade: "m³ de concreto estimados", precoTotalEstimado: cost.value,
+      laje: { nome: `Concreto para laje — ${input.material}`, volumeSemPerda: decimal(netVolume),
+        detalhes: `sistema: ${input.material}; área: ${decimal(area.value, 2)} m²; ${premise}; volume sem perda: ${decimal(netVolume)} m³; margem adicional: ${String(loss).replace(".", ",") }%` },
+    } };
+  }
   if (input.superficie === "forro") {
     const config = input.forro;
     if (!config || !["peca", "pacote"].includes(config.unidadeCompra)) {
@@ -334,7 +377,7 @@ export function calculateMaterial(input: {
   let quantity = area.value;
   let unit = "m²";
   switch (input.superficie) {
-    case "piso": case "laje":
+    case "piso":
       quantity *= 1.10;
       unit = "m² (já c/ 10% de quebra)";
       break;

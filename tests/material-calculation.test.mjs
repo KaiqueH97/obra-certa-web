@@ -51,7 +51,7 @@ test('peças são opcionais somente quando os dois campos estão vazios', () => 
 })
 
 test('preserva regras das superfícies de área e ignora dimensões de piso em outra superfície', () => {
-  for (const superficie of ['piso', 'laje']) {
+  for (const superficie of ['piso']) {
     assert.equal(calculateMaterial(input({ superficie })).value.quantidade, '13,20')
   }
   for (const superficie of ['parede', 'revestimento']) {
@@ -373,4 +373,53 @@ test('forro exige configuração, mantém limite monetário e isola outras famí
   const floor = calculateMaterial(ceilingInput({}, { superficie: 'piso', material: 'Cerâmica' })).value
   assert.equal(floor.forro, undefined)
   assert.equal(floor.quantidade, '13,20')
+})
+
+
+const slabInput = (config = {}, overrides = {}) => input({ superficie: 'laje', material: 'Laje Maciça', precoUnitario: '400',
+  laje: { espessura: '10', consumo: '', unidadeConsumo: 'm3', perda: '0', ...config }, ...overrides })
+
+test('laje maciça usa espessura uniforme e preço por m³, sem 10% automático', () => {
+  const result = calculateMaterial(slabInput()).value
+  assert.equal(result.quantidade, '1,200')
+  assert.equal(result.laje.volumeSemPerda, '1,200')
+  assert.equal(result.laje.nome, 'Concreto para laje — Laje Maciça')
+  assert.equal(result.precoTotalEstimado, 480)
+  const loss = calculateMaterial(slabInput({ perda: '5' })).value
+  assert.equal(loss.quantidade, '1,260')
+  assert.equal(loss.precoTotalEstimado, 504)
+})
+
+for (const material of ['Concreto armado', 'Lajota cerâmica', 'Pré-moldada (treliçada)', 'EPS (Isopor)']) {
+  test(`laje ${material} exige coeficiente do projeto e não usa espessura total`, () => {
+    assert.equal(calculateMaterial(slabInput({}, { material })).ok, false)
+    const m3 = calculateMaterial(slabInput({ consumo: '0,06', espessura: '100' }, { material })).value
+    const litres = calculateMaterial(slabInput({ consumo: '60', unidadeConsumo: 'L' }, { material })).value
+    assert.equal(m3.quantidade, '0,720')
+    assert.equal(litres.quantidade, m3.quantidade)
+    assert.equal(m3.precoTotalEstimado, 288)
+    assert.equal(m3.laje.nome, `Concreto para laje — ${material}`)
+  })
+}
+
+for (const config of [{ espessura: '' }, { espessura: '0' }, { espessura: '-1' }, { espessura: '10cm' },
+  { perda: '' }, { perda: '-1' }, { perda: '101' }, { espessura: '9'.repeat(200) }, { espessura: '0.00001' }]) {
+  test(`laje maciça bloqueia configuração inválida: ${JSON.stringify(config)}`, () => {
+    assert.equal(calculateMaterial(slabInput(config)).ok, false)
+  })
+}
+
+test('laje: consumo inválido, configuração ausente e limite monetário são recusados', () => {
+  for (const config of [{ consumo: '0' }, { consumo: '-1' }, { consumo: '60L' }, { consumo: '1', unidadeConsumo: 'kg' }, { consumo: '9'.repeat(200) }]) {
+    assert.equal(calculateMaterial(slabInput(config, { material: 'EPS (Isopor)' })).ok, false)
+  }
+  assert.equal(calculateMaterial(slabInput({}, { laje: undefined })).ok, false)
+  assert.equal(calculateMaterial(slabInput({}, { precoUnitario: '99.999.999,99' })).ok, false)
+  assert.equal(calculateMaterial(slabInput({}, { precoUnitario: '' })).value.precoTotalEstimado, 0)
+})
+
+test('laje preserva volume mínimo representável de 0,001 m³', () => {
+  const result = calculateMaterial(slabInput({ espessura: '0,1' }, { medidas: [{ altura: '1', largura: '1' }] })).value
+  assert.equal(result.quantidade, '0,001')
+  assert.equal(result.precoTotalEstimado, 0.4)
 })

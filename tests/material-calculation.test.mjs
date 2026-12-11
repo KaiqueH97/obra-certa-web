@@ -54,7 +54,7 @@ test('preserva regras das superfícies de área e ignora dimensões de piso em o
   for (const superficie of ['piso', 'laje']) {
     assert.equal(calculateMaterial(input({ superficie })).value.quantidade, '13,20')
   }
-  for (const superficie of ['parede', 'revestimento', 'forro']) {
+  for (const superficie of ['parede', 'revestimento']) {
     assert.equal(calculateMaterial(input({ superficie, comprimentoPiso: '0' })).value.quantidade, '12,00')
   }
   assert.equal(calculateMaterial(input({ superficie: '' })).ok, false)
@@ -328,4 +328,49 @@ for (const config of [{ medicao: '' }, { medicao: 'outro' }, { inclinacao: '' },
 test('telhado exige configuração e limita valor monetário', () => {
   assert.equal(calculateMaterial(roofInput({}, { telhado: undefined })).ok, false)
   assert.equal(calculateMaterial(roofInput({}, { precoUnitario: '99.999.999,99' })).ok, false)
+})
+
+
+const ceilingInput = (config = {}, overrides = {}) => input({ superficie: 'forro', material: 'Gesso acartonado (Drywall)', precoUnitario: '50',
+  forro: { unidadeCompra: 'peca', cobertura: '2,88', perda: '0', ...config }, ...overrides })
+
+for (const material of ['Gesso acartonado (Drywall)', 'Gesso em placas', 'PVC', 'Madeira', 'Metálico', 'Fibra Mineral (Acústico)']) {
+  test(`forro compra peças inteiras pela cobertura informada: ${material}`, () => {
+    const result = calculateMaterial(ceilingInput({}, { material })).value
+    assert.equal(result.quantidade, '12,00')
+    assert.equal(result.forro.unidades, 5)
+    assert.equal(result.forro.coberturaCompra, '14,40')
+    assert.equal(result.precoTotalEstimado, 250)
+    const loss = calculateMaterial(ceilingInput({ perda: '25' }, { material })).value
+    assert.equal(loss.quantidade, '15,00')
+    assert.equal(loss.forro.unidades, 6)
+    assert.equal(loss.precoTotalEstimado, 300)
+  })
+}
+
+test('forro: pacote usa cobertura total; múltiplos exatos não ganham outra unidade', () => {
+  const result = calculateMaterial(ceilingInput({ unidadeCompra: 'pacote', cobertura: '6' })).value
+  assert.equal(result.forro.unidades, 2)
+  assert.equal(result.forro.coberturaCompra, '12,00')
+  assert.equal(result.precoTotalEstimado, 100)
+  assert.match(result.forro.detalhes, /2 pacotes/)
+  assert.equal(calculateMaterial(ceilingInput({ cobertura: '1.2' })).value.forro.unidades, 10)
+  assert.equal(calculateMaterial(ceilingInput({ cobertura: '1.2' }, { medidas: [{ altura: '3', largura: '4.000001' }] })).value.forro.unidades, 11)
+  assert.equal(calculateMaterial(ceilingInput({}, { precoUnitario: '' })).value.precoTotalEstimado, 0)
+})
+
+for (const config of [{ cobertura: '' }, { cobertura: '0' }, { cobertura: '-1' }, { cobertura: '2m2' },
+  { unidadeCompra: 'm2' }, { perda: '' }, { perda: '101' }, { perda: '-1' },
+  { cobertura: '0.' + '0'.repeat(200) + '1' }, { cobertura: '9'.repeat(200) }]) {
+  test(`forro bloqueia configuração inválida: ${JSON.stringify(config)}`, () => {
+    assert.equal(calculateMaterial(ceilingInput(config)).ok, false)
+  })
+}
+
+test('forro exige configuração, mantém limite monetário e isola outras famílias', () => {
+  assert.equal(calculateMaterial(ceilingInput({}, { forro: undefined })).ok, false)
+  assert.equal(calculateMaterial(ceilingInput({}, { precoUnitario: '99.999.999,99' })).ok, false)
+  const floor = calculateMaterial(ceilingInput({}, { superficie: 'piso', material: 'Cerâmica' })).value
+  assert.equal(floor.forro, undefined)
+  assert.equal(floor.quantidade, '13,20')
 })

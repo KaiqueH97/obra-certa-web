@@ -18,6 +18,11 @@ export type MaterialEstimate = {
     coberturaCompra: string;
     detalhes: string;
   };
+  forro?: {
+    unidades: number;
+    coberturaCompra: string;
+    detalhes: string;
+  };
   totalPecas?: number;
   totalSacos?: number;
   pesoCompra?: string;
@@ -77,6 +82,12 @@ function purchaseCeil(value: number): number {
     ? nearest : Math.ceil(value);
 }
 
+export type CeilingInput = {
+  unidadeCompra: "peca" | "pacote";
+  cobertura: string;
+  perda: string;
+};
+
 export type RoofInput = {
   medicao: "" | "horizontal" | "inclinada";
   inclinacao: string;
@@ -97,6 +108,7 @@ export type WaterproofingInput = {
 export function calculateMaterial(input: {
   impermeabilizacao?: WaterproofingInput;
   telhado?: RoofInput;
+  forro?: CeilingInput;
   material: string;
   alturaBloco?: string;
   comprimentoBloco?: string;
@@ -121,6 +133,34 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (input.superficie === "forro") {
+    const config = input.forro;
+    if (!config || !["peca", "pacote"].includes(config.unidadeCompra)) {
+      return { ok: false, error: "Informe a unidade de compra e a cobertura útil do forro." };
+    }
+    const coverage = parseMeasurement(config.cobertura);
+    if (coverage === null) return { ok: false, error: "Informe uma cobertura útil do forro maior que zero, em m² por peça ou pacote." };
+    const lossText = config.perda.trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    const quantity = area.value * (1 + loss / 100);
+    const units = purchaseCeil(quantity / coverage);
+    const purchased = units * coverage;
+    if (!Number.isFinite(quantity) || quantity > Number.MAX_SAFE_INTEGER / 100 || !Number.isSafeInteger(units) || units <= 0 ||
+        !Number.isFinite(purchased) || purchased > Number.MAX_SAFE_INTEGER / 100) {
+      return { ok: false, error: "Não foi possível estimar o forro. Confira medidas e cobertura útil." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `Preço por unidade de compra: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, units);
+    if (!cost.ok) return cost;
+    const decimal = (value: number) => value.toFixed(2).replace(".", ",");
+    return { ok: true, value: {
+      area: decimal(area.value), quantidade: decimal(quantity), unidade: "m² com margem adicional", precoTotalEstimado: cost.value,
+      forro: { unidades: units, coberturaCompra: decimal(purchased),
+        detalhes: `${units} ${config.unidadeCompra === "peca" ? "peças" : "pacotes"}; área do forro: ${decimal(area.value)} m²; cobertura útil: ${String(coverage).replace(".", ",")} m²/unidade de compra; margem adicional: ${String(loss).replace(".", ",") }%; cobertura útil comprada: ${decimal(purchased)} m²; uma camada` },
+    } };
+  }
   if (input.superficie === "telhado") {
     const config = input.telhado;
     if (!config || !["horizontal", "inclinada"].includes(config.medicao)) {
@@ -299,7 +339,6 @@ export function calculateMaterial(input: {
       unit = "m² (já c/ 10% de quebra)";
       break;
     case "parede": case "revestimento": break;
-    case "forro": unit = "m² de forro"; break;
     default: return { ok: false, error: "Selecione uma superfície válida." };
   }
   const ceramic = isCeramicMaterial(input.superficie, input.material);

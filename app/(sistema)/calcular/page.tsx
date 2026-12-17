@@ -12,7 +12,7 @@ import { ProjectPicker, type ProjectOption } from "@/app/components/ProjectPicke
 import toast from "react-hot-toast";
 import { MutationGuard } from "@/app/components/MutationGuard";
 import { useConfirmedMutation } from "@/app/hooks/useConfirmedMutation";
-import { calculateMaterial, isAppliedCoating, type CoatingInput, isCeramicMaterial, isBaggedMortar, isMasonryMaterial, type SlabInput, type CeilingInput, type RoofInput, type WaterproofingInput, type MaterialEstimate } from "@/lib/material-calculation";
+import { calculateMaterial, isAppliedCoating, type CoatingInput, isCeramicMaterial, isMosaicMaterial, isBaggedMortar, isMasonryMaterial, type SlabInput, type CeilingInput, type RoofInput, type WaterproofingInput, type MaterialEstimate } from "@/lib/material-calculation";
 import { Calculator, Plus, X, Building2, Save, Ruler, CheckCircle2, DollarSign } from "lucide-react";
 
 const OPCOES_MATERIAIS: Record<string, { nome: string; tipos: string[] }> = {
@@ -104,8 +104,12 @@ export default function Calculadora() {
   const layer = superficie === "contrapiso" || superficie === "reboco";
   const bagged = isBaggedMortar(superficie, material);
   const painting = superficie === "pintura";
+  const [coberturaPlaca, setCoberturaPlaca] = useState("");
+  const mosaic = isMosaicMaterial(superficie, material);
   const ceramic = isCeramicMaterial(superficie, material);
+  const boxed = ceramic || mosaic;
   const resetPurchase = () => {
+    setCoberturaPlaca("");
     setRevestimento({ tipo: "consumo_total", valor: "", pesoEmbalagem: "", espessura: "", perda: "0" });
     setLaje({ espessura: "", consumo: "", unidadeConsumo: "m3", perda: "0" });
     setForro({ unidadeCompra: "peca", cobertura: "", perda: "0" });
@@ -145,7 +149,7 @@ export default function Calculadora() {
       toast.error(notice("Selecione uma superfície e um material válidos."));
       return;
     }
-    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos, espessuraCm, perdaCamada, consumoCamada, pesoSaco, alturaBloco, comprimentoBloco, juntaMm, perdaAlvenaria, impermeabilizacao, telhado, forro, laje, revestimento });
+    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, coberturaPlaca, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos, espessuraCm, perdaCamada, consumoCamada, pesoSaco, alturaBloco, comprimentoBloco, juntaMm, perdaAlvenaria, impermeabilizacao, telhado, forro, laje, revestimento });
     if (!calculo.ok) return toast.error(notice(calculo.error));
     setResultado({ ...calculo.value, materialNome: calculo.value.laje?.nome ?? material });
 
@@ -163,8 +167,9 @@ export default function Calculadora() {
     const infoTelhado = resultado.telhado ? ` (${resultado.telhado.detalhes})` : "";
     const infoForro = resultado.forro ? ` (${resultado.forro.detalhes})` : "";
     const infoRevestimento = resultado.revestimento ? ` (${resultado.revestimento.detalhes})` : "";
+    const infoPastilhas = resultado.pastilhas ? ` (${resultado.pastilhas.detalhes})` : "";
     const infoLaje = resultado.laje ? ` (${resultado.laje.detalhes})` : "";
-    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}${infoCamada}${infoAlvenaria}${infoImpermeabilizacao}${infoTelhado}${infoForro}${infoLaje}${infoRevestimento}`;
+    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}${infoCamada}${infoAlvenaria}${infoImpermeabilizacao}${infoTelhado}${infoForro}${infoLaje}${infoRevestimento}${infoPastilhas}`;
 
     const payload = {
       projeto_id: projetoSelecionado.id, nome: resultado.materialNome,
@@ -476,7 +481,7 @@ export default function Calculadora() {
                 <p className="text-sm text-work-muted">{p("Estimativa para um único tamanho de embalagem, sem margem adicional. O consumo varia conforme a superfície; use a ficha técnica do produto. Preparação e outros produtos são calculados separadamente.")}</p>
               </div>
             )}
-            {ceramic ? (
+            {boxed ? (
               <div className="space-y-3">
                 <label htmlFor="margem-perda" className="block font-bold text-work-ink">{p("Margem de perda (%)")}</label>
                 <input id="margem-perda" type="text" inputMode="decimal" value={margemPerda}
@@ -491,6 +496,16 @@ export default function Calculadora() {
               </div>
             ) : material && !painting && !layer && !masonry && !waterproof && !roof && !ceiling && !slab && !coating && (
               <p className="text-sm text-work-muted">{p("Para este material, o cálculo estima somente a área. Consulte o consumo e a embalagem do fabricante para planejar a compra.")}</p>
+            )}
+
+            {mosaic && (
+              <div className="space-y-3">
+                <label htmlFor="cobertura-placa" className="block font-bold text-work-ink">{p("Cobertura por placa/tela (m², opcional)")}</label>
+                <input id="cobertura-placa" type="text" inputMode="decimal" value={coberturaPlaca}
+                  onChange={e => setCoberturaPlaca(e.target.value)} aria-describedby="ajuda-placa"
+                  className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                <p id="ajuda-placa" className="text-sm text-work-muted">{p("Copie a cobertura útil da placa/tela completa indicada pelo fabricante, não as dimensões de cada pastilha. A cobertura por caixa determina a compra; placas são uma estimativa separada.")}</p>
+              </div>
             )}
 
             {/* Opcional: Tamanho do Piso */}
@@ -601,7 +616,7 @@ export default function Calculadora() {
 
             {/* NOVO CAMPO: Valor por m2/Unidade */}
             <div className="bg-work-positive-soft p-4 md:p-5 rounded-xl border border-emerald-200 mt-2">
-               {ceramic && <div className="mb-3">
+               {boxed && <div className="mb-3">
                  <label htmlFor="unidade-preco" className="block font-bold mb-2">{p("Unidade do preço")}</label>
                  <select id="unidade-preco" value={unidadePreco}
                    onChange={e => { setUnidadePreco(e.target.value as "m2" | "caixa"); setPrecoUnitario(""); }}
@@ -610,7 +625,7 @@ export default function Calculadora() {
                  </select>
                </div>}
                <label htmlFor="preco-metro" className="block text-work-positive text-sm font-bold mb-2 items-center gap-1">
-                 <DollarSign size={16} /> {p(coating ? "Preço por embalagem (Opcional)" : slab ? "Preço por m³ (Opcional)" : roof || ceiling ? "Preço por unidade de compra (Opcional)" : waterproof ? (roll ? "Preço por rolo (Opcional)" : "Preço por embalagem (Opcional)") : masonry ? "Preço por unidade (Opcional)" : layer ? (bagged ? "Preço por saco (Opcional)" : "Preço por m³ (Opcional)") : painting ? "Preço por embalagem (Opcional)" : ceramic && unidadePreco === "caixa" ? "Preço por caixa (Opcional)" : "Preço por m² (Opcional)")}
+                 <DollarSign size={16} /> {p(coating ? "Preço por embalagem (Opcional)" : slab ? "Preço por m³ (Opcional)" : roof || ceiling ? "Preço por unidade de compra (Opcional)" : waterproof ? (roll ? "Preço por rolo (Opcional)" : "Preço por embalagem (Opcional)") : masonry ? "Preço por unidade (Opcional)" : layer ? (bagged ? "Preço por saco (Opcional)" : "Preço por m³ (Opcional)") : painting ? "Preço por embalagem (Opcional)" : boxed && unidadePreco === "caixa" ? "Preço por caixa (Opcional)" : "Preço por m² (Opcional)")}
                </label>
                <div className="flex items-center bg-work-surface border border-emerald-300 rounded-lg px-3 focus-within:ring-2 focus-within:ring-work-positive transition-all shadow-sm">
                  <span className="text-work-positive font-bold text-sm">R$</span>
@@ -624,7 +639,7 @@ export default function Calculadora() {
                    placeholder={p("0,00")}
                  />
                </div>
-               <p className="text-xs text-work-positive mt-2 font-medium">{p(coating ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : slab ? "O custo considera o volume estimado com a margem informada, multiplicado pelo preço do concreto por m³." : roof || ceiling ? "O custo considera peças ou pacotes inteiros. Informe o preço da unidade de compra selecionada." : waterproof ? "O custo considera rolos ou embalagens inteiras, pelo preço de cada embalagem." : masonry ? "O custo considera a quantidade de peças inteiras. Informe o preço de uma peça, não do milheiro." : layer ? "O custo considera sacos inteiros ou o volume com perda, conforme o material selecionado." : painting ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : ceramic ? "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço." : "O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
+               <p className="text-xs text-work-positive mt-2 font-medium">{p(coating ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : slab ? "O custo considera o volume estimado com a margem informada, multiplicado pelo preço do concreto por m³." : roof || ceiling ? "O custo considera peças ou pacotes inteiros. Informe o preço da unidade de compra selecionada." : waterproof ? "O custo considera rolos ou embalagens inteiras, pelo preço de cada embalagem." : masonry ? "O custo considera a quantidade de peças inteiras. Informe o preço de uma peça, não do milheiro." : layer ? "O custo considera sacos inteiros ou o volume com perda, conforme o material selecionado." : painting ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : boxed ? "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço." : "O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
             </div>
 
             <button
@@ -721,6 +736,12 @@ export default function Calculadora() {
                     <p className="font-bold">{p("Compra: {count} caixas", { count: formatNumber(locale, resultado.totalCaixas, 0) })}</p>
                     <p>{p("Área comprada: {area} m²", { area: displayDecimal(resultado.areaCompra) })}</p>
                     {resultado.totalPecas !== undefined && <p className="text-sm">{p("As peças abaixo estimam a necessidade da área com perdas, não o conteúdo das caixas.")}</p>}
+                  </div>
+                )}
+                {resultado.pastilhas?.placas !== undefined && (
+                  <div className="bg-work-positive-soft p-4 text-work-positive space-y-2">
+                    <p className="font-bold">{p("Estimativa: {count} placas/telas", { count: formatNumber(locale, resultado.pastilhas.placas, 0) })}</p>
+                    <p className="text-sm">{p("As placas estimam a necessidade da área com perdas, não o conteúdo das caixas. Argamassa e rejunte não estão incluídos.")}</p>
                   </div>
                 )}
                 {resultado.totalPecas !== undefined && (

@@ -462,3 +462,32 @@ test('revestimento exige configuração e não interfere em cerâmicas', () => {
   assert.equal(ceramic.ok, true)
   assert.equal(ceramic.value.revestimento, undefined)
 })
+
+const mosaicInput = overrides => input({ superficie: 'revestimento', material: 'Pastilhas', margemPerda: '10', coberturaPlaca: '0,09', coberturaCaixa: '1,5', precoUnitario: '100', unidadePreco: 'caixa', ...overrides })
+test('pastilhas: separa placas necessárias de caixas compradas e calcula custo', () => {
+  const result = calculateMaterial(mosaicInput())
+  assert.equal(result.ok, true)
+  assert.equal(result.value.quantidade, '13,20')
+  assert.equal(result.value.pastilhas.placas, 147)
+  assert.equal(result.value.totalCaixas, 9)
+  assert.equal(result.value.areaCompra, '13,50')
+  assert.equal(result.value.totalPecas, undefined)
+  assert.equal(result.value.precoTotalEstimado, 900)
+  assert.match(result.value.pastilhas.detalhes, /cobertura por placa\/tela: 0,09 m²/)
+  assert.equal(calculateMaterial(mosaicInput({ unidadePreco: 'm2' })).value.precoTotalEstimado, 1350)
+})
+test('pastilhas: cobertura opcional permite área sem inventar placas ou caixas', () => {
+  const result = calculateMaterial(mosaicInput({ coberturaPlaca: '', coberturaCaixa: '', unidadePreco: 'm2', margemPerda: '0' }))
+  assert.equal(result.value.quantidade, '12,00')
+  assert.equal(result.value.pastilhas.placas, undefined)
+  assert.equal(result.value.totalCaixas, undefined)
+  assert.equal(result.value.precoTotalEstimado, 1200)
+})
+for (const config of [{ coberturaPlaca: '0' }, { coberturaPlaca: '-1' }, { coberturaPlaca: '1m²' }, { coberturaPlaca: '0.00000000000000001' }, { coberturaCaixa: '0' }, { coberturaCaixa: '' }, { margemPerda: '101' }]) {
+  test(`pastilhas rejeitam ${JSON.stringify(config)}`, () => assert.equal(calculateMaterial(mosaicInput(config)).ok, false))
+}
+test('pastilhas: dimensões antigas de peças são ignoradas e arredondamento exato não adiciona placa', () => {
+  const result = calculateMaterial(mosaicInput({ margemPerda: '0', coberturaPlaca: '0.1', comprimentoPiso: '2', larguraPiso: '2' }))
+  assert.equal(result.value.pastilhas.placas, 120)
+  assert.equal(calculateMaterial(input({ coberturaPlaca: '0' })).ok, true)
+})

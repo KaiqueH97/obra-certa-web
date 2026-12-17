@@ -25,6 +25,7 @@ export type MaterialEstimate = {
   };
   revestimento?: { embalagens: number; pesoCompra: string; detalhes: string };
   laje?: { nome: string; volumeSemPerda: string; detalhes: string };
+  pastilhas?: { placas?: number; detalhes: string };
   totalPecas?: number;
   totalSacos?: number;
   pesoCompra?: string;
@@ -66,6 +67,10 @@ export function calculateArea(measurements: Measurement[]): Result<number> {
 export function isCeramicMaterial(superficie: string, material: string): boolean {
   return (superficie === "piso" && ["Porcelanato", "Cerâmica"].includes(material)) ||
     (superficie === "revestimento" && material === "Cerâmica/Azulejo");
+}
+
+export function isMosaicMaterial(superficie: string, material: string): boolean {
+  return superficie === "revestimento" && material === "Pastilhas";
 }
 
 export function isBaggedMortar(superficie: string, material: string): boolean {
@@ -147,6 +152,7 @@ export function calculateMaterial(input: {
   demaos?: string;
   margemPerda?: string;
   coberturaCaixa?: string;
+  coberturaPlaca?: string;
   unidadePreco?: "m2" | "caixa";
   superficie: string;
   medidas: Measurement[];
@@ -436,7 +442,9 @@ export function calculateMaterial(input: {
     default: return { ok: false, error: "Selecione uma superfície válida." };
   }
   const ceramic = isCeramicMaterial(input.superficie, input.material);
-  if (ceramic) {
+  const mosaic = isMosaicMaterial(input.superficie, input.material);
+  const boxed = ceramic || mosaic;
+  if (boxed) {
     const text = (input.margemPerda ?? "10").trim();
     const margin = /^\d+(?:[.,]\d+)?$/.test(text) ? Number(text.replace(",", ".")) : NaN;
     if (!Number.isFinite(margin) || margin < 0 || margin > 100) {
@@ -463,9 +471,18 @@ export function calculateMaterial(input: {
     }
   }
 
+  let sheets: number | undefined;
+  let sheetCoverage: number | null = null;
+  if (mosaic && input.coberturaPlaca?.trim()) {
+    sheetCoverage = parseMeasurement(input.coberturaPlaca);
+    if (sheetCoverage === null) return { ok: false, error: "Informe uma cobertura por placa/tela maior que zero, em m²." };
+    sheets = purchaseCeil(quantity / sheetCoverage);
+    if (!Number.isSafeInteger(sheets) || sheets <= 0) return { ok: false, error: "Não foi possível estimar as placas. Confira a cobertura." };
+  }
+
   let boxes: number | undefined;
   let purchaseArea = quantity;
-  if (ceramic && input.coberturaCaixa?.trim()) {
+  if (boxed && input.coberturaCaixa?.trim()) {
     const coverage = parseMeasurement(input.coberturaCaixa);
     if (coverage === null) return { ok: false, error: "Informe uma cobertura por caixa maior que zero, em m²." };
     boxes = purchaseCeil(quantity / coverage);
@@ -474,7 +491,7 @@ export function calculateMaterial(input: {
       return { ok: false, error: "Não foi possível estimar as caixas. Confira a cobertura." };
     }
   }
-  const byBox = ceramic && input.unidadePreco === "caixa";
+  const byBox = boxed && input.unidadePreco === "caixa";
   if (byBox && boxes === undefined) return { ok: false, error: "Informe a cobertura por caixa para calcular o preço por caixa." };
   const price = parseMoney(input.precoUnitario, { allowEmpty: true });
   if (!price.ok) return { ok: false, error: `${byBox ? "Preço por caixa" : "Preço por m²"}: ${price.error}` };
@@ -484,6 +501,9 @@ export function calculateMaterial(input: {
     quantidade: quantity.toFixed(2).replace(".", ","),
     unidade: unit,
     area: area.value.toFixed(2).replace(".", ","),
+    pastilhas: mosaic ? { placas: sheets,
+      detalhes: `área: ${area.value.toFixed(2).replace(".", ",")} m²; perda: ${(input.margemPerda ?? "10").trim().replace(".", ",")}%${sheets === undefined ? "" : `; ~${sheets} placas/telas; cobertura por placa/tela: ${String(sheetCoverage).replace(".", ",")} m²`}${boxes === undefined ? "" : `; cobertura por caixa: ${String(parseMeasurement(input.coberturaCaixa!)).replace(".", ",")} m²`}`,
+    } : undefined,
     totalPecas: pieces,
     totalCaixas: boxes,
     areaCompra: boxes === undefined ? undefined : purchaseArea.toFixed(2).replace(".", ","),

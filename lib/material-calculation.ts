@@ -25,6 +25,7 @@ export type MaterialEstimate = {
   };
   revestimento?: { embalagens: number; pesoCompra: string; detalhes: string };
   laje?: { nome: string; volumeSemPerda: string; detalhes: string };
+  laminado?: { detalhes: string };
   pastilhas?: { placas?: number; detalhes: string };
   totalPecas?: number;
   totalSacos?: number;
@@ -67,6 +68,10 @@ export function calculateArea(measurements: Measurement[]): Result<number> {
 export function isCeramicMaterial(superficie: string, material: string): boolean {
   return (superficie === "piso" && ["Porcelanato", "Cerâmica"].includes(material)) ||
     (superficie === "revestimento" && material === "Cerâmica/Azulejo");
+}
+
+export function isLaminateMaterial(superficie: string, material: string): boolean {
+  return superficie === "piso" && material === "Laminado";
 }
 
 export function isMosaicMaterial(superficie: string, material: string): boolean {
@@ -443,7 +448,8 @@ export function calculateMaterial(input: {
   }
   const ceramic = isCeramicMaterial(input.superficie, input.material);
   const mosaic = isMosaicMaterial(input.superficie, input.material);
-  const boxed = ceramic || mosaic;
+  const laminate = isLaminateMaterial(input.superficie, input.material);
+  const boxed = ceramic || mosaic || laminate;
   if (boxed) {
     const text = (input.margemPerda ?? "10").trim();
     const margin = /^\d+(?:[.,]\d+)?$/.test(text) ? Number(text.replace(",", ".")) : NaN;
@@ -451,7 +457,7 @@ export function calculateMaterial(input: {
       return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
     }
     quantity = area.value * (1 + margin / 100);
-    unit = margin === 10 ? "m² (já c/ 10% de quebra)" : `m² (perda de ${margin}%)`;
+    unit = margin === 10 && !laminate ? "m² (já c/ 10% de quebra)" : `m² (perda de ${margin}%)`;
   }
   if (!Number.isFinite(quantity) || quantity > Number.MAX_SAFE_INTEGER / 100) {
     return { ok: false, error: "A quantidade ultrapassa o intervalo calculável. Confira as medidas." };
@@ -501,6 +507,9 @@ export function calculateMaterial(input: {
     quantidade: quantity.toFixed(2).replace(".", ","),
     unidade: unit,
     area: area.value.toFixed(2).replace(".", ","),
+    laminado: laminate ? {
+      detalhes: `área: ${area.value.toFixed(2).replace(".", ",")} m²; perda: ${(input.margemPerda ?? "10").trim().replace(".", ",")}%${boxes === undefined ? "; estimativa por área, sem caixas" : `; cobertura por caixa: ${String(parseMeasurement(input.coberturaCaixa!)).replace(".", ",")} m²`}`,
+    } : undefined,
     pastilhas: mosaic ? { placas: sheets,
       detalhes: `área: ${area.value.toFixed(2).replace(".", ",")} m²; perda: ${(input.margemPerda ?? "10").trim().replace(".", ",")}%${sheets === undefined ? "" : `; ~${sheets} placas/telas; cobertura por placa/tela: ${String(sheetCoverage).replace(".", ",")} m²`}${boxes === undefined ? "" : `; cobertura por caixa: ${String(parseMeasurement(input.coberturaCaixa!)).replace(".", ",")} m²`}`,
     } : undefined,

@@ -12,7 +12,7 @@ import { ProjectPicker, type ProjectOption } from "@/app/components/ProjectPicke
 import toast from "react-hot-toast";
 import { MutationGuard } from "@/app/components/MutationGuard";
 import { useConfirmedMutation } from "@/app/hooks/useConfirmedMutation";
-import { calculateMaterial, isAppliedCoating, type CoatingInput, isCeramicMaterial, isMosaicMaterial, isBaggedMortar, isMasonryMaterial, type SlabInput, type CeilingInput, type RoofInput, type WaterproofingInput, type MaterialEstimate } from "@/lib/material-calculation";
+import { calculateMaterial, isAppliedCoating, type CoatingInput, isCeramicMaterial, isLaminateMaterial, isMosaicMaterial, isBaggedMortar, isMasonryMaterial, type SlabInput, type CeilingInput, type RoofInput, type WaterproofingInput, type MaterialEstimate } from "@/lib/material-calculation";
 import { Calculator, Plus, X, Building2, Save, Ruler, CheckCircle2, DollarSign } from "lucide-react";
 
 const OPCOES_MATERIAIS: Record<string, { nome: string; tipos: string[] }> = {
@@ -107,7 +107,8 @@ export default function Calculadora() {
   const [coberturaPlaca, setCoberturaPlaca] = useState("");
   const mosaic = isMosaicMaterial(superficie, material);
   const ceramic = isCeramicMaterial(superficie, material);
-  const boxed = ceramic || mosaic;
+  const laminate = isLaminateMaterial(superficie, material);
+  const boxed = ceramic || mosaic || laminate;
   const resetPurchase = () => {
     setCoberturaPlaca("");
     setRevestimento({ tipo: "consumo_total", valor: "", pesoEmbalagem: "", espessura: "", perda: "0" });
@@ -167,9 +168,10 @@ export default function Calculadora() {
     const infoTelhado = resultado.telhado ? ` (${resultado.telhado.detalhes})` : "";
     const infoForro = resultado.forro ? ` (${resultado.forro.detalhes})` : "";
     const infoRevestimento = resultado.revestimento ? ` (${resultado.revestimento.detalhes})` : "";
+    const infoLaminado = resultado.laminado ? ` (${resultado.laminado.detalhes})` : "";
     const infoPastilhas = resultado.pastilhas ? ` (${resultado.pastilhas.detalhes})` : "";
     const infoLaje = resultado.laje ? ` (${resultado.laje.detalhes})` : "";
-    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}${infoCamada}${infoAlvenaria}${infoImpermeabilizacao}${infoTelhado}${infoForro}${infoLaje}${infoRevestimento}${infoPastilhas}`;
+    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}${infoCamada}${infoAlvenaria}${infoImpermeabilizacao}${infoTelhado}${infoForro}${infoLaje}${infoRevestimento}${infoPastilhas}${infoLaminado}`;
 
     const payload = {
       projeto_id: projetoSelecionado.id, nome: resultado.materialNome,
@@ -487,7 +489,7 @@ export default function Calculadora() {
                 <input id="margem-perda" type="text" inputMode="decimal" value={margemPerda}
                   onChange={e => setMargemPerda(e.target.value)} aria-describedby="ajuda-perda"
                   className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
-                <p id="ajuda-perda" className="text-sm text-work-muted">{p("10% é uma sugestão inicial. Ajuste conforme recortes e paginação. Argamassa e rejunte não estão incluídos.")}</p>
+                <p id="ajuda-perda" className="text-sm text-work-muted">{p(laminate ? "10% é uma sugestão inicial. Ajuste conforme o sentido de instalação, recortes e orientação do fabricante. Manta, rodapés, perfis, adesivos e mão de obra não estão incluídos." : "10% é uma sugestão inicial. Ajuste conforme recortes e paginação. Argamassa e rejunte não estão incluídos.")}</p>
                 <label htmlFor="cobertura-caixa" className="block font-bold text-work-ink">{p("Cobertura por caixa (m², opcional)")}</label>
                 <input id="cobertura-caixa" type="text" inputMode="decimal" value={coberturaCaixa}
                   onChange={e => setCoberturaCaixa(e.target.value)} aria-describedby="ajuda-caixa"

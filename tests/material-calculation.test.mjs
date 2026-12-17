@@ -491,3 +491,39 @@ test('pastilhas: dimensões antigas de peças são ignoradas e arredondamento ex
   assert.equal(result.value.pastilhas.placas, 120)
   assert.equal(calculateMaterial(input({ coberturaPlaca: '0' })).ok, true)
 })
+
+const laminateInput = overrides => input({ material: 'Laminado', margemPerda: '7', coberturaCaixa: '2,5', unidadePreco: 'caixa', precoUnitario: '100', ...overrides })
+test('laminado: perda ajustável, caixas inteiras e preço pela compra', () => {
+  const result = calculateMaterial(laminateInput())
+  assert.equal(result.ok, true)
+  assert.equal(result.value.quantidade, '12,84')
+  assert.equal(result.value.unidade, 'm² (perda de 7%)')
+  assert.equal(result.value.totalCaixas, 6)
+  assert.equal(result.value.areaCompra, '15,00')
+  assert.equal(result.value.precoTotalEstimado, 600)
+  assert.match(result.value.laminado.detalhes, /perda: 7%; cobertura por caixa: 2,5 m²/)
+  assert.equal(calculateMaterial(laminateInput({ unidadePreco: 'm2' })).value.precoTotalEstimado, 1500)
+})
+test('laminado: sem embalagem estima área e não inventa quantidade de réguas', () => {
+  const result = calculateMaterial(laminateInput({ coberturaCaixa: '', unidadePreco: 'm2', margemPerda: '0', comprimentoPiso: '134', larguraPiso: '18.7' }))
+  assert.equal(result.value.quantidade, '12,00')
+  assert.equal(result.value.totalCaixas, undefined)
+  assert.equal(result.value.totalPecas, undefined)
+  assert.equal(result.value.precoTotalEstimado, 1200)
+  assert.match(result.value.laminado.detalhes, /sem caixas/)
+})
+test('laminado: arredonda apenas a compra e preserva precisão da cobertura', () => {
+  const result = calculateMaterial(laminateInput({ medidas: [{ altura: '2', largura: '2.5' }], margemPerda: '0' }))
+  assert.equal(result.value.totalCaixas, 2)
+  const precise = calculateMaterial(laminateInput({ coberturaCaixa: '2.2552' }))
+  assert.equal(precise.value.totalCaixas, 6)
+  assert.match(precise.value.laminado.detalhes, /2,2552 m²/)
+})
+for (const config of [{ margemPerda: '-1' }, { margemPerda: '101' }, { margemPerda: '' }, { coberturaCaixa: '' }, { coberturaCaixa: '0' }, { coberturaCaixa: '2m²' }, { coberturaCaixa: '0.00000000000000001' }, { precoUnitario: 'abc' }]) {
+  test(`laminado recusa ${JSON.stringify(config)}`, () => assert.equal(calculateMaterial(laminateInput(config)).ok, false))
+}
+test('laminado não altera vinílico ou cerâmica nem aplica regra fora de piso', () => {
+  for (const config of [{ material: 'Vinílico' }, { material: 'Cerâmica' }, { superficie: 'parede', material: 'Laminado' }]) {
+    assert.equal(calculateMaterial(input(config)).value.laminado, undefined)
+  }
+})

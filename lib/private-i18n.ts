@@ -345,6 +345,7 @@ const english = {
   "As placas estimam a necessidade da área com perdas, não o conteúdo das caixas. Argamassa e rejunte não estão incluídos.": "Sheets estimate the required area including waste, not the contents of the boxes. Mortar and grout are not included.",
   "Informe uma cobertura por placa/tela maior que zero, em m².": "Enter sheet coverage greater than zero, in m².",
   "Não foi possível estimar as placas. Confira a cobertura.": "We could not estimate the sheets. Check the coverage.",
+  "10% é uma sugestão inicial. Ajuste conforme o sentido de instalação, recortes e orientação do fabricante. Manta, rodapés, perfis, adesivos e mão de obra não estão incluídos.": "10% is an initial suggestion. Adjust for installation direction, cuts and manufacturer guidance. Underlay, skirting boards, profiles, adhesives and labour are not included.",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",

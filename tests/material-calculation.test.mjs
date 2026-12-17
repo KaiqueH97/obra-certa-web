@@ -423,3 +423,42 @@ test('laje preserva volume mínimo representável de 0,001 m³', () => {
   assert.equal(result.quantidade, '0,001')
   assert.equal(result.precoTotalEstimado, 0.4)
 })
+
+const coatingInput = overrides => input({ superficie: 'revestimento', material: 'Massa Corrida', precoUnitario: '80',
+  revestimento: { tipo: 'consumo_total', valor: '2', pesoEmbalagem: '20', espessura: '', perda: '0', ...overrides } })
+
+for (const material of ['Massa Corrida', 'Textura tradicional', 'Textura Projetada', 'Monocapa']) {
+  test(`revestimento ${material}: compra embalagens inteiras e aplica perda uma vez`, () => {
+    const result = calculateMaterial({ ...coatingInput({ perda: '10' }), material })
+    assert.equal(result.ok, true)
+    assert.equal(result.value.quantidade, '26,40')
+    assert.equal(result.value.revestimento.embalagens, 2)
+    assert.equal(result.value.revestimento.pesoCompra, '40,00')
+    assert.equal(result.value.precoTotalEstimado, 160)
+    assert.match(result.value.revestimento.detalhes, /consumo total: 2 kg\/m²/)
+  })
+}
+test('revestimento: rendimento acabado já inclui todas as demãos', () => {
+  const result = calculateMaterial(coatingInput({ tipo: 'rendimento_acabado', valor: '15' }))
+  assert.equal(result.value.quantidade, '16,00')
+  assert.equal(result.value.revestimento.embalagens, 1)
+  assert.equal(result.value.precoTotalEstimado, 80)
+})
+test('revestimento: consumo por cm usa espessura total e aceita vírgula', () => {
+  const result = calculateMaterial(coatingInput({ tipo: 'consumo_espessura', valor: '18', espessura: '1,5', pesoEmbalagem: '30' }))
+  assert.equal(result.value.quantidade, '324,00')
+  assert.equal(result.value.revestimento.embalagens, 11)
+  assert.equal(result.value.precoTotalEstimado, 880)
+  assert.match(result.value.revestimento.detalhes, /espessura: 1,5 cm/)
+})
+for (const config of [{ valor: '' }, { valor: '0' }, { valor: '2kg' }, { pesoEmbalagem: '0' }, { perda: '-1' }, { perda: '101' }, { tipo: 'invalido' }, { tipo: 'consumo_espessura', espessura: '' }, { valor: '9'.repeat(400) }, { valor: '0.0000001' }, { pesoEmbalagem: '0.0000000000000001' }]) {
+  test(`revestimento recusa configuração inválida ${JSON.stringify(config).slice(0,80)}`, () => {
+    assert.equal(calculateMaterial(coatingInput(config)).ok, false)
+  })
+}
+test('revestimento exige configuração e não interfere em cerâmicas', () => {
+  assert.equal(calculateMaterial({ ...coatingInput(), revestimento: undefined }).ok, false)
+  const ceramic = calculateMaterial({ ...coatingInput(), material: 'Cerâmica/Azulejo' })
+  assert.equal(ceramic.ok, true)
+  assert.equal(ceramic.value.revestimento, undefined)
+})

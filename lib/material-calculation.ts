@@ -23,6 +23,7 @@ export type MaterialEstimate = {
     coberturaCompra: string;
     detalhes: string;
   };
+  revestimento?: { embalagens: number; pesoCompra: string; detalhes: string };
   laje?: { nome: string; volumeSemPerda: string; detalhes: string };
   totalPecas?: number;
   totalSacos?: number;
@@ -83,6 +84,18 @@ function purchaseCeil(value: number): number {
     ? nearest : Math.ceil(value);
 }
 
+export function isAppliedCoating(superficie: string, material: string): boolean {
+  return superficie === "revestimento" && ["Textura tradicional", "Textura Projetada", "Monocapa", "Massa Corrida"].includes(material);
+}
+
+export type CoatingInput = {
+  tipo: "consumo_total" | "rendimento_acabado" | "consumo_espessura";
+  valor: string;
+  pesoEmbalagem: string;
+  espessura: string;
+  perda: string;
+};
+
 export type SlabInput = {
   espessura: string;
   consumo: string;
@@ -114,6 +127,7 @@ export type WaterproofingInput = {
 };
 
 export function calculateMaterial(input: {
+  revestimento?: CoatingInput;
   impermeabilizacao?: WaterproofingInput;
   telhado?: RoofInput;
   forro?: CeilingInput;
@@ -142,6 +156,43 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (isAppliedCoating(input.superficie, input.material)) {
+    const config = input.revestimento;
+    if (!config || !["consumo_total", "rendimento_acabado", "consumo_espessura"].includes(config.tipo)) {
+      return { ok: false, error: "Informe o consumo ou rendimento do revestimento." };
+    }
+    const value = parseMeasurement(config.valor);
+    const pack = parseMeasurement(config.pesoEmbalagem);
+    if (value === null) return { ok: false, error: "Informe um consumo ou rendimento maior que zero." };
+    if (pack === null) return { ok: false, error: "Informe o peso da embalagem em kg, maior que zero." };
+    const thickness = config.tipo === "consumo_espessura" ? parseMeasurement(config.espessura) : 1;
+    if (thickness === null) return { ok: false, error: "Informe a espessura do revestimento em cm, maior que zero." };
+    const lossText = config.perda.trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    const net = config.tipo === "rendimento_acabado" ? area.value / value * pack : area.value * value * thickness;
+    const weight = net * (1 + loss / 100);
+    const packs = purchaseCeil(weight / pack);
+    const purchased = packs * pack;
+    if (!Number.isFinite(weight) || weight < 0.01 || weight > Number.MAX_SAFE_INTEGER / 100 ||
+        !Number.isSafeInteger(packs) || packs < 1 || !Number.isFinite(purchased) || purchased > Number.MAX_SAFE_INTEGER / 100) {
+      return { ok: false, error: "Não foi possível estimar o revestimento. Confira consumo, área e embalagem." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `Preço por embalagem: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, packs);
+    if (!cost.ok) return cost;
+    const decimal = (number: number) => number.toFixed(2).replace(".", ",");
+    const precise = (number: number) => String(number).replace(".", ",");
+    const premise = config.tipo === "rendimento_acabado" ? `rendimento acabado: ${precise(value)} m²/embalagem`
+      : config.tipo === "consumo_espessura" ? `consumo: ${precise(value)} kg/m²/cm; espessura: ${precise(thickness)} cm`
+      : `consumo total: ${precise(value)} kg/m²`;
+    return { ok: true, value: {
+      quantidade: decimal(weight), unidade: "kg estimados", area: decimal(area.value), precoTotalEstimado: cost.value,
+      revestimento: { embalagens: packs, pesoCompra: decimal(purchased),
+        detalhes: `${packs} embalagens de ${precise(pack)} kg; compra: ${decimal(purchased)} kg; área: ${decimal(area.value)} m²; ${premise}; margem adicional: ${precise(loss)}%` },
+    } };
+  }
   if (input.superficie === "laje") {
     if (!["Concreto armado", "Lajota cerâmica", "Pré-moldada (treliçada)", "EPS (Isopor)", "Laje Maciça"].includes(input.material)) {
       return { ok: false, error: "Selecione uma superfície e um material válidos." };

@@ -92,8 +92,8 @@ for (const patch of [{ margemPerda: '' }, { margemPerda: '-1' }, { margemPerda: 
   })
 }
 
-test('epóxi e outras famílias não calculam peças ou caixas cerâmicas', () => {
-  const result = calculateMaterial(input({ material: 'Epóxi (Porcelanato Líquido)', comprimentoPiso: '60', larguraPiso: '60', coberturaCaixa: '2', unidadePreco: 'caixa' })).value
+test('epóxi usa kits e ignora peças e caixas cerâmicas', () => {
+  const result = calculateMaterial(input({ material: 'Epóxi (Porcelanato Líquido)', epoxi: { tipo: 'total', consumo: '3', pesoKit: '10', espessura: '', perda: '0' }, comprimentoPiso: '60', larguraPiso: '60', coberturaCaixa: '2', unidadePreco: 'caixa' })).value
   assert.equal(result.totalPecas, undefined)
   assert.equal(result.totalCaixas, undefined)
 })
@@ -659,4 +659,39 @@ test('piso mineral: soma áreas, aceita perda zero e preserva limites monetário
   assert.equal(calculateMaterial({ ...mineralInput(), precoUnitario: '99.999.999,99' }).ok, false)
   assert.equal(calculateMaterial({ ...mineralInput(), pisoMineral: undefined }).ok, false)
   assert.equal(calculateMaterial(input()).value.pisoMineral, undefined)
+})
+
+const epoxyInput = overrides => input({ material: 'Epóxi (Porcelanato Líquido)', precoUnitario: '300',
+  epoxi: { tipo: 'espessura', consumo: '1,5', espessura: '2', pesoKit: '10', perda: '0', ...overrides } })
+test('epóxi: espessura em mm e compra por kit completo', () => {
+  const result = calculateMaterial(epoxyInput())
+  assert.equal(result.ok, true)
+  assert.equal(result.value.quantidade, '36,00')
+  assert.equal(result.value.epoxi.kits, 4)
+  assert.equal(result.value.epoxi.pesoCompra, '40,00')
+  assert.equal(result.value.precoTotalEstimado, 1200)
+  assert.match(result.value.epoxi.detalhes, /1,5 kg\/m²\/mm; espessura: 2 mm/)
+})
+test('epóxi: consumo total não multiplica espessura e perda é aplicada uma vez', () => {
+  const result = calculateMaterial(epoxyInput({ tipo: 'total', consumo: '3', espessura: '200', perda: '10' }))
+  assert.equal(result.value.quantidade, '39,60')
+  assert.equal(result.value.epoxi.kits, 4)
+  assert.match(result.value.epoxi.detalhes, /3 kg\/m² total/)
+  assert.doesNotMatch(result.value.epoxi.detalhes, /espessura:/)
+})
+test('epóxi: embalagens exatas, soma de áreas e preço vazio', () => {
+  const result = calculateMaterial({ ...epoxyInput({ pesoKit: '9' }), precoUnitario: '', medidas: [{ altura: '2', largura: '3' }, { altura: '2', largura: '3' }] })
+  assert.equal(result.value.epoxi.kits, 4)
+  assert.equal(result.value.precoTotalEstimado, 0)
+})
+for (const config of [{ tipo: '' }, { tipo: 'demao' }, { consumo: '' }, { consumo: '0' }, { consumo: '2kg' }, { consumo: '9'.repeat(400) }, { consumo: '0.000001' }, { pesoKit: '0' }, { pesoKit: '0.00000000000000001' }, { espessura: '' }, { espessura: '-1' }, { perda: '101' }, { perda: '-1' }]) {
+  test(`epóxi rejeita ${JSON.stringify(config).slice(0,80)}`, () => assert.equal(calculateMaterial(epoxyInput(config)).ok, false))
+}
+test('epóxi: configuração obrigatória, limite de custo e distinção da tinta', () => {
+  assert.equal(calculateMaterial({ ...epoxyInput(), epoxi: undefined }).ok, false)
+  assert.equal(calculateMaterial({ ...epoxyInput(), precoUnitario: '99.999.999,99' }).ok, false)
+  const paint = calculateMaterial(input({ superficie: 'pintura', material: 'Tinta Epóxi', rendimentoEmbalagem: '20', litrosEmbalagem: '3.6', tipoRendimento: 'acabado' }))
+  assert.equal(paint.ok, true)
+  assert.equal(paint.value.epoxi, undefined)
+  assert.equal(paint.value.unidade, 'L estimados')
 })

@@ -412,6 +412,24 @@ const english = {
   "Informe a cobertura da peça ou embalagem em m², maior que zero.": "Enter coverage per unit or package in m², greater than zero.",
   "Não foi possível estimar a compra do piso. Confira a cobertura.": "We could not estimate the flooring purchase. Check coverage.",
   "Não foi possível estimar a compra do piso. Confira área, espessura e cobertura.": "We could not estimate the flooring purchase. Check area, thickness and coverage.",
+  "Compra de resina e endurecedor para piso epóxi": "Epoxy flooring resin and hardener purchase",
+  "Consumo indicado na ficha técnica": "Consumption specified in the data sheet",
+  "Consumo por milímetro (kg/m²/mm)": "Consumption per millimetre (kg/m²/mm)",
+  "Espessura total da camada epóxi (mm)": "Total epoxy layer thickness (mm)",
+  "Use o consumo da resina e endurecedor juntos (A+B) para a aplicação escolhida. Não use consumo da mistura com areia ou cargas. No consumo total, inclua todas as camadas do mesmo produto; no consumo por mm, use a espessura total prevista na ficha técnica e no projeto.": "Use the combined resin and hardener consumption (A+B) for the selected application. Do not use consumption of a mix containing sand or fillers. Total consumption must include all layers of the same product; for consumption per mm, use the total thickness specified in the data sheet and design.",
+  "Peso do kit completo de resina + endurecedor (kg)": "Weight of the complete resin + hardener kit (kg)",
+  "Some os pesos líquidos de A e B do mesmo kit. Não inclua areia, cargas, água ou solventes. Não converta litros em kg sem a densidade. A calculadora não define a proporção de mistura.": "Add the net weights of A and B from the same kit. Exclude sand, fillers, water and solvents. Do not convert litres to kg without the density. The calculator does not specify the mixing ratio.",
+  "Aplique apenas perdas ainda não incluídas no consumo. Primer, cargas, acabamento, preparo da base e mão de obra ficam separados. Use um cálculo para cada produto e configuração de aplicação.": "Apply only waste not already included in consumption. Primer, fillers, finish, substrate preparation and labour are separate. Use a separate calculation for each product and application configuration.",
+  "Preço por kit (Opcional)": "Price per kit (optional)",
+  "Preço por kit": "Price per kit",
+  "Informe o preço do kit completo de resina e endurecedor. O custo considera kits inteiros.": "Enter the price of the complete resin and hardener kit. Cost uses whole kits.",
+  "Compra: {count} kits": "Purchase: {count} kits",
+  "Resina e endurecedor para piso epóxi": "Resin and hardener for epoxy flooring",
+  "Selecione o tipo de consumo da resina epóxi.": "Select the epoxy resin consumption type.",
+  "Informe o consumo de resina e endurecedor maior que zero.": "Enter resin and hardener consumption greater than zero.",
+  "Informe o peso total do kit de resina e endurecedor em kg, maior que zero.": "Enter the total resin and hardener kit weight in kg, greater than zero.",
+  "Informe a espessura da camada epóxi em milímetros, maior que zero.": "Enter the epoxy layer thickness in millimetres, greater than zero.",
+  "Não foi possível estimar os kits de epóxi. Confira área, consumo, espessura e peso.": "We could not estimate the epoxy kits. Check area, consumption, thickness and weight.",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",
@@ -599,7 +617,7 @@ export function privateMessage(locale: Locale, message: string): { text: string;
     if (waste) return { text: `m² (${waste[1]}% waste allowance)`, lang: "en" };
     const area = /^Área (\d+): informe altura e largura maiores que zero, como 3,50 ou 3\.50, sem unidades ou separador de milhar\.$/.exec(message);
     if (area) return { text: `Area ${area[1]}: enter height and width greater than zero, such as 3.50 or 3,50, without units or thousands separators.`, lang: "en" };
-    const prefixed = /^(Preço por metro linear|Preço por chapa|Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço por rolo|Preço por unidade de compra|Preço do material|Lançamento): (.+)$/.exec(message);
+    const prefixed = /^(Preço por kit|Preço por metro linear|Preço por chapa|Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço por rolo|Preço por unidade de compra|Preço do material|Lançamento): (.+)$/.exec(message);
     if (prefixed) {
       const detail = privateMessage(locale, prefixed[2]);
       if (detail.lang === "en") return { text: `${privateText(locale, prefixed[1] as PrivateMessageKey)}: ${detail.text}`, lang: "en" };

@@ -25,6 +25,7 @@ export type MaterialEstimate = {
   };
   revestimento?: { embalagens: number; pesoCompra: string; detalhes: string };
   laje?: { nome: string; volumeSemPerda: string; detalhes: string };
+  epoxi?: { nome: string; kits: number; pesoCompra: string; detalhes: string };
   pisoMineral?: { nome: string; areaCompra?: string; detalhes: string };
   pisoFlexivel?: { areaCompra: string; cortes?: { faixas: number; comprimento: string }[]; detalhes: string };
   chapasParede?: { nome: string; areaChapas: string; areaCompra: string; detalhes: string };
@@ -121,6 +122,18 @@ export function isMineralFloor(superficie: string, material: string): boolean {
   return superficie === "piso" && ["Cimentício", "Pedras Naturais"].includes(material);
 }
 
+export function isEpoxyFloor(superficie: string, material: string): boolean {
+  return superficie === "piso" && material === "Epóxi (Porcelanato Líquido)";
+}
+
+export type EpoxyInput = {
+  tipo: "" | "total" | "espessura";
+  consumo: string;
+  espessura: string;
+  pesoKit: string;
+  perda: string;
+};
+
 export type MineralFloorInput = {
   formato: "" | "peca" | "embalagem" | "area" | "moldado";
   cobertura: string;
@@ -175,6 +188,7 @@ export type WaterproofingInput = {
 };
 
 export function calculateMaterial(input: {
+  epoxi?: EpoxyInput;
   pisoMineral?: MineralFloorInput;
   pisoFlexivel?: FlexibleFloorInput;
   chapasParede?: WallBoardInput;
@@ -208,6 +222,39 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (isEpoxyFloor(input.superficie, input.material)) {
+    const config = input.epoxi;
+    if (!config || !["total", "espessura"].includes(config.tipo)) return { ok: false, error: "Selecione o tipo de consumo da resina epóxi." };
+    const consumption = parseMeasurement(config.consumo);
+    const kitWeight = parseMeasurement(config.pesoKit);
+    if (consumption === null) return { ok: false, error: "Informe o consumo de resina e endurecedor maior que zero." };
+    if (kitWeight === null) return { ok: false, error: "Informe o peso total do kit de resina e endurecedor em kg, maior que zero." };
+    const thickness = config.tipo === "espessura" ? parseMeasurement(config.espessura) : 1;
+    if (thickness === null) return { ok: false, error: "Informe a espessura da camada epóxi em milímetros, maior que zero." };
+    const lossText = config.perda.trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    const weight = area.value * consumption * thickness * (1 + loss / 100);
+    const kits = purchaseCeil(weight / kitWeight);
+    const purchaseWeight = kits * kitWeight;
+    if (!Number.isFinite(weight) || weight < 0.01 || weight > Number.MAX_SAFE_INTEGER / 100 || !Number.isSafeInteger(kits) || kits < 1 ||
+        !Number.isFinite(purchaseWeight) || purchaseWeight > Number.MAX_SAFE_INTEGER / 100) {
+      return { ok: false, error: "Não foi possível estimar os kits de epóxi. Confira área, consumo, espessura e peso." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `Preço por kit: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, kits);
+    if (!cost.ok) return cost;
+    const decimal = (value: number) => value.toFixed(2).replace(".", ",");
+    const precise = (value: number) => String(value).replace(".", ",");
+    const premise = config.tipo === "espessura" ? `${precise(consumption)} kg/m²/mm; espessura: ${precise(thickness)} mm`
+      : `${precise(consumption)} kg/m² total para todas as camadas do produto`;
+    return { ok: true, value: {
+      quantidade: decimal(weight), unidade: "kg estimados", area: decimal(area.value), precoTotalEstimado: cost.value,
+      epoxi: { nome: "Resina e endurecedor para piso epóxi", kits, pesoCompra: decimal(purchaseWeight),
+        detalhes: `área: ${decimal(area.value)} m²; consumo de resina e endurecedor: ${premise}; perda: ${precise(loss)}%; ${kits} kits de ${precise(kitWeight)} kg; compra: ${decimal(purchaseWeight)} kg` },
+    } };
+  }
   if (isMineralFloor(input.superficie, input.material)) {
     const config = input.pisoMineral;
     if (!config || !["peca", "embalagem", "area", "moldado"].includes(config.formato) ||

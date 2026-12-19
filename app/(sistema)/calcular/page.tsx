@@ -12,7 +12,7 @@ import { ProjectPicker, type ProjectOption } from "@/app/components/ProjectPicke
 import toast from "react-hot-toast";
 import { MutationGuard } from "@/app/components/MutationGuard";
 import { useConfirmedMutation } from "@/app/hooks/useConfirmedMutation";
-import { calculateMaterial, isMineralFloor, type MineralFloorInput, isFlexibleFloor, type FlexibleFloorInput, isWallBoardMaterial, type WallBoardInput, isAppliedCoating, type CoatingInput, isCeramicMaterial, isLaminateMaterial, isMosaicMaterial, isBaggedMortar, isMasonryMaterial, type SlabInput, type CeilingInput, type RoofInput, type WaterproofingInput, type MaterialEstimate } from "@/lib/material-calculation";
+import { calculateMaterial, isEpoxyFloor, type EpoxyInput, isMineralFloor, type MineralFloorInput, isFlexibleFloor, type FlexibleFloorInput, isWallBoardMaterial, type WallBoardInput, isAppliedCoating, type CoatingInput, isCeramicMaterial, isLaminateMaterial, isMosaicMaterial, isBaggedMortar, isMasonryMaterial, type SlabInput, type CeilingInput, type RoofInput, type WaterproofingInput, type MaterialEstimate } from "@/lib/material-calculation";
 import { Calculator, Plus, X, Building2, Save, Ruler, CheckCircle2, DollarSign } from "lucide-react";
 
 const OPCOES_MATERIAIS: Record<string, { nome: string; tipos: string[] }> = {
@@ -96,6 +96,8 @@ export default function Calculadora() {
   const [chapasParede, setChapasParede] = useState<WallBoardInput>({ faces: "", camadas: "", cobertura: "", perda: "0" });
   const [pisoFlexivel, setPisoFlexivel] = useState<FlexibleFloorInput>({ formato: "", cobertura: "", perda: "0", largura: "", larguraUtil: "", sobraCm: "" });
   const [pisoMineral, setPisoMineral] = useState<MineralFloorInput>({ formato: "", cobertura: "", espessura: "", perda: "0" });
+  const [epoxi, setEpoxi] = useState<EpoxyInput>({ tipo: "", consumo: "", espessura: "", pesoKit: "", perda: "0" });
+  const epoxyFloor = isEpoxyFloor(superficie, material);
   const mineralFloor = isMineralFloor(superficie, material);
   const mineralVolume = mineralFloor && pisoMineral.formato === "moldado";
   const mineralUnits = mineralFloor && ["peca", "embalagem"].includes(pisoMineral.formato);
@@ -118,6 +120,7 @@ export default function Calculadora() {
   const laminate = isLaminateMaterial(superficie, material);
   const boxed = ceramic || mosaic || laminate;
   const resetPurchase = () => {
+    setEpoxi({ tipo: "", consumo: "", espessura: "", pesoKit: "", perda: "0" });
     setPisoMineral({ formato: "", cobertura: "", espessura: "", perda: "0" });
     setPisoFlexivel({ formato: "", cobertura: "", perda: "0", largura: "", larguraUtil: "", sobraCm: "" });
     setChapasParede({ faces: "", camadas: "", cobertura: "", perda: "0" });
@@ -161,9 +164,9 @@ export default function Calculadora() {
       toast.error(notice("Selecione uma superfície e um material válidos."));
       return;
     }
-    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, coberturaPlaca, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos, espessuraCm, perdaCamada, consumoCamada, pesoSaco, alturaBloco, comprimentoBloco, juntaMm, perdaAlvenaria, impermeabilizacao, telhado, forro, laje, revestimento, chapasParede, pisoFlexivel, pisoMineral });
+    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, coberturaPlaca, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos, espessuraCm, perdaCamada, consumoCamada, pesoSaco, alturaBloco, comprimentoBloco, juntaMm, perdaAlvenaria, impermeabilizacao, telhado, forro, laje, revestimento, chapasParede, pisoFlexivel, pisoMineral, epoxi });
     if (!calculo.ok) return toast.error(notice(calculo.error));
-    setResultado({ ...calculo.value, materialNome: calculo.value.pisoMineral?.nome ?? calculo.value.chapasParede?.nome ?? calculo.value.laje?.nome ?? material });
+    setResultado({ ...calculo.value, materialNome: calculo.value.epoxi?.nome ?? calculo.value.pisoMineral?.nome ?? calculo.value.chapasParede?.nome ?? calculo.value.laje?.nome ?? material });
 
     toast.success(notice("Cálculo realizado com sucesso!"));
   };
@@ -179,13 +182,14 @@ export default function Calculadora() {
     const infoTelhado = resultado.telhado ? ` (${resultado.telhado.detalhes})` : "";
     const infoForro = resultado.forro ? ` (${resultado.forro.detalhes})` : "";
     const infoRevestimento = resultado.revestimento ? ` (${resultado.revestimento.detalhes})` : "";
+    const infoEpoxi = resultado.epoxi ? ` (${resultado.epoxi.detalhes})` : "";
     const infoPisoMineral = resultado.pisoMineral ? ` (${resultado.pisoMineral.detalhes})` : "";
     const infoPisoFlexivel = resultado.pisoFlexivel ? ` (${resultado.pisoFlexivel.detalhes})` : "";
     const infoChapasParede = resultado.chapasParede ? ` (${resultado.chapasParede.detalhes})` : "";
     const infoLaminado = resultado.laminado ? ` (${resultado.laminado.detalhes})` : "";
     const infoPastilhas = resultado.pastilhas ? ` (${resultado.pastilhas.detalhes})` : "";
     const infoLaje = resultado.laje ? ` (${resultado.laje.detalhes})` : "";
-    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}${infoCamada}${infoAlvenaria}${infoImpermeabilizacao}${infoTelhado}${infoForro}${infoLaje}${infoRevestimento}${infoPastilhas}${infoLaminado}${infoChapasParede}${infoPisoFlexivel}${infoPisoMineral}`;
+    const quantidadeSalva = `${resultado.quantidade} ${resultado.unidade}${infoPecas}${infoCaixas}${infoTinta}${infoCamada}${infoAlvenaria}${infoImpermeabilizacao}${infoTelhado}${infoForro}${infoLaje}${infoRevestimento}${infoPastilhas}${infoLaminado}${infoChapasParede}${infoPisoFlexivel}${infoPisoMineral}${infoEpoxi}`;
 
     const payload = {
       projeto_id: projetoSelecionado.id, nome: resultado.materialNome,
@@ -272,6 +276,43 @@ export default function Calculadora() {
                 </select>
               </div>
             </div>
+
+            {epoxyFloor && (
+              <div className="space-y-3 rounded-xl border border-zinc-300 bg-work-surface p-4">
+                <p className="font-bold text-work-ink">{p("Compra de resina e endurecedor para piso epóxi")}</p>
+                <label htmlFor="tipo-epoxi" className="block font-bold text-work-ink">{p("Consumo indicado na ficha técnica")}</label>
+                <select id="tipo-epoxi" value={epoxi.tipo}
+                  onChange={e => setEpoxi(prev => ({ ...prev, tipo: e.target.value as EpoxyInput["tipo"], consumo: "", espessura: "" }))}
+                  className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink">
+                  <option value="">{p("Selecione...")}</option>
+                  <option value="total">{p("Consumo total (kg/m²)")}</option>
+                  <option value="espessura">{p("Consumo por milímetro (kg/m²/mm)")}</option>
+                </select>
+                {epoxi.tipo && <>
+                  <label htmlFor="consumo-epoxi" className="block font-bold text-work-ink">{p(epoxi.tipo === "espessura" ? "Consumo por milímetro (kg/m²/mm)" : "Consumo total (kg/m²)")}</label>
+                  <input id="consumo-epoxi" type="text" inputMode="decimal" value={epoxi.consumo}
+                    onChange={e => setEpoxi(prev => ({ ...prev, consumo: e.target.value }))}
+                    aria-describedby="ajuda-epoxi" className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                </>}
+                {epoxi.tipo === "espessura" && <>
+                  <label htmlFor="espessura-epoxi" className="block font-bold text-work-ink">{p("Espessura total da camada epóxi (mm)")}</label>
+                  <input id="espessura-epoxi" type="text" inputMode="decimal" value={epoxi.espessura}
+                    onChange={e => setEpoxi(prev => ({ ...prev, espessura: e.target.value }))}
+                    aria-describedby="ajuda-epoxi" className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                </>}
+                <p id="ajuda-epoxi" className="text-sm text-work-muted">{p("Use o consumo da resina e endurecedor juntos (A+B) para a aplicação escolhida. Não use consumo da mistura com areia ou cargas. No consumo total, inclua todas as camadas do mesmo produto; no consumo por mm, use a espessura total prevista na ficha técnica e no projeto.")}</p>
+                <label htmlFor="peso-kit-epoxi" className="block font-bold text-work-ink">{p("Peso do kit completo de resina + endurecedor (kg)")}</label>
+                <input id="peso-kit-epoxi" type="text" inputMode="decimal" value={epoxi.pesoKit}
+                  onChange={e => setEpoxi(prev => ({ ...prev, pesoKit: e.target.value }))}
+                  aria-describedby="ajuda-kit-epoxi" className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                <p id="ajuda-kit-epoxi" className="text-sm text-work-muted">{p("Some os pesos líquidos de A e B do mesmo kit. Não inclua areia, cargas, água ou solventes. Não converta litros em kg sem a densidade. A calculadora não define a proporção de mistura.")}</p>
+                <label htmlFor="perda-epoxi" className="block font-bold text-work-ink">{p("Margem adicional de perda (%)")}</label>
+                <input id="perda-epoxi" type="text" inputMode="decimal" value={epoxi.perda}
+                  onChange={e => setEpoxi(prev => ({ ...prev, perda: e.target.value }))}
+                  className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
+                <p className="text-sm text-work-muted">{p("Aplique apenas perdas ainda não incluídas no consumo. Primer, cargas, acabamento, preparo da base e mão de obra ficam separados. Use um cálculo para cada produto e configuração de aplicação.")}</p>
+              </div>
+            )}
 
             {mineralFloor && (
               <div className="space-y-3 rounded-xl border border-zinc-300 bg-work-surface p-4">
@@ -615,7 +656,7 @@ export default function Calculadora() {
                   className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
                 <p id="ajuda-caixa" className="text-sm text-work-muted">{p("Use a cobertura da embalagem. A compra será arredondada para caixas inteiras; sem cobertura, o resultado é apenas uma estimativa por área.")}</p>
               </div>
-            ) : material && !painting && !layer && !masonry && !waterproof && !roof && !ceiling && !slab && !coating && !wallBoard && !flexibleFloor && !mineralFloor && (
+            ) : material && !painting && !layer && !masonry && !waterproof && !roof && !ceiling && !slab && !coating && !wallBoard && !flexibleFloor && !mineralFloor && !epoxyFloor && (
               <p className="text-sm text-work-muted">{p("Para este material, o cálculo estima somente a área. Consulte o consumo e a embalagem do fabricante para planejar a compra.")}</p>
             )}
 
@@ -682,7 +723,7 @@ export default function Calculadora() {
                   <div key={medida.id} className="flex flex-wrap gap-3 items-end bg-work-canvas p-3 md:p-4 rounded-xl border border-zinc-200 animate-in slide-in-from-left-2">
                     
                     <div className="min-w-0 flex-1 basis-40">
-                      <label htmlFor={`altura-${medida.id}`} className="block text-work-muted text-xs font-bold mb-1">{p(roof || ceiling || slab || flexibleFloor || mineralFloor ? "Comprimento {index} (m)" : "Altura {index} (m)", { index: index + 1 })}</label>
+                      <label htmlFor={`altura-${medida.id}`} className="block text-work-muted text-xs font-bold mb-1">{p(roof || ceiling || slab || flexibleFloor || mineralFloor || epoxyFloor ? "Comprimento {index} (m)" : "Altura {index} (m)", { index: index + 1 })}</label>
                       <input
                         id={`altura-${medida.id}`}
                         type="text"
@@ -746,7 +787,7 @@ export default function Calculadora() {
                  </select>
                </div>}
                <label htmlFor="preco-metro" className="block text-work-positive text-sm font-bold mb-2 items-center gap-1">
-                 <DollarSign size={16} /> {p(mineralFloor ? (mineralVolume ? "Preço por m³ (Opcional)" : pisoMineral.formato === "peca" ? "Preço por unidade (Opcional)" : pisoMineral.formato === "embalagem" ? "Preço por embalagem (Opcional)" : "Preço por m² (Opcional)") : flexibleFloor ? (pisoFlexivel.formato === "manta" ? "Preço por metro linear (Opcional)" : "Preço por caixa (Opcional)") : wallBoard ? "Preço por chapa (Opcional)" : coating ? "Preço por embalagem (Opcional)" : slab ? "Preço por m³ (Opcional)" : roof || ceiling ? "Preço por unidade de compra (Opcional)" : waterproof ? (roll ? "Preço por rolo (Opcional)" : "Preço por embalagem (Opcional)") : masonry ? "Preço por unidade (Opcional)" : layer ? (bagged ? "Preço por saco (Opcional)" : "Preço por m³ (Opcional)") : painting ? "Preço por embalagem (Opcional)" : boxed && unidadePreco === "caixa" ? "Preço por caixa (Opcional)" : "Preço por m² (Opcional)")}
+                 <DollarSign size={16} /> {p(epoxyFloor ? "Preço por kit (Opcional)" : mineralFloor ? (mineralVolume ? "Preço por m³ (Opcional)" : pisoMineral.formato === "peca" ? "Preço por unidade (Opcional)" : pisoMineral.formato === "embalagem" ? "Preço por embalagem (Opcional)" : "Preço por m² (Opcional)") : flexibleFloor ? (pisoFlexivel.formato === "manta" ? "Preço por metro linear (Opcional)" : "Preço por caixa (Opcional)") : wallBoard ? "Preço por chapa (Opcional)" : coating ? "Preço por embalagem (Opcional)" : slab ? "Preço por m³ (Opcional)" : roof || ceiling ? "Preço por unidade de compra (Opcional)" : waterproof ? (roll ? "Preço por rolo (Opcional)" : "Preço por embalagem (Opcional)") : masonry ? "Preço por unidade (Opcional)" : layer ? (bagged ? "Preço por saco (Opcional)" : "Preço por m³ (Opcional)") : painting ? "Preço por embalagem (Opcional)" : boxed && unidadePreco === "caixa" ? "Preço por caixa (Opcional)" : "Preço por m² (Opcional)")}
                </label>
                <div className="flex items-center bg-work-surface border border-emerald-300 rounded-lg px-3 focus-within:ring-2 focus-within:ring-work-positive transition-all shadow-sm">
                  <span className="text-work-positive font-bold text-sm">R$</span>
@@ -760,7 +801,7 @@ export default function Calculadora() {
                    placeholder={p("0,00")}
                  />
                </div>
-               <p className="text-xs text-work-positive mt-2 font-medium">{p(mineralFloor ? "Informe o preço da unidade escolhida. No piso moldado, use o preço por m³ da mistura completa, não do cimento puro." : flexibleFloor ? "O preço deve corresponder à unidade selecionada: uma caixa ou um metro linear da manta na largura comprada." : wallBoard ? "O custo considera chapas inteiras. Informe o preço de uma chapa do tamanho escolhido." : coating ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : slab ? "O custo considera o volume estimado com a margem informada, multiplicado pelo preço do concreto por m³." : roof || ceiling ? "O custo considera peças ou pacotes inteiros. Informe o preço da unidade de compra selecionada." : waterproof ? "O custo considera rolos ou embalagens inteiras, pelo preço de cada embalagem." : masonry ? "O custo considera a quantidade de peças inteiras. Informe o preço de uma peça, não do milheiro." : layer ? "O custo considera sacos inteiros ou o volume com perda, conforme o material selecionado." : painting ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : boxed ? "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço." : "O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
+               <p className="text-xs text-work-positive mt-2 font-medium">{p(epoxyFloor ? "Informe o preço do kit completo de resina e endurecedor. O custo considera kits inteiros." : mineralFloor ? "Informe o preço da unidade escolhida. No piso moldado, use o preço por m³ da mistura completa, não do cimento puro." : flexibleFloor ? "O preço deve corresponder à unidade selecionada: uma caixa ou um metro linear da manta na largura comprada." : wallBoard ? "O custo considera chapas inteiras. Informe o preço de uma chapa do tamanho escolhido." : coating ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : slab ? "O custo considera o volume estimado com a margem informada, multiplicado pelo preço do concreto por m³." : roof || ceiling ? "O custo considera peças ou pacotes inteiros. Informe o preço da unidade de compra selecionada." : waterproof ? "O custo considera rolos ou embalagens inteiras, pelo preço de cada embalagem." : masonry ? "O custo considera a quantidade de peças inteiras. Informe o preço de uma peça, não do milheiro." : layer ? "O custo considera sacos inteiros ou o volume com perda, conforme o material selecionado." : painting ? "O custo considera embalagens inteiras, pelo preço da embalagem informada." : boxed ? "Com caixas informadas, o custo considera as caixas inteiras ou a área comprada, conforme a unidade do preço." : "O preço é multiplicado pela área calculada, incluindo a margem quando aplicável. Ao salvar, ele compõe o custo de materiais da obra.")}</p>
             </div>
 
             <button
@@ -801,10 +842,16 @@ export default function Calculadora() {
                   </div>
                   
                   <p className="text-sm text-work-positive mt-3 font-medium flex items-center gap-1">
-                    <Ruler size={14} /> {p(flexibleFloor || mineralFloor ? "Área informada: {area} m²" : wallBoard ? "Área da parede, medida uma vez: {area} m²" : coating ? "Área a revestir: {area} m²" : slab ? "Área da laje: {area} m²" : ceiling ? "Área do forro: {area} m²" : roof ? "Área informada: {area} m²" : waterproof ? "Área a impermeabilizar: {area} m²" : masonry ? "Área de alvenaria: {area} m²" : layer ? "Área da camada: {area} m²" : painting ? "Área a pintar: {area} m²" : "Área total s/ quebra: {area} m²", { area: displayDecimal(resultado.area) })}
+                    <Ruler size={14} /> {p(flexibleFloor || mineralFloor || epoxyFloor ? "Área informada: {area} m²" : wallBoard ? "Área da parede, medida uma vez: {area} m²" : coating ? "Área a revestir: {area} m²" : slab ? "Área da laje: {area} m²" : ceiling ? "Área do forro: {area} m²" : roof ? "Área informada: {area} m²" : waterproof ? "Área a impermeabilizar: {area} m²" : masonry ? "Área de alvenaria: {area} m²" : layer ? "Área da camada: {area} m²" : painting ? "Área a pintar: {area} m²" : "Área total s/ quebra: {area} m²", { area: displayDecimal(resultado.area) })}
                   </p>
                 </div>
 
+                {resultado.epoxi && (
+                  <div className="bg-work-positive-soft p-4 text-work-positive space-y-2">
+                    <p>{p("Compra: {count} kits", { count: formatNumber(locale, resultado.epoxi.kits, 0) })}</p>
+                    <p>{p("Quantidade comprada: {quantity} {unit}", { quantity: displayDecimal(resultado.epoxi.pesoCompra), unit: "kg" })}</p>
+                  </div>
+                )}
                 {resultado.pisoMineral?.areaCompra && (
                   <div className="bg-work-positive-soft p-4 text-work-positive">
                     <p>{p("Área para compra: {area} m²", { area: displayDecimal(resultado.pisoMineral.areaCompra) })}</p>

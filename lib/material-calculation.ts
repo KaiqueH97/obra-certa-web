@@ -25,6 +25,7 @@ export type MaterialEstimate = {
   };
   revestimento?: { embalagens: number; pesoCompra: string; detalhes: string };
   laje?: { nome: string; volumeSemPerda: string; detalhes: string };
+  pisoMineral?: { nome: string; areaCompra?: string; detalhes: string };
   pisoFlexivel?: { areaCompra: string; cortes?: { faixas: number; comprimento: string }[]; detalhes: string };
   chapasParede?: { nome: string; areaChapas: string; areaCompra: string; detalhes: string };
   laminado?: { detalhes: string };
@@ -116,6 +117,17 @@ export function isFlexibleFloor(superficie: string, material: string): boolean {
   return superficie === "piso" && ["Vinílico", "Emborrachado"].includes(material);
 }
 
+export function isMineralFloor(superficie: string, material: string): boolean {
+  return superficie === "piso" && ["Cimentício", "Pedras Naturais"].includes(material);
+}
+
+export type MineralFloorInput = {
+  formato: "" | "peca" | "embalagem" | "area" | "moldado";
+  cobertura: string;
+  espessura: string;
+  perda: string;
+};
+
 export type FlexibleFloorInput = {
   formato: "" | "caixa" | "manta";
   cobertura: string;
@@ -163,6 +175,7 @@ export type WaterproofingInput = {
 };
 
 export function calculateMaterial(input: {
+  pisoMineral?: MineralFloorInput;
   pisoFlexivel?: FlexibleFloorInput;
   chapasParede?: WallBoardInput;
   revestimento?: CoatingInput;
@@ -195,6 +208,60 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (isMineralFloor(input.superficie, input.material)) {
+    const config = input.pisoMineral;
+    if (!config || !["peca", "embalagem", "area", "moldado"].includes(config.formato) ||
+        (config.formato === "moldado" && input.material !== "Cimentício")) {
+      return { ok: false, error: "Selecione um formato válido para o piso cimentício ou pedra natural." };
+    }
+    const lossText = config.perda.trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    const targetArea = area.value * (1 + loss / 100);
+    const decimal = (value: number, precision = 2) => value.toFixed(precision).replace(".", ",");
+    let quantity = targetArea;
+    let purchasedArea: number | undefined = targetArea;
+    let unit = "m² estimados";
+    let priceLabel = "Preço por m²";
+    let premise = "estimativa por m², sem arredondamento por embalagem";
+    let precision = 2;
+    let name = input.material;
+    if (config.formato === "moldado") {
+      const thickness = parseMeasurement(config.espessura);
+      if (thickness === null) return { ok: false, error: "Informe a espessura do piso moldado em cm, maior que zero." };
+      quantity = targetArea * thickness / 100;
+      purchasedArea = undefined;
+      unit = "m³ de mistura estimados";
+      priceLabel = "Preço por m³";
+      precision = 3;
+      name = "Mistura para piso cimentício moldado";
+      premise = `mistura completa; espessura: ${String(thickness).replace(".", ",")} cm`;
+    } else if (config.formato !== "area") {
+      const coverage = parseMeasurement(config.cobertura);
+      if (coverage === null) return { ok: false, error: "Informe a cobertura da peça ou embalagem em m², maior que zero." };
+      quantity = purchaseCeil(targetArea / coverage);
+      if (!Number.isSafeInteger(quantity)) return { ok: false, error: "Não foi possível estimar a compra do piso. Confira a cobertura." };
+      purchasedArea = quantity * coverage;
+      unit = config.formato === "peca" ? "peças" : "embalagens";
+      priceLabel = config.formato === "peca" ? "Preço por unidade" : "Preço por embalagem";
+      precision = 0;
+      premise = `compra por ${config.formato === "peca" ? "peça" : "embalagem"}; cobertura: ${String(coverage).replace(".", ",")} m²`;
+    }
+    if (!Number.isFinite(targetArea) || targetArea > Number.MAX_SAFE_INTEGER / 100 ||
+        !Number.isFinite(quantity) || quantity < (precision === 3 ? 0.001 : 0.01) || quantity > Number.MAX_SAFE_INTEGER / 10 ** precision ||
+        (purchasedArea !== undefined && (!Number.isFinite(purchasedArea) || purchasedArea > Number.MAX_SAFE_INTEGER / 100))) {
+      return { ok: false, error: "Não foi possível estimar a compra do piso. Confira área, espessura e cobertura." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `${priceLabel}: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, quantity);
+    if (!cost.ok) return cost;
+    return { ok: true, value: {
+      quantidade: decimal(quantity, precision), unidade: unit, area: decimal(area.value), precoTotalEstimado: cost.value,
+      pisoMineral: { nome: name, areaCompra: purchasedArea === undefined ? undefined : decimal(purchasedArea),
+        detalhes: `área: ${decimal(area.value)} m²; perda: ${String(loss).replace(".", ",") }%; ${premise}${purchasedArea === undefined ? "" : `; área para compra: ${decimal(purchasedArea)} m²`}` },
+    } };
+  }
   if (isFlexibleFloor(input.superficie, input.material)) {
     const config = input.pisoFlexivel;
     if (!config || !["caixa", "manta"].includes(config.formato)) return { ok: false, error: "Selecione o formato de compra do piso." };

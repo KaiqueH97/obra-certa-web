@@ -614,3 +614,49 @@ test('piso flexível exige formato e preserva validação financeira', () => {
   assert.equal(calculateMaterial({ ...flexibleInput(), precoUnitario: '99.999.999,99' }).ok, false)
   assert.equal(calculateMaterial(input()).value.pisoFlexivel, undefined)
 })
+
+const mineralInput = overrides => input({ material: 'Cimentício', precoUnitario: '50',
+  pisoMineral: { formato: 'peca', cobertura: '0.36', espessura: '5', perda: '10', ...overrides } })
+for (const material of ['Cimentício', 'Pedras Naturais']) {
+  test(`${material}: compra peças inteiras e usa preço por peça`, () => {
+    const result = calculateMaterial({ ...mineralInput(), material })
+    assert.equal(result.ok, true)
+    assert.equal(result.value.quantidade, '37')
+    assert.equal(result.value.unidade, 'peças')
+    assert.equal(result.value.pisoMineral.areaCompra, '13,32')
+    assert.equal(result.value.precoTotalEstimado, 1850)
+    assert.match(result.value.pisoMineral.detalhes, /cobertura: 0,36 m²/)
+  })
+}
+test('piso mineral: embalagem e m² têm custos e arredondamentos distintos', () => {
+  const pack = calculateMaterial(mineralInput({ formato: 'embalagem', cobertura: '2.5' }))
+  assert.equal(pack.value.quantidade, '6')
+  assert.equal(pack.value.unidade, 'embalagens')
+  assert.equal(pack.value.pisoMineral.areaCompra, '15,00')
+  assert.equal(pack.value.precoTotalEstimado, 300)
+  const area = calculateMaterial(mineralInput({ formato: 'area', cobertura: '' }))
+  assert.equal(area.value.quantidade, '13,20')
+  assert.equal(area.value.precoTotalEstimado, 660)
+})
+test('cimentício moldado: espessura e perda geram volume da mistura, não cimento puro', () => {
+  const result = calculateMaterial(mineralInput({ formato: 'moldado', espessura: '5' }))
+  assert.equal(result.value.quantidade, '0,660')
+  assert.equal(result.value.unidade, 'm³ de mistura estimados')
+  assert.equal(result.value.precoTotalEstimado, 33)
+  assert.equal(result.value.pisoMineral.nome, 'Mistura para piso cimentício moldado')
+  assert.equal(result.value.pisoMineral.areaCompra, undefined)
+  assert.match(result.value.pisoMineral.detalhes, /espessura: 5 cm/)
+  assert.equal(calculateMaterial({ ...mineralInput({ formato: 'moldado' }), material: 'Pedras Naturais' }).ok, false)
+})
+for (const config of [{ formato: '' }, { formato: 'invalido' }, { cobertura: '' }, { cobertura: '0' }, { cobertura: '2m²' }, { cobertura: '0.00000000000000001' }, { perda: '-1' }, { perda: '101' }, { formato: 'moldado', espessura: '' }, { formato: 'moldado', espessura: '0.0001' }, { formato: 'moldado', espessura: '9'.repeat(400) }]) {
+  test(`piso mineral rejeita ${JSON.stringify(config).slice(0,80)}`, () => assert.equal(calculateMaterial(mineralInput(config)).ok, false))
+}
+test('piso mineral: soma áreas, aceita perda zero e preserva limites monetários', () => {
+  const result = calculateMaterial({ ...mineralInput({ perda: '0', cobertura: '3' }), medidas: [{ altura: '3', largura: '4' }, { altura: '2', largura: '3' }] })
+  assert.equal(result.value.quantidade, '6')
+  assert.equal(result.value.area, '18,00')
+  assert.equal(calculateMaterial({ ...mineralInput(), precoUnitario: '' }).value.precoTotalEstimado, 0)
+  assert.equal(calculateMaterial({ ...mineralInput(), precoUnitario: '99.999.999,99' }).ok, false)
+  assert.equal(calculateMaterial({ ...mineralInput(), pisoMineral: undefined }).ok, false)
+  assert.equal(calculateMaterial(input()).value.pisoMineral, undefined)
+})

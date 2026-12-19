@@ -346,6 +346,28 @@ const english = {
   "Informe uma cobertura por placa/tela maior que zero, em m².": "Enter sheet coverage greater than zero, in m².",
   "Não foi possível estimar as placas. Confira a cobertura.": "We could not estimate the sheets. Check the coverage.",
   "10% é uma sugestão inicial. Ajuste conforme o sentido de instalação, recortes e orientação do fabricante. Manta, rodapés, perfis, adesivos e mão de obra não estão incluídos.": "10% is an initial suggestion. Adjust for installation direction, cuts and manufacturer guidance. Underlay, skirting boards, profiles, adhesives and labour are not included.",
+  "Compra de chapas para parede": "Wall board purchase",
+  "Lados da parede a revestir": "Wall sides to cover",
+  "Um lado": "One side",
+  "Dois lados": "Two sides",
+  "Camadas de chapas por lado": "Board layers per side",
+  "Meça cada parede uma única vez, descontando aberturas. O cálculo multiplica pelos lados e camadas informados. Use a configuração do projeto. Para lados com materiais ou camadas diferentes, calcule cada lado separadamente.": "Measure each wall once, excluding openings. The calculation multiplies by the specified sides and layers. Use the project configuration. Calculate sides separately when they use different materials or layers.",
+  "Cobertura de uma chapa (m²)": "Coverage of one board (m²)",
+  "Informe a área de uma chapa do produto escolhido, em m². A estimativa por área não define a paginação nem garante o aproveitamento dos recortes.": "Enter the area of one board of the selected product in m². This area estimate does not define the layout or guarantee that offcuts can be reused.",
+  "Inclui somente chapas. Perfis, parafusos, fitas, massas, isolamento, impermeabilização e mão de obra devem ser calculados separadamente.": "Includes boards only. Profiles, screws, tapes, compounds, insulation, waterproofing and labour must be calculated separately.",
+  "Preço por chapa (Opcional)": "Price per board (optional)",
+  "Preço por chapa": "Price per board",
+  "O custo considera chapas inteiras. Informe o preço de uma chapa do tamanho escolhido.": "Cost uses whole boards. Enter the price of one board of the selected size.",
+  "Área da parede, medida uma vez: {area} m²": "Wall area, measured once: {area} m²",
+  "Área de chapas com perda: {area} m²": "Board area including waste: {area} m²",
+  "Estimativa somente das chapas, não da parede completa.": "Estimate for boards only, not the complete wall.",
+  "chapas": "boards",
+  "Chapas para parede — Drywall": "Wall boards — Drywall",
+  "Chapas para parede — Placa Cimentícia": "Wall boards — Cement board",
+  "Selecione um ou dois lados da parede para revestir.": "Select one or two wall sides to cover.",
+  "Informe de 1 a 10 camadas inteiras de chapas por lado.": "Enter a whole number of board layers per side, from 1 to 10.",
+  "Informe a cobertura de uma chapa em m², maior que zero.": "Enter coverage of one board in m², greater than zero.",
+  "Não foi possível estimar as chapas da parede. Confira área, camadas e cobertura.": "We could not estimate the wall boards. Check area, layers and coverage.",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",
@@ -533,7 +555,7 @@ export function privateMessage(locale: Locale, message: string): { text: string;
     if (waste) return { text: `m² (${waste[1]}% waste allowance)`, lang: "en" };
     const area = /^Área (\d+): informe altura e largura maiores que zero, como 3,50 ou 3\.50, sem unidades ou separador de milhar\.$/.exec(message);
     if (area) return { text: `Area ${area[1]}: enter height and width greater than zero, such as 3.50 or 3,50, without units or thousands separators.`, lang: "en" };
-    const prefixed = /^(Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço por rolo|Preço por unidade de compra|Preço do material|Lançamento): (.+)$/.exec(message);
+    const prefixed = /^(Preço por chapa|Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço por rolo|Preço por unidade de compra|Preço do material|Lançamento): (.+)$/.exec(message);
     if (prefixed) {
       const detail = privateMessage(locale, prefixed[2]);
       if (detail.lang === "en") return { text: `${privateText(locale, prefixed[1] as PrivateMessageKey)}: ${detail.text}`, lang: "en" };

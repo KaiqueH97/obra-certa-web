@@ -25,6 +25,7 @@ export type MaterialEstimate = {
   };
   revestimento?: { embalagens: number; pesoCompra: string; detalhes: string };
   laje?: { nome: string; volumeSemPerda: string; detalhes: string };
+  chapasParede?: { nome: string; areaChapas: string; areaCompra: string; detalhes: string };
   laminado?: { detalhes: string };
   pastilhas?: { placas?: number; detalhes: string };
   totalPecas?: number;
@@ -106,6 +107,17 @@ export type CoatingInput = {
   perda: string;
 };
 
+export function isWallBoardMaterial(superficie: string, material: string): boolean {
+  return superficie === "parede" && ["Drywall", "Placa Cimentícia"].includes(material);
+}
+
+export type WallBoardInput = {
+  faces: "" | "1" | "2";
+  camadas: string;
+  cobertura: string;
+  perda: string;
+};
+
 export type SlabInput = {
   espessura: string;
   consumo: string;
@@ -137,6 +149,7 @@ export type WaterproofingInput = {
 };
 
 export function calculateMaterial(input: {
+  chapasParede?: WallBoardInput;
   revestimento?: CoatingInput;
   impermeabilizacao?: WaterproofingInput;
   telhado?: RoofInput;
@@ -167,6 +180,35 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (isWallBoardMaterial(input.superficie, input.material)) {
+    const config = input.chapasParede;
+    if (!config || !["1", "2"].includes(config.faces)) return { ok: false, error: "Selecione um ou dois lados da parede para revestir." };
+    const layersText = config.camadas.trim();
+    const layers = /^\d+$/.test(layersText) ? Number(layersText) : NaN;
+    if (!Number.isSafeInteger(layers) || layers < 1 || layers > 10) return { ok: false, error: "Informe de 1 a 10 camadas inteiras de chapas por lado." };
+    const coverage = parseMeasurement(config.cobertura);
+    if (coverage === null) return { ok: false, error: "Informe a cobertura de uma chapa em m², maior que zero." };
+    const lossText = config.perda.trim();
+    const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+    if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+    const boardArea = area.value * Number(config.faces) * layers * (1 + loss / 100);
+    const boards = purchaseCeil(boardArea / coverage);
+    const purchased = boards * coverage;
+    if (!Number.isFinite(boardArea) || boardArea > Number.MAX_SAFE_INTEGER / 100 || !Number.isSafeInteger(boards) || boards < 1 ||
+        !Number.isFinite(purchased) || purchased > Number.MAX_SAFE_INTEGER / 100) {
+      return { ok: false, error: "Não foi possível estimar as chapas da parede. Confira área, camadas e cobertura." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `Preço por chapa: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, boards);
+    if (!cost.ok) return cost;
+    const decimal = (value: number) => value.toFixed(2).replace(".", ",");
+    return { ok: true, value: {
+      quantidade: String(boards), unidade: "chapas", area: decimal(area.value), precoTotalEstimado: cost.value,
+      chapasParede: { nome: `Chapas para parede — ${input.material}`, areaChapas: decimal(boardArea), areaCompra: decimal(purchased),
+        detalhes: `área da parede medida uma vez: ${decimal(area.value)} m²; lados: ${config.faces}; camadas por lado: ${layers}; cobertura por chapa: ${String(coverage).replace(".", ",")} m²; perda: ${String(loss).replace(".", ",") }%; área de chapas com perda: ${decimal(boardArea)} m²; compra: ${decimal(purchased)} m²` },
+    } };
+  }
   if (isAppliedCoating(input.superficie, input.material)) {
     const config = input.revestimento;
     if (!config || !["consumo_total", "rendimento_acabado", "consumo_espessura"].includes(config.tipo)) {

@@ -218,12 +218,11 @@ for (const patch of [{ alturaBloco: '' }, { alturaBloco: '0' }, { comprimentoBlo
   })
 }
 
-test('drywall e placa cimentícia mantêm estimativa por área', () => {
+test('drywall e placa cimentícia não reutilizam dimensões de blocos como chapas', () => {
   for (const material of ['Drywall', 'Placa Cimentícia']) {
-    const result = calculateMaterial(masonryInput({ material })).value
-    assert.equal(result.quantidade, '12,00')
-    assert.equal(result.unidade, 'm²')
-    assert.equal(result.precoTotalEstimado, 24)
+    const result = calculateMaterial(masonryInput({ material }))
+    assert.equal(result.ok, false)
+    assert.match(result.error, /Selecione um ou dois lados/)
   }
 })
 
@@ -526,4 +525,47 @@ test('laminado não altera vinílico ou cerâmica nem aplica regra fora de piso'
   for (const config of [{ material: 'Vinílico' }, { material: 'Cerâmica' }, { superficie: 'parede', material: 'Laminado' }]) {
     assert.equal(calculateMaterial(input(config)).value.laminado, undefined)
   }
+})
+
+const wallBoardInput = overrides => input({ superficie: 'parede', material: 'Drywall', precoUnitario: '50',
+  chapasParede: { faces: '2', camadas: '1', cobertura: '2,88', perda: '0', ...overrides } })
+for (const material of ['Drywall', 'Placa Cimentícia']) {
+  test(`chapas de parede ${material}: multiplica lados, arredonda compra e calcula custo`, () => {
+    const result = calculateMaterial({ ...wallBoardInput(), material })
+    assert.equal(result.ok, true)
+    assert.equal(result.value.quantidade, '9')
+    assert.equal(result.value.unidade, 'chapas')
+    assert.equal(result.value.area, '12,00')
+    assert.equal(result.value.chapasParede.areaChapas, '24,00')
+    assert.equal(result.value.chapasParede.areaCompra, '25,92')
+    assert.equal(result.value.chapasParede.nome, `Chapas para parede — ${material}`)
+    assert.equal(result.value.precoTotalEstimado, 450)
+  })
+}
+test('chapas: camadas e perda são aplicadas uma vez; um lado não duplica área', () => {
+  const result = calculateMaterial(wallBoardInput({ camadas: '2', perda: '10' }))
+  assert.equal(result.value.chapasParede.areaChapas, '52,80')
+  assert.equal(result.value.quantidade, '19')
+  assert.equal(result.value.precoTotalEstimado, 950)
+  assert.match(result.value.chapasParede.detalhes, /lados: 2; camadas por lado: 2/)
+  const single = calculateMaterial(wallBoardInput({ faces: '1', cobertura: '3' }))
+  assert.equal(single.value.quantidade, '4')
+  assert.equal(single.value.precoTotalEstimado, 200)
+})
+test('chapas: soma paredes antes de aplicar faces e aceita preço vazio', () => {
+  const result = calculateMaterial({ ...wallBoardInput({ cobertura: '3' }), precoUnitario: '', medidas: [{ altura: '3', largura: '4' }, { altura: '2', largura: '3' }] })
+  assert.equal(result.value.quantidade, '12')
+  assert.equal(result.value.precoTotalEstimado, 0)
+  assert.equal(result.value.area, '18,00')
+})
+for (const config of [{ faces: '' }, { faces: '3' }, { camadas: '' }, { camadas: '0' }, { camadas: '1.5' }, { camadas: '11' }, { cobertura: '' }, { cobertura: '0' }, { cobertura: '2m²' }, { cobertura: '0.00000000000000001' }, { cobertura: '9'.repeat(400) }, { perda: '-1' }, { perda: '101' }]) {
+  test(`chapas recusam ${JSON.stringify(config).slice(0, 80)}`, () => assert.equal(calculateMaterial(wallBoardInput(config)).ok, false))
+}
+test('chapas: configuração obrigatória, limite financeiro e isolamento de outras superfícies', () => {
+  assert.equal(calculateMaterial({ ...wallBoardInput(), chapasParede: undefined }).ok, false)
+  assert.equal(calculateMaterial({ ...wallBoardInput(), precoUnitario: '99.999.999,99' }).ok, false)
+  assert.equal(calculateMaterial(input({ material: 'Cerâmica' })).value.chapasParede, undefined)
+  const ceiling = calculateMaterial(input({ superficie: 'forro', material: 'Gesso acartonado (Drywall)', forro: { unidadeCompra: 'peca', cobertura: '3', perda: '0' } }))
+  assert.equal(ceiling.ok, true)
+  assert.equal(ceiling.value.chapasParede, undefined)
 })

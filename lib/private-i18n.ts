@@ -368,6 +368,28 @@ const english = {
   "Informe de 1 a 10 camadas inteiras de chapas por lado.": "Enter a whole number of board layers per side, from 1 to 10.",
   "Informe a cobertura de uma chapa em m², maior que zero.": "Enter coverage of one board in m², greater than zero.",
   "Não foi possível estimar as chapas da parede. Confira área, camadas e cobertura.": "We could not estimate the wall boards. Check area, layers and coverage.",
+  "Formato de compra do piso": "Flooring purchase format",
+  "Réguas ou placas por caixa": "Planks or tiles by the box",
+  "Manta por metro linear": "Sheet flooring by linear metre",
+  "Cobertura por caixa (m²)": "Coverage per box (m²)",
+  "Use a cobertura da embalagem e ajuste a perda conforme os recortes e a paginação. A compra considera caixas inteiras.": "Use the coverage on the packaging and adjust waste for cuts and layout. Purchases use whole boxes.",
+  "Largura comprada da manta (m)": "Purchased sheet width (m)",
+  "Largura útil por faixa (m)": "Effective width per strip (m)",
+  "Sobra total no comprimento de cada faixa (cm)": "Total extra length per strip (cm)",
+  "Informe retângulos completos. Comprimento segue o sentido das faixas; largura atravessa as faixas. A largura útil deve descontar refiles e sobreposições do plano de instalação. A sobra em cm é o total das duas pontas de cada faixa. Informe zero se não houver sobra.": "Enter complete rectangles. Length follows the strips; width runs across them. Effective width must exclude trimming and overlaps specified by the installation plan. Extra length in cm is the total for both ends of each strip. Enter zero if none is needed.",
+  "Estimativa sem reaproveitar retalhos entre áreas. Cada faixa é arredondada para cima ao centímetro. Confirme sentido, estampas, emendas e comprimentos disponíveis com o instalador e o fornecedor. Não calcula rolos fechados nem mínimos de venda.": "Estimate without reusing offcuts between areas. Each strip is rounded up to the nearest centimetre. Confirm direction, patterns, seams and available lengths with the installer and supplier. Does not calculate whole rolls or minimum orders.",
+  "Adesivos, preparação da base, solda, rodapés e mão de obra não estão incluídos.": "Adhesives, subfloor preparation, welding, skirting boards and labour are not included.",
+  "Preço por metro linear (Opcional)": "Price per linear metre (optional)",
+  "Preço por metro linear": "Price per linear metre",
+  "O preço deve corresponder à unidade selecionada: uma caixa ou um metro linear da manta na largura comprada.": "The price must match the selected unit: one box or one linear metre of sheet flooring at the purchased width.",
+  "Área {index}: {count} faixas de {length} m": "Area {index}: {count} strips of {length} m",
+  "caixas": "boxes",
+  "m lineares": "linear m",
+  "Selecione o formato de compra do piso.": "Select the flooring purchase format.",
+  "Informe larguras da manta maiores que zero. A largura útil não pode superar a largura comprada.": "Enter sheet widths greater than zero. Effective width cannot exceed purchased width.",
+  "Informe a sobra total por faixa entre 0 e 1000 cm.": "Enter total extra length per strip between 0 and 1000 cm.",
+  "Não foi possível estimar as faixas. Confira medidas e largura útil.": "We could not estimate the strips. Check dimensions and effective width.",
+  "A compra do piso ultrapassa o intervalo calculável. Confira os dados.": "The flooring purchase exceeds the calculable range. Check the data.",
   "Calculadora Inteligente": "Material calculator",
   "Some áreas, adicione quebras e estime materiais e custos em segundos.": "Add up areas, allow for waste and estimate materials and costs in seconds.",
   "Superfície": "Surface",
@@ -555,7 +577,7 @@ export function privateMessage(locale: Locale, message: string): { text: string;
     if (waste) return { text: `m² (${waste[1]}% waste allowance)`, lang: "en" };
     const area = /^Área (\d+): informe altura e largura maiores que zero, como 3,50 ou 3\.50, sem unidades ou separador de milhar\.$/.exec(message);
     if (area) return { text: `Area ${area[1]}: enter height and width greater than zero, such as 3.50 or 3,50, without units or thousands separators.`, lang: "en" };
-    const prefixed = /^(Preço por chapa|Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço por rolo|Preço por unidade de compra|Preço do material|Lançamento): (.+)$/.exec(message);
+    const prefixed = /^(Preço por metro linear|Preço por chapa|Preço por m²|Preço por caixa|Preço por embalagem|Preço por saco|Preço por m³|Preço por unidade|Preço por rolo|Preço por unidade de compra|Preço do material|Lançamento): (.+)$/.exec(message);
     if (prefixed) {
       const detail = privateMessage(locale, prefixed[2]);
       if (detail.lang === "en") return { text: `${privateText(locale, prefixed[1] as PrivateMessageKey)}: ${detail.text}`, lang: "en" };

@@ -522,7 +522,7 @@ for (const config of [{ margemPerda: '-1' }, { margemPerda: '101' }, { margemPer
   test(`laminado recusa ${JSON.stringify(config)}`, () => assert.equal(calculateMaterial(laminateInput(config)).ok, false))
 }
 test('laminado não altera vinílico ou cerâmica nem aplica regra fora de piso', () => {
-  for (const config of [{ material: 'Vinílico' }, { material: 'Cerâmica' }, { superficie: 'parede', material: 'Laminado' }]) {
+  for (const config of [{ material: 'Vinílico', pisoFlexivel: { formato: 'caixa', cobertura: '2', perda: '0' } }, { material: 'Cerâmica' }, { superficie: 'parede', material: 'Laminado' }]) {
     assert.equal(calculateMaterial(input(config)).value.laminado, undefined)
   }
 })
@@ -568,4 +568,49 @@ test('chapas: configuração obrigatória, limite financeiro e isolamento de out
   const ceiling = calculateMaterial(input({ superficie: 'forro', material: 'Gesso acartonado (Drywall)', forro: { unidadeCompra: 'peca', cobertura: '3', perda: '0' } }))
   assert.equal(ceiling.ok, true)
   assert.equal(ceiling.value.chapasParede, undefined)
+})
+
+const flexibleInput = overrides => input({ material: 'Vinílico', precoUnitario: '100',
+  pisoFlexivel: { formato: 'caixa', cobertura: '2.5', perda: '10', largura: '2', larguraUtil: '2', sobraCm: '0', ...overrides } })
+for (const material of ['Vinílico', 'Emborrachado']) {
+  test(`${material}: caixas com perda e preço por caixa`, () => {
+    const result = calculateMaterial({ ...flexibleInput(), material })
+    assert.equal(result.ok, true)
+    assert.equal(result.value.quantidade, '6')
+    assert.equal(result.value.unidade, 'caixas')
+    assert.equal(result.value.pisoFlexivel.areaCompra, '15,00')
+    assert.equal(result.value.precoTotalEstimado, 600)
+  })
+}
+test('manta: largura obriga faixas inteiras, não usa área dividida pela largura', () => {
+  const result = calculateMaterial({ ...flexibleInput({ formato: 'manta', sobraCm: '10' }), medidas: [{ altura: '3', largura: '5' }] })
+  assert.equal(result.value.quantidade, '9,30')
+  assert.equal(result.value.precoTotalEstimado, 930)
+  assert.equal(result.value.pisoFlexivel.areaCompra, '18,60')
+  assert.equal(result.value.pisoFlexivel.cortes.length, 1)
+  assert.equal(result.value.pisoFlexivel.cortes[0].faixas, 3)
+  assert.equal(result.value.pisoFlexivel.cortes[0].comprimento, '3,10')
+  assert.match(result.value.pisoFlexivel.detalhes, /3 faixas de 3,10 m/)
+})
+test('manta: largura útil, orientação e múltiplos retângulos alteram compra', () => {
+  const trimmed = calculateMaterial(flexibleInput({ formato: 'manta', larguraUtil: '1.9' }))
+  assert.equal(trimmed.value.quantidade, '9,00')
+  const rotated = calculateMaterial({ ...flexibleInput({ formato: 'manta' }), medidas: [{ altura: '4', largura: '3' }] })
+  assert.equal(rotated.value.quantidade, '8,00')
+  const multiple = calculateMaterial({ ...flexibleInput({ formato: 'manta' }), medidas: [{ altura: '3', largura: '1' }, { altura: '3', largura: '1' }] })
+  assert.equal(multiple.value.quantidade, '6,00') // não encaixa as duas áreas numa única faixa
+})
+test('manta arredonda cada faixa ao centímetro sem acrescentar margem percentual oculta', () => {
+  const result = calculateMaterial({ ...flexibleInput({ formato: 'manta', perda: '99' }), medidas: [{ altura: '3.001', largura: '4' }] })
+  assert.equal(result.value.quantidade, '6,02')
+  assert.equal(result.value.precoTotalEstimado, 602)
+  assert.equal(calculateMaterial(flexibleInput({ formato: 'manta' })).value.quantidade, '6,00')
+})
+for (const config of [{ formato: '' }, { formato: 'rolo' }, { cobertura: '0' }, { perda: '101' }, { cobertura: '0.000000000000000001' }, { formato: 'manta', larguraUtil: '3' }, { formato: 'manta', largura: '0' }, { formato: 'manta', larguraUtil: '0.000000000000000001' }, { formato: 'manta', sobraCm: '' }, { formato: 'manta', sobraCm: '-1' }, { formato: 'manta', sobraCm: '1001' }]) {
+  test(`piso flexível rejeita ${JSON.stringify(config)}`, () => assert.equal(calculateMaterial(flexibleInput(config)).ok, false))
+}
+test('piso flexível exige formato e preserva validação financeira', () => {
+  assert.equal(calculateMaterial({ ...flexibleInput(), pisoFlexivel: undefined }).ok, false)
+  assert.equal(calculateMaterial({ ...flexibleInput(), precoUnitario: '99.999.999,99' }).ok, false)
+  assert.equal(calculateMaterial(input()).value.pisoFlexivel, undefined)
 })

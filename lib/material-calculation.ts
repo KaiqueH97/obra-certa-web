@@ -25,6 +25,7 @@ export type MaterialEstimate = {
   };
   revestimento?: { embalagens: number; pesoCompra: string; detalhes: string };
   laje?: { nome: string; volumeSemPerda: string; detalhes: string };
+  pisoFlexivel?: { areaCompra: string; cortes?: { faixas: number; comprimento: string }[]; detalhes: string };
   chapasParede?: { nome: string; areaChapas: string; areaCompra: string; detalhes: string };
   laminado?: { detalhes: string };
   pastilhas?: { placas?: number; detalhes: string };
@@ -111,6 +112,19 @@ export function isWallBoardMaterial(superficie: string, material: string): boole
   return superficie === "parede" && ["Drywall", "Placa Cimentícia"].includes(material);
 }
 
+export function isFlexibleFloor(superficie: string, material: string): boolean {
+  return superficie === "piso" && ["Vinílico", "Emborrachado"].includes(material);
+}
+
+export type FlexibleFloorInput = {
+  formato: "" | "caixa" | "manta";
+  cobertura: string;
+  perda: string;
+  largura: string;
+  larguraUtil: string;
+  sobraCm: string;
+};
+
 export type WallBoardInput = {
   faces: "" | "1" | "2";
   camadas: string;
@@ -149,6 +163,7 @@ export type WaterproofingInput = {
 };
 
 export function calculateMaterial(input: {
+  pisoFlexivel?: FlexibleFloorInput;
   chapasParede?: WallBoardInput;
   revestimento?: CoatingInput;
   impermeabilizacao?: WaterproofingInput;
@@ -180,6 +195,62 @@ export function calculateMaterial(input: {
 }): Result<MaterialEstimate> {
   const area = calculateArea(input.medidas);
   if (!area.ok) return area;
+  if (isFlexibleFloor(input.superficie, input.material)) {
+    const config = input.pisoFlexivel;
+    if (!config || !["caixa", "manta"].includes(config.formato)) return { ok: false, error: "Selecione o formato de compra do piso." };
+    const decimal = (value: number) => value.toFixed(2).replace(".", ",");
+    let quantity: number;
+    let purchased: number;
+    let details: string;
+    let cuts: { faixas: number; comprimento: string }[] | undefined;
+    if (config.formato === "caixa") {
+      const coverage = parseMeasurement(config.cobertura);
+      if (coverage === null) return { ok: false, error: "Informe uma cobertura por caixa maior que zero, em m²." };
+      const lossText = config.perda.trim();
+      const loss = /^\d+(?:[.,]\d+)?$/.test(lossText) ? Number(lossText.replace(",", ".")) : NaN;
+      if (!Number.isFinite(loss) || loss < 0 || loss > 100) return { ok: false, error: "Informe uma margem de perda entre 0 e 100%." };
+      quantity = purchaseCeil(area.value * (1 + loss / 100) / coverage);
+      purchased = quantity * coverage;
+      if (!Number.isSafeInteger(quantity)) return { ok: false, error: "Não foi possível estimar as caixas. Confira a cobertura." };
+      details = `caixas; cobertura: ${String(coverage).replace(".", ",")} m²/caixa; perda: ${String(loss).replace(".", ",")}%`;
+    } else {
+      const width = parseMeasurement(config.largura);
+      const usefulWidth = parseMeasurement(config.larguraUtil);
+      if (width === null || usefulWidth === null || usefulWidth > width) return { ok: false, error: "Informe larguras da manta maiores que zero. A largura útil não pode superar a largura comprada." };
+      const trimText = config.sobraCm.trim();
+      const trim = /^\d+(?:[.,]\d+)?$/.test(trimText) ? Number(trimText.replace(",", ".")) : NaN;
+      if (!Number.isFinite(trim) || trim < 0 || trim > 1000) return { ok: false, error: "Informe a sobra total por faixa entre 0 e 1000 cm." };
+      quantity = 0;
+      cuts = [];
+      for (const measurement of input.medidas) {
+        // A área já validou as medidas. Não reutiliza retalhos entre retângulos.
+        const strips = purchaseCeil(parseMeasurement(measurement.largura)! / usefulWidth);
+        const length = purchaseCeil((parseMeasurement(measurement.altura)! + trim / 100) * 100) / 100;
+        if (!Number.isSafeInteger(strips) || strips < 1 || !Number.isFinite(length) || length <= 0) {
+          return { ok: false, error: "Não foi possível estimar as faixas. Confira medidas e largura útil." };
+        }
+        quantity += strips * length;
+        cuts.push({ faixas: strips, comprimento: decimal(length) });
+      }
+      // Compra em centímetros inteiros, evitando subestimar a metragem exibida.
+      quantity = purchaseCeil(quantity * 100) / 100;
+      purchased = quantity * width;
+      details = `manta por metro linear; largura comprada: ${String(width).replace(".", ",")} m; largura útil: ${String(usefulWidth).replace(".", ",")} m; sobra total por faixa: ${String(trim).replace(".", ",")} cm; cortes: ${cuts.map((cut, index) => `área ${index + 1}: ${cut.faixas} faixas de ${cut.comprimento} m`).join(" / ")}`;
+    }
+    if (!Number.isFinite(quantity) || quantity <= 0 || quantity > Number.MAX_SAFE_INTEGER / 100 ||
+        !Number.isFinite(purchased) || purchased > Number.MAX_SAFE_INTEGER / 100) {
+      return { ok: false, error: "A compra do piso ultrapassa o intervalo calculável. Confira os dados." };
+    }
+    const price = parseMoney(input.precoUnitario, { allowEmpty: true });
+    if (!price.ok) return { ok: false, error: `${config.formato === "caixa" ? "Preço por caixa" : "Preço por metro linear"}: ${price.error}` };
+    const cost = calculateMoneyTotal(price.cents, quantity);
+    if (!cost.ok) return cost;
+    return { ok: true, value: {
+      quantidade: config.formato === "caixa" ? String(quantity) : decimal(quantity),
+      unidade: config.formato === "caixa" ? "caixas" : "m lineares", area: decimal(area.value), precoTotalEstimado: cost.value,
+      pisoFlexivel: { areaCompra: decimal(purchased), cortes: cuts, detalhes: `área: ${decimal(area.value)} m²; ${details}; compra: ${decimal(purchased)} m²` },
+    } };
+  }
   if (isWallBoardMaterial(input.superficie, input.material)) {
     const config = input.chapasParede;
     if (!config || !["1", "2"].includes(config.faces)) return { ok: false, error: "Selecione um ou dois lados da parede para revestir." };

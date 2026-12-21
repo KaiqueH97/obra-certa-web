@@ -23,7 +23,7 @@ export type MaterialEstimate = {
     coberturaCompra: string;
     detalhes: string;
   };
-  revestimento?: { embalagens: number; pesoCompra: string; detalhes: string };
+  revestimento?: { nome?: string; embalagens: number; pesoCompra: string; detalhes: string };
   laje?: { nome: string; volumeSemPerda: string; detalhes: string };
   epoxi?: { nome: string; kits: number; pesoCompra: string; detalhes: string };
   pisoMineral?: { nome: string; areaCompra?: string; detalhes: string };
@@ -35,6 +35,7 @@ export type MaterialEstimate = {
   totalSacos?: number;
   pesoCompra?: string;
   volumeCamada?: string;
+  nomeCamada?: string;
   totalCaixas?: number;
   totalEmbalagens?: number;
   litrosCompra?: string;
@@ -81,6 +82,12 @@ export function isLaminateMaterial(superficie: string, material: string): boolea
 export function isMosaicMaterial(superficie: string, material: string): boolean {
   return superficie === "revestimento" && material === "Pastilhas";
 }
+
+export function isConfigurableMortar(superficie: string, material: string): boolean {
+  return superficie === "reboco" && ["Projetado", "Argamassa Polimérica"].includes(material);
+}
+
+export type MortarMode = "" | "produto" | "volume";
 
 export function isBaggedMortar(superficie: string, material: string): boolean {
   return (superficie === "contrapiso" && ["Argamassa niveladora", "Argamassa Autonivelante"].includes(material)) ||
@@ -188,6 +195,7 @@ export type WaterproofingInput = {
 };
 
 export function calculateMaterial(input: {
+  modoArgamassa?: MortarMode;
   epoxi?: EpoxyInput;
   pisoMineral?: MineralFloorInput;
   pisoFlexivel?: FlexibleFloorInput;
@@ -394,7 +402,12 @@ export function calculateMaterial(input: {
         detalhes: `área da parede medida uma vez: ${decimal(area.value)} m²; lados: ${config.faces}; camadas por lado: ${layers}; cobertura por chapa: ${String(coverage).replace(".", ",")} m²; perda: ${String(loss).replace(".", ",") }%; área de chapas com perda: ${decimal(boardArea)} m²; compra: ${decimal(purchased)} m²` },
     } };
   }
-  if (isAppliedCoating(input.superficie, input.material)) {
+  const configurableMortar = isConfigurableMortar(input.superficie, input.material);
+  if (configurableMortar && (input.modoArgamassa !== "produto" && input.modoArgamassa !== "volume" ||
+      input.modoArgamassa === "volume" && input.material !== "Projetado")) {
+    return { ok: false, error: "Selecione um fornecimento válido para a argamassa de reboco." };
+  }
+  if (isAppliedCoating(input.superficie, input.material) || (configurableMortar && input.modoArgamassa === "produto")) {
     const config = input.revestimento;
     if (!config || !["consumo_total", "rendimento_acabado", "consumo_espessura"].includes(config.tipo)) {
       return { ok: false, error: "Informe o consumo ou rendimento do revestimento." };
@@ -427,7 +440,7 @@ export function calculateMaterial(input: {
       : `consumo total: ${precise(value)} kg/m²`;
     return { ok: true, value: {
       quantidade: decimal(weight), unidade: "kg estimados", area: decimal(area.value), precoTotalEstimado: cost.value,
-      revestimento: { embalagens: packs, pesoCompra: decimal(purchased),
+      revestimento: { nome: configurableMortar ? `Argamassa para reboco — ${input.material}` : undefined, embalagens: packs, pesoCompra: decimal(purchased),
         detalhes: `${packs} embalagens de ${precise(pack)} kg; compra: ${decimal(purchased)} kg; área: ${decimal(area.value)} m²; ${premise}; margem adicional: ${precise(loss)}%` },
     } };
   }
@@ -634,6 +647,8 @@ export function calculateMaterial(input: {
       area: area.value.toFixed(2).replace(".", ","), quantidade: quantity.toFixed(bagged ? 2 : 3).replace(".", ","),
       unidade: bagged ? "kg estimados" : "m³ estimados", totalSacos: bags,
       pesoCompra: purchaseWeight?.toFixed(2).replace(".", ","),
+      nomeCamada: !bagged ? (input.superficie === "contrapiso" && input.material === "Cimento" ? "Mistura para contrapiso"
+        : input.superficie === "reboco" ? (input.material === "Projetado" ? "Mistura para reboco projetado" : "Mistura para reboco tradicional") : undefined) : undefined,
       volumeCamada: volume.toFixed(3).replace(".", ","), precoTotalEstimado: cost.value,
     } };
   }

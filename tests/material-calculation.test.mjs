@@ -695,3 +695,45 @@ test('epóxi: configuração obrigatória, limite de custo e distinção da tint
   assert.equal(paint.value.epoxi, undefined)
   assert.equal(paint.value.unidade, 'L estimados')
 })
+
+const mortarInput = overrides => input({ superficie: 'reboco', material: 'Projetado', modoArgamassa: 'produto', precoUnitario: '50',
+  revestimento: { tipo: 'consumo_espessura', valor: '17', pesoEmbalagem: '20', espessura: '1.5', perda: '0' }, ...overrides })
+for (const material of ['Projetado', 'Argamassa Polimérica']) {
+  test(`reboco ${material}: consumo por cm e embalagens inteiras`, () => {
+    const result = calculateMaterial(mortarInput({ material }))
+    assert.equal(result.ok, true)
+    assert.equal(result.value.quantidade, '306,00')
+    assert.equal(result.value.revestimento.embalagens, 16)
+    assert.equal(result.value.revestimento.pesoCompra, '320,00')
+    assert.equal(result.value.precoTotalEstimado, 800)
+    assert.equal(result.value.revestimento.nome, `Argamassa para reboco — ${material}`)
+    assert.match(result.value.revestimento.detalhes, /espessura: 1,5 cm/)
+  })
+}
+test('reboco industrializado: total não usa espessura e rendimento acabado considera embalagem', () => {
+  const total = calculateMaterial(mortarInput({ revestimento: { tipo: 'consumo_total', valor: '2', pesoEmbalagem: '20', espessura: '999', perda: '10' } }))
+  assert.equal(total.value.quantidade, '26,40')
+  assert.equal(total.value.revestimento.embalagens, 2)
+  assert.equal(total.value.volumeCamada, undefined)
+  const coverage = calculateMaterial(mortarInput({ revestimento: { tipo: 'rendimento_acabado', valor: '15', pesoEmbalagem: '20', espessura: '', perda: '0' } }))
+  assert.equal(coverage.value.quantidade, '16,00')
+  assert.equal(coverage.value.revestimento.embalagens, 1)
+})
+test('reboco projetado: volume exige escolha explícita e não estima sacos', () => {
+  const result = calculateMaterial(mortarInput({ modoArgamassa: 'volume', espessuraCm: '1.5', perdaCamada: '10', precoUnitario: '400' }))
+  assert.equal(result.value.quantidade, '0,198')
+  assert.equal(result.value.precoTotalEstimado, 79.2)
+  assert.equal(result.value.nomeCamada, 'Mistura para reboco projetado')
+  assert.equal(result.value.revestimento, undefined)
+  assert.equal(result.value.totalSacos, undefined)
+})
+for (const patch of [{ modoArgamassa: '' }, { modoArgamassa: undefined }, { modoArgamassa: 'outro' }, { material: 'Argamassa Polimérica', modoArgamassa: 'volume' }, { revestimento: undefined }]) {
+  test(`reboco genérico rejeita ${JSON.stringify(patch)}`, () => assert.equal(calculateMaterial(mortarInput(patch)).ok, false))
+}
+test('misturas volumétricas recebem nome explícito e preservam preço por m³', () => {
+  const screed = calculateMaterial(input({ superficie: 'contrapiso', material: 'Cimento', espessuraCm: '5', precoUnitario: '400' }))
+  assert.equal(screed.value.nomeCamada, 'Mistura para contrapiso')
+  assert.equal(screed.value.precoTotalEstimado, 240)
+  const plaster = calculateMaterial(input({ superficie: 'reboco', material: 'Tradicional (Cimento e Areia)', espessuraCm: '2' }))
+  assert.equal(plaster.value.nomeCamada, 'Mistura para reboco tradicional')
+})

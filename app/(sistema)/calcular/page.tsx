@@ -12,7 +12,7 @@ import { ProjectPicker, type ProjectOption } from "@/app/components/ProjectPicke
 import toast from "react-hot-toast";
 import { MutationGuard } from "@/app/components/MutationGuard";
 import { useConfirmedMutation } from "@/app/hooks/useConfirmedMutation";
-import { calculateMaterial, isEpoxyFloor, type EpoxyInput, isMineralFloor, type MineralFloorInput, isFlexibleFloor, type FlexibleFloorInput, isWallBoardMaterial, type WallBoardInput, isAppliedCoating, type CoatingInput, isCeramicMaterial, isLaminateMaterial, isMosaicMaterial, isBaggedMortar, isMasonryMaterial, type SlabInput, type CeilingInput, type RoofInput, type WaterproofingInput, type MaterialEstimate } from "@/lib/material-calculation";
+import { calculateMaterial, isConfigurableMortar, type MortarMode, isEpoxyFloor, type EpoxyInput, isMineralFloor, type MineralFloorInput, isFlexibleFloor, type FlexibleFloorInput, isWallBoardMaterial, type WallBoardInput, isAppliedCoating, type CoatingInput, isCeramicMaterial, isLaminateMaterial, isMosaicMaterial, isBaggedMortar, isMasonryMaterial, type SlabInput, type CeilingInput, type RoofInput, type WaterproofingInput, type MaterialEstimate } from "@/lib/material-calculation";
 import { Calculator, Plus, X, Building2, Save, Ruler, CheckCircle2, DollarSign } from "lucide-react";
 
 const OPCOES_MATERIAIS: Record<string, { nome: string; tipos: string[] }> = {
@@ -103,7 +103,9 @@ export default function Calculadora() {
   const mineralUnits = mineralFloor && ["peca", "embalagem"].includes(pisoMineral.formato);
   const flexibleFloor = isFlexibleFloor(superficie, material);
   const wallBoard = isWallBoardMaterial(superficie, material);
-  const coating = isAppliedCoating(superficie, material);
+  const [modoArgamassa, setModoArgamassa] = useState<MortarMode>("");
+  const configurableMortar = isConfigurableMortar(superficie, material);
+  const coating = isAppliedCoating(superficie, material) || (configurableMortar && modoArgamassa === "produto");
   const slab = superficie === "laje";
   const solidSlab = slab && material === "Laje Maciça";
   const ceiling = superficie === "forro";
@@ -111,7 +113,7 @@ export default function Calculadora() {
   const waterproof = superficie === "impermeabilizacao";
   const roll = waterproof && material === "Manta Asfáltica";
   const masonry = isMasonryMaterial(superficie, material);
-  const layer = superficie === "contrapiso" || superficie === "reboco";
+  const layer = (superficie === "contrapiso" || superficie === "reboco") && (!configurableMortar || modoArgamassa === "volume");
   const bagged = isBaggedMortar(superficie, material);
   const painting = superficie === "pintura";
   const [coberturaPlaca, setCoberturaPlaca] = useState("");
@@ -120,6 +122,7 @@ export default function Calculadora() {
   const laminate = isLaminateMaterial(superficie, material);
   const boxed = ceramic || mosaic || laminate;
   const resetPurchase = () => {
+    setModoArgamassa("");
     setEpoxi({ tipo: "", consumo: "", espessura: "", pesoKit: "", perda: "0" });
     setPisoMineral({ formato: "", cobertura: "", espessura: "", perda: "0" });
     setPisoFlexivel({ formato: "", cobertura: "", perda: "0", largura: "", larguraUtil: "", sobraCm: "" });
@@ -164,9 +167,9 @@ export default function Calculadora() {
       toast.error(notice("Selecione uma superfície e um material válidos."));
       return;
     }
-    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, coberturaPlaca, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos, espessuraCm, perdaCamada, consumoCamada, pesoSaco, alturaBloco, comprimentoBloco, juntaMm, perdaAlvenaria, impermeabilizacao, telhado, forro, laje, revestimento, chapasParede, pisoFlexivel, pisoMineral, epoxi });
+    const calculo = calculateMaterial({ superficie, material, medidas, comprimentoPiso, larguraPiso, precoUnitario, margemPerda, coberturaCaixa, coberturaPlaca, unidadePreco, rendimentoEmbalagem, litrosEmbalagem, tipoRendimento, demaos, espessuraCm, perdaCamada, consumoCamada, pesoSaco, alturaBloco, comprimentoBloco, juntaMm, perdaAlvenaria, impermeabilizacao, telhado, forro, laje, revestimento, chapasParede, pisoFlexivel, pisoMineral, epoxi, modoArgamassa });
     if (!calculo.ok) return toast.error(notice(calculo.error));
-    setResultado({ ...calculo.value, materialNome: calculo.value.epoxi?.nome ?? calculo.value.pisoMineral?.nome ?? calculo.value.chapasParede?.nome ?? calculo.value.laje?.nome ?? material });
+    setResultado({ ...calculo.value, materialNome: calculo.value.revestimento?.nome ?? calculo.value.nomeCamada ?? calculo.value.epoxi?.nome ?? calculo.value.pisoMineral?.nome ?? calculo.value.chapasParede?.nome ?? calculo.value.laje?.nome ?? material });
 
     toast.success(notice("Cálculo realizado com sucesso!"));
   };
@@ -271,7 +274,7 @@ export default function Calculadora() {
                     {superficie ? p("Selecione o material") : p("Escolha a superfície...")}
                   </option>
                   {superficie && OPCOES_MATERIAIS[superficie].tipos.map((tipo) => (
-                    <option key={tipo} value={tipo}>{message(tipo).text}</option>
+                    <option key={tipo} value={tipo}>{message(superficie === "contrapiso" && tipo === "Cimento" ? "Mistura para contrapiso" : tipo).text}</option>
                   ))}
                 </select>
               </div>
@@ -419,9 +422,26 @@ export default function Calculadora() {
               </div>
             )}
 
+            {configurableMortar && (
+              <div className="space-y-3">
+                <label htmlFor="modo-argamassa" className="block font-bold text-work-ink">{p("Fornecimento da argamassa de reboco")}</label>
+                <select id="modo-argamassa" value={modoArgamassa}
+                  onChange={e => {
+                    setModoArgamassa(e.target.value as MortarMode);
+                    setRevestimento({ tipo: "consumo_total", valor: "", pesoEmbalagem: "", espessura: "", perda: "0" });
+                    setEspessuraCm(""); setPerdaCamada("0"); setConsumoCamada(""); setPesoSaco(""); setPrecoUnitario("");
+                  }} aria-describedby="ajuda-argamassa" className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink">
+                  <option value="">{p("Selecione...")}</option>
+                  <option value="produto">{p("Produto industrializado (consumo e embalagem)")}</option>
+                  {material === "Projetado" && <option value="volume">{p("Mistura completa (volume em m³)")}</option>}
+                </select>
+                <p id="ajuda-argamassa" className="text-sm text-work-muted">{p("Projetado descreve a aplicação, não um consumo universal. Use a ficha do produto para revestimento, não para assentamento ou impermeabilização. Consumo por mm deve ser multiplicado por 10 para usar kg/m²/cm. Consumo total deve incluir todas as camadas, sem multiplicar pela espessura.")}</p>
+              </div>
+            )}
+
             {coating && (
               <div className="space-y-3 rounded-xl border border-zinc-300 bg-work-surface p-4">
-                <p className="font-bold text-work-ink">{p("Compra de massas e texturas")}</p>
+                <p className="font-bold text-work-ink">{p(configurableMortar ? "Compra de argamassa para reboco" : "Compra de massas e texturas")}</p>
                 <label htmlFor="tipo-revestimento" className="block font-bold text-work-ink">{p("Dado informado pelo fabricante")}</label>
                 <select id="tipo-revestimento" value={revestimento.tipo}
                   onChange={e => setRevestimento(prev => ({ ...prev, tipo: e.target.value as CoatingInput["tipo"], valor: "", espessura: "" }))}
@@ -656,7 +676,7 @@ export default function Calculadora() {
                   className="w-full p-3 rounded-xl border border-zinc-300 bg-work-surface text-work-ink" />
                 <p id="ajuda-caixa" className="text-sm text-work-muted">{p("Use a cobertura da embalagem. A compra será arredondada para caixas inteiras; sem cobertura, o resultado é apenas uma estimativa por área.")}</p>
               </div>
-            ) : material && !painting && !layer && !masonry && !waterproof && !roof && !ceiling && !slab && !coating && !wallBoard && !flexibleFloor && !mineralFloor && !epoxyFloor && (
+            ) : material && !painting && !layer && !masonry && !waterproof && !roof && !ceiling && !slab && !coating && !wallBoard && !flexibleFloor && !mineralFloor && !epoxyFloor && !configurableMortar && (
               <p className="text-sm text-work-muted">{p("Para este material, o cálculo estima somente a área. Consulte o consumo e a embalagem do fabricante para planejar a compra.")}</p>
             )}
 

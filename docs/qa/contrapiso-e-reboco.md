@@ -1,9 +1,13 @@
 # Contrapiso e reboco por espessura
 
+Atualização de 21/12/2026: Projetado e Argamassa Polimérica passaram a exigir
+fornecimento explícito, conforme [revisão de argamassas](argamassas-genericas.md).
+A opção Cimento agora aparece e é salva como Mistura para contrapiso.
+
 ## Escopo
 
-Contrapiso e reboco passam a exigir espessura em centímetros. Todas as áreas
-somadas usam essa mesma espessura: para camadas diferentes, fazer cálculos
+Nos modos por volume ou consumo por espessura, contrapiso e reboco exigem
+espessura em centímetros. Todas as áreas somadas usam essa mesma espessura: para camadas diferentes, fazer cálculos
 separados. Margem de perda ajustável de 0 a 100%, padrão 0%.
 
 - Volume com perda = área × (espessura em cm / 100) × (1 + perda / 100).
@@ -12,15 +16,17 @@ separados. Margem de perda ajustável de 0 a 100%, padrão 0%.
 - Massa estimada = área × espessura em cm × consumo × (1 + perda / 100).
 - Compra = arredondar massa / peso do saco para cima, corrigindo ruído binário.
 - Custo para esses produtos = sacos inteiros × preço por saco.
-- Demais opções: volume da camada e preço por m³ da mistura completa. Não
+- Misturas tradicionais, concreto usinado e Projetado no modo volume:
+  volume da camada e preço por m³ da mistura completa. Não
   estima traço nem separa cimento, areia, água ou outros insumos. Em especial,
   a opção Cimento não significa volume ou sacos de cimento puro.
 
 Consumo e limites de aplicação são específicos do produto. Se a ficha expressa
 consumo por mm, multiplicar o coeficiente por 10 antes de usar kg/m²/cm.
 Consumo por demão não serve como consumo por cm. Nenhum coeficiente técnico
-é presumido pelo aplicativo. Projetado e Argamassa Polimérica continuam apenas
-com volume nesta etapa, pois os nomes não definem a composição/embalagem.
+é presumido pelo aplicativo. Projetado agora permite escolher mistura por volume ou produto industrializado.
+Argamassa Polimérica usa consumo/rendimento e embalagem do produto, sem
+conversão genérica de volume em massa.
 
 Volume é exibido e salvo com três casas decimais; massa com duas. Volumes
 menores que 0,001 m³ são recusados para não mostrar zero. Preço vazio mantém

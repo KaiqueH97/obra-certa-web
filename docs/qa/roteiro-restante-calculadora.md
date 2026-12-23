@@ -1,14 +1,14 @@
 # Roteiro restante da calculadora
 
-Atualizado em 21/12/2026, após a revisão de argamassas genéricas e nomes de misturas.
+Atualizado em 23/12/2026, após validar a regressão da calculadora no navegador.
 
 ## Quantas etapas faltam?
 
-Para concluir a revisão dos materiais atualmente oferecidos, o planejamento é de **1 etapa restante: validação final e manutenção**. Essa etapa pode gerar mais de um commit se os testes revelarem falhas. O escopo pode mudar conforme formatos de venda e regras de produtos forem confirmados.
+Para concluir a revisão dos materiais atualmente oferecidos, o planejamento é de **1 etapa em fechamento: validação final e manutenção**. Essa etapa pode gerar mais de um commit se os testes revelarem falhas. O escopo pode mudar conforme formatos de venda e regras de produtos forem confirmados.
 
 | Etapa | Escopo ainda pendente | Situação atual e resultado esperado |
 | --- | --- | --- |
-| 1 | Validação final e manutenção | Executar fluxos de cálculo/salvamento e regressão no navegador; conferir PT/EN, BRL, teclado, celular, zoom, texto ampliado, temas e axe-core. Revisar organização dos campos e regras para reduzir duplicação onde necessário. |
+| 1 | Validação final e manutenção | Suíte Chromium adicionada para epóxi e reboco: cálculo/salvamento simulado, PT/EN, BRL, teclado, viewport móvel, texto ampliado, temas e axe-core. Pendem zoom real, celular físico, leitor de tela, Supabase de homologação e conferência manual das demais modalidades; ver `calculadora-no-navegador.md`. |
 
 ## Já cobertos nesta sequência
 

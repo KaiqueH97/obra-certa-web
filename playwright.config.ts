@@ -19,7 +19,11 @@ export default defineConfig({
     { name: 'desktop', use: { viewport: { width: 1280, height: 900 } } },
     { name: 'mobile', use: { viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true } },
   ],
-  webServer: {
+  webServer: [{
+    command: 'node tests/browser/fixtures/auth-server.mjs',
+    url: 'http://127.0.0.1:3178/health',
+    reuseExistingServer: false,
+  }, {
     command: 'npm run build && npm run start -- --hostname 127.0.0.1 --port 3177',
     url: 'http://127.0.0.1:3177/login',
     reuseExistingServer: false,
@@ -27,8 +31,8 @@ export default defineConfig({
     env: {
       NEXT_TELEMETRY_DISABLED: '1',
       PLAYWRIGHT_TEST: '1',
-      NEXT_PUBLIC_SUPABASE_URL: 'https://supabase.invalid',
+      NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:3178',
       NEXT_PUBLIC_SUPABASE_ANON_KEY: 'browser-test-placeholder-not-a-real-key',
     },
-  },
+  }],
 });

@@ -10,12 +10,13 @@ npm run test:browser
 
 A instalação de dependências de sistema pode solicitar a senha do administrador.
 Depois da primeira instalação, basta executar `npm run test:browser`.
-O comando cria um build de produção e inicia/encerra seu próprio servidor em
-`127.0.0.1:3177`. Não execute junto de outro build ou servidor deste workspace;
-a porta deve estar livre. Não precisa iniciar `npm run dev`.
+O comando cria um build de produção e inicia/encerra o aplicativo em
+`127.0.0.1:3177` e o Auth fictício em `127.0.0.1:3178`. Não execute junto de
+outro build ou servidor deste workspace; ambas as portas devem estar livres.
+Não precisa iniciar `npm run dev`.
 
-O build usa URL/chave fictícias de Supabase, sobrescrevendo as variáveis locais
-somente no processo de teste. O navegador bloqueia chamadas externas. Não usa
+O build usa URL local de teste e chave fictícia de Supabase, sobrescrevendo as
+variáveis locais somente no processo de teste. O navegador bloqueia chamadas externas. Não usa
 contas reais, não envia formulários ao banco e não altera configurações remotas.
 Depois, refaça `npm run build` antes de usar `npm start` com seu ambiente real.
 O build do PWA pode modificar `public/sw.js`; não inclua esse artefato no commit
@@ -36,8 +37,8 @@ isso não testa instalação/offline real do PWA.
 - Verifica status HTTP, hidratação das preferências, erros JavaScript, largura
   do documento e área mínima de 48 × 48 px dos controles de ação medidos.
 
-O escopo não inclui autenticação real, telas privadas, estados de todos os
-formulários, Firefox/WebKit, zoom real, PWA instalado ou leitor de tela. Texto
+O escopo não inclui autenticação real, outras telas privadas além da calculadora,
+estados de todos os formulários, Firefox/WebKit, zoom real, PWA instalado ou leitor de tela. Texto
 extragrande e viewport estreito não substituem zoom do navegador. Ausência de
 violações automáticas não certifica conformidade WCAG/AAA. Resultados `incomplete`
 do axe precisam de revisão humana; ficam no JSON do relatório.
@@ -65,3 +66,11 @@ relatórios por sete dias no artefato `acessibilidade-playwright`.
 os testes de navegador são um comando separado e uma etapa obrigatória do job.
 
 Referência: [Playwright — Accessibility testing](https://playwright.dev/docs/accessibility-testing).
+
+## Calculadora privada
+
+A suíte `calculator.spec.ts` amplia a cobertura com sessão fictícia validada pelo
+proxy, cálculo, salvamento simulado e axe-core. Consulte
+[Calculadora no navegador](calculadora-no-navegador.md) para os cenários e limites.
+
+São 12 novos cenários da calculadora e 50 da suíte pública: **62 testes**.

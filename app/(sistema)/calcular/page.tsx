@@ -841,7 +841,7 @@ export default function Calculadora() {
             {!resultado ? (
               <div className="bg-work-canvas border border-zinc-200 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center text-center h-full min-h-75">
                 <Calculator size={48} className="text-work-muted mb-4" />
-                <h3 className="text-work-muted font-bold text-lg">{p("Aguardando Medições")}</h3>
+                <h2 className="text-work-muted font-bold text-lg">{p("Aguardando Medições")}</h2>
                 <p className="text-work-muted text-sm mt-2 max-w-xs">{p("Preencha o formulário ao lado e clique em calcular para ver o detalhamento de materiais aqui.")}</p>
               </div>
             ) : (
@@ -850,7 +850,7 @@ export default function Calculadora() {
                 <div className="bg-work-positive-soft p-6 border-b border-emerald-100">
                   <div className="flex items-center gap-2 text-work-positive mb-4">
                     <CheckCircle2 size={24} />
-                    <h3 className="font-bold text-xl">{p("Resultado Final")}</h3>
+                    <h2 className="font-bold text-xl">{p("Resultado Final")}</h2>
                   </div>
                   
                   <p className="text-work-positive text-sm font-semibold mb-1 uppercase tracking-wide">
